@@ -19,9 +19,9 @@ import {
 import { Button } from "@/components/ui/button";
 
 // --- Colors changed to Black/White ---
-const THEME_GREEN = "bg-zinc-900"; // Black for buttons/badges
-const TEXT_GREEN = "text-zinc-900";
-const HOVER_GREEN = "hover:bg-zinc-800";
+const THEME_GREEN = "bg-zinc-900 dark:bg-zinc-50"; // Black for buttons/badges (inverted in dark)
+const TEXT_GREEN = "text-zinc-900 dark:text-zinc-50";
+const HOVER_GREEN = "hover:bg-zinc-800 dark:hover:bg-zinc-200";
 
 // --- Custom Grid Icons ---
 const Grid2x2Icon = ({ active }: { active: boolean }) => (
@@ -97,7 +97,7 @@ const QuickViewModal = ({ product, isOpen, onClose, onAddToCart }: QuickViewModa
 
   return (
     <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="max-w-4xl w-[95vw] p-0 overflow-hidden bg-white dark:bg-zinc-950 shadow-2xl  border-none">
+      <DialogContent className="max-w-4xl w-[95vw] p-0 overflow-hidden bg-white dark:bg-zinc-900 shadow-2xl border-none">
 
         <div className="relative grid grid-cols-1 md:grid-cols-2 h-full max-h-[90vh] overflow-y-auto md:overflow-visible">
           <DialogClose className="absolute right-4 top-4 z-50 p-2 text-zinc-500 hover:text-black transition-colors bg-white/50 md:bg-transparent cursor-pointer">
@@ -105,9 +105,9 @@ const QuickViewModal = ({ product, isOpen, onClose, onAddToCart }: QuickViewModa
           </DialogClose>
 
           {/* Left: Image */}
-          <div className="relative bg-white flex items-center justify-center p-8 border-r border-zinc-100 min-h-[300px]">
+          <div className="relative bg-white dark:bg-zinc-800 flex items-center justify-center p-8 border-r border-zinc-100 dark:border-zinc-700 min-h-[300px]">
             {hasDiscount && (
-              <div className={`absolute top-6 left-6 ${THEME_GREEN} text-white text-xs font-bold px-3 py-1.5  z-10`}>
+              <div className={`absolute top-6 left-6 ${THEME_GREEN} text-white dark:text-black text-xs font-bold px-3 py-1.5 z-10`}>
                 -{discountPercentage}%
               </div>
             )}
@@ -126,12 +126,12 @@ const QuickViewModal = ({ product, isOpen, onClose, onAddToCart }: QuickViewModa
           <div className="flex flex-col p-8 lg:p-10 gap-6">
             <div>
               {/* Replaced h2 with DialogTitle for accessibility */}
-              <DialogTitle className="text-2xl md:text-3xl font-medium text-zinc-900 dark:text-zinc-50 mb-3 leading-tight">
+              <DialogTitle className="text-2xl md:text-3xl font-medium text-zinc-900 dark:text-white mb-3 leading-tight">
                 {product.title}
               </DialogTitle>
               <div className="flex items-center gap-4 mb-2">
                 {hasDiscount && (
-                  <span className="text-zinc-400 line-through text-lg">${originalPrice}</span>
+                  <span className="text-zinc-400 dark:text-zinc-500 line-through text-lg">${originalPrice}</span>
                 )}
                 <span className={`${TEXT_GREEN} text-2xl font-bold`}>${product.sellingPrice}</span>
               </div>
@@ -141,19 +141,19 @@ const QuickViewModal = ({ product, isOpen, onClose, onAddToCart }: QuickViewModa
             </div>
 
             {/* Wrapped description in DialogDescription */}
-            <DialogDescription className="text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed border-b border-zinc-100 pb-6">
+            <DialogDescription className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed border-b border-zinc-100 dark:border-zinc-700 pb-6">
               {product.description || "No description available."}
             </DialogDescription>
 
             <div className="space-y-6">
               <div className="flex flex-wrap items-center gap-4">
                 {/* Quantity */}
-                <div className="flex items-center border border-zinc-300 ">
-                  <button onClick={handleDecrement} className="px-3 py-2.5 hover:bg-zinc-100 transition-colors text-zinc-600 border-r border-zinc-200">
+                <div className="flex items-center border border-zinc-300 dark:border-zinc-600">
+                  <button onClick={handleDecrement} className="px-3 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors text-zinc-600 dark:text-zinc-300 border-r border-zinc-200 dark:border-zinc-600">
                     <Minus className="w-4 h-4" />
                   </button>
-                  <span className="w-12 text-center text-sm font-bold text-zinc-800">{quantity}</span>
-                  <button onClick={handleIncrement} className="px-3 py-2.5 hover:bg-zinc-100 transition-colors text-zinc-600 border-l border-zinc-200">
+                  <span className="w-12 text-center text-sm font-bold text-zinc-800 dark:text-white">{quantity}</span>
+                  <button onClick={handleIncrement} className="px-3 py-2.5 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors text-zinc-600 dark:text-zinc-300 border-l border-zinc-200 dark:border-zinc-600">
                     <Plus className="w-4 h-4" />
                   </button>
                 </div>
@@ -161,15 +161,14 @@ const QuickViewModal = ({ product, isOpen, onClose, onAddToCart }: QuickViewModa
                 {/* Buttons */}
                 <Button
                   onClick={() => {
-                    onAddToCart(product, quantity);
                     onClose();
                   }}
-                  className={`${THEME_GREEN} ${HOVER_GREEN} text-white h-11 px-8 text-xs font-bold uppercase tracking-wider            flex-1`}
+                  className={`${THEME_GREEN} ${HOVER_GREEN} text-white dark:text-black h-11 px-8 text-xs font-bold uppercase tracking-wider flex-1`}
                 >
                   Add to Cart
                 </Button>
                 <Button
-                  className={`${THEME_GREEN} ${HOVER_GREEN} text-white h-11 px-8 text-xs font-bold uppercase tracking-wider  flex-1`}
+                  className={`${THEME_GREEN} ${HOVER_GREEN} text-white dark:text-black h-11 px-8 text-xs font-bold uppercase tracking-wider flex-1`}
                   onClick={() => toast.success("Proceeding to checkout...")} // Mock checkout
                 >
                   Buy Now
@@ -178,16 +177,16 @@ const QuickViewModal = ({ product, isOpen, onClose, onAddToCart }: QuickViewModa
 
               <div className="space-y-3 pt-2 text-sm text-zinc-500">
                 <div className="flex gap-2">
-                  <span className="font-bold text-zinc-800">Category:</span>
-                  <span>{typeof product.category === "object" ? product.category?.name : product.category}</span>
+                  <span className="font-bold text-zinc-800 dark:text-white">Category:</span>
+                  <span className="text-zinc-600 dark:text-zinc-400">{typeof product.category === "object" ? product.category?.name : product.category}</span>
                 </div>
                 <div className="flex gap-2 items-center">
-                  <span className="font-bold text-zinc-800">Share:</span>
-                  <div className="flex gap-3 text-zinc-400 ml-1">
+                  <span className="font-bold text-zinc-800 dark:text-white">Share:</span>
+                  <div className="flex gap-3 text-zinc-400 dark:text-zinc-500 ml-1">
                     <Facebook className="w-4 h-4 hover:text-[#1877F2] cursor-pointer transition-colors" />
                     <Twitter className="w-4 h-4 hover:text-[#1DA1F2] cursor-pointer transition-colors" />
                     <Linkedin className="w-4 h-4 hover:text-[#0A66C2] cursor-pointer transition-colors" />
-                    <Share2 className="w-4 h-4 hover:text-zinc-800 cursor-pointer transition-colors" />
+                    <Share2 className="w-4 h-4 hover:text-zinc-800 dark:hover:text-white cursor-pointer transition-colors" />
                   </div>
                 </div>
               </div>
@@ -291,15 +290,15 @@ export default function ArtsyProductsPage() {
 
   if (isLoading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-white">
-        <TbFidgetSpinner className="h-10 w-10 animate-spin text-zinc-300" />
+      <div className="flex h-screen items-center justify-center bg-white dark:bg-black">
+        <TbFidgetSpinner className="h-10 w-10 animate-spin text-zinc-300 dark:text-zinc-700" />
       </div>
     );
   }
 
   if (isError) {
     return (
-      <div className="flex h-screen flex-col items-center justify-center text-center px-4">
+      <div className="flex h-screen flex-col items-center justify-center text-center px-4 bg-white dark:bg-black">
         <p className="text-red-500">Unable to load products. Please try again.</p>
       </div>
     );
@@ -316,7 +315,7 @@ export default function ArtsyProductsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-white text-zinc-900 font-sans py-10">
+    <div className="min-h-screen bg-white dark:bg-black text-zinc-900 dark:text-zinc-100 font-sans py-10 transition-colors">
 
       <QuickViewModal
         isOpen={isQuickViewOpen}
@@ -327,18 +326,18 @@ export default function ArtsyProductsPage() {
 
       {/* Header / Breadcrumb Area */}
       <div className="container mx-auto px-4 lg:px-8 mb-8">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 py-4 border-b border-zinc-100">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 py-4 border-b border-zinc-100 dark:border-zinc-800">
           {/* Breadcrumb / Title */}
           <div className="flex items-center gap-2 text-sm text-zinc-500">
-            <Link href="/" className="hover:text-zinc-900 transition-colors">Home</Link>
+            <Link href="/" className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">Home</Link>
             <span>/</span>
-            <span className="text-zinc-900 font-bold">Artsy Products</span>
+            <span className="text-zinc-900 dark:text-zinc-100 font-bold">Artsy Products</span>
           </div>
 
           {/* Toolbar */}
           <div className="flex items-center gap-6 text-sm flex-wrap">
-            <div className="flex items-center gap-3 bg-zinc-50 px-3 py-1.5 ">
-              <span className="text-zinc-800 font-medium">Show :</span>
+            <div className="flex items-center gap-3 bg-zinc-50 dark:bg-zinc-900 px-3 py-1.5 ">
+              <span className="text-zinc-800 dark:text-zinc-200 font-medium">Show :</span>
               {[9, 12, 18, 24].map(n => (
                 <button
                   key={n}
@@ -346,7 +345,7 @@ export default function ArtsyProductsPage() {
                     setItemsPerPage(n);
                     setCurrentPage(1); // Reset to first page
                   }}
-                  className={`hover:text-black transition-colors ${itemsPerPage === n ? "text-zinc-900 font-bold border-b border-zinc-900 leading-none" : "text-zinc-400"}`}
+                  className={`hover:text-black dark:hover:text-white transition-colors ${itemsPerPage === n ? "text-zinc-900 dark:text-white font-bold border-b border-zinc-900 dark:border-white leading-none" : "text-zinc-400"}`}
                 >
                   {n}
                 </button>
@@ -354,7 +353,7 @@ export default function ArtsyProductsPage() {
             </div>
 
             {/* Dynamic Grid Controls */}
-            <div className="flex items-center gap-2 text-zinc-400 border-l border-zinc-200 pl-6 h-8">
+            <div className="flex items-center gap-2 text-zinc-400 border-l border-zinc-200 dark:border-zinc-800 pl-6 h-8">
               <div onClick={() => setGridCols(2)} title="2 Columns" className="h-full flex items-center">
                 <Grid2x2Icon active={gridCols === 2} />
               </div>
@@ -367,8 +366,8 @@ export default function ArtsyProductsPage() {
             </div>
 
             {/* Simple Dropdown Stub */}
-            <div className="relative border-l border-zinc-200 pl-6">
-              <select className="appearance-none bg-transparent py-1 pr-8 text-zinc-800 font-bold focus:outline-none cursor-pointer text-right">
+            <div className="relative border-l border-zinc-200 dark:border-zinc-800 pl-6">
+              <select className="appearance-none bg-transparent py-1 pr-8 text-zinc-800 dark:text-zinc-200 font-bold focus:outline-none cursor-pointer text-right">
                 <option>Random Products</option>
                 <option>Price: Low to High</option>
                 <option>Price: High to Low</option>
@@ -389,8 +388,8 @@ export default function ArtsyProductsPage() {
                   setCurrentPage(1); // Reset
                 }}
                 className={`px-5 py-2  text-sm font-medium transition-all ${activeCategory === cat
-                  ? "bg-zinc-900 text-white shadow-md border border-zinc-900"
-                  : "bg-white border border-zinc-200 text-zinc-600 hover:border-zinc-400 hover:text-zinc-900"
+                  ? "bg-zinc-900 dark:bg-zinc-100 text-white dark:text-black shadow-md border border-zinc-900 dark:border-zinc-100"
+                  : "bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-zinc-400 dark:hover:border-zinc-600 hover:text-zinc-900 dark:hover:text-zinc-200"
                   }`}
               >
                 {cat}
@@ -415,7 +414,7 @@ export default function ArtsyProductsPage() {
                 : 0;
 
               return (
-                <div key={product._id} className="group relative border border-zinc-100 bg-white transition-all duration-300 h-full flex flex-col">
+                <div key={product._id} className="group relative border border-zinc-100 dark:border-zinc-800 bg-white dark:bg-zinc-900 transition-all duration-300 h-full flex flex-col hover:border-zinc-200 dark:hover:border-zinc-700">
 
                   {/* Discount Badge - Dynamic */}
                   {hasDiscount && (
@@ -425,7 +424,7 @@ export default function ArtsyProductsPage() {
                   )}
 
                   {/* Image Area */}
-                  <Link href={`/artsy-products/${product._id}`} className="block relative h-[280px] w-full p-6 overflow-hidden bg-white">
+                  <Link href={`/artsy-products/${product._id}`} className="block relative h-[280px] w-full p-6 overflow-hidden bg-white dark:bg-zinc-800/50">
                     {product.image ? (
                       <img
                         src={product.image}
@@ -433,7 +432,7 @@ export default function ArtsyProductsPage() {
                         className="w-full h-full object-contain transition-transform duration-500 ease-in-out"
                       />
                     ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-zinc-50 text-zinc-300 italic">No Image</div>
+                      <div className="w-full h-full flex items-center justify-center bg-zinc-50 dark:bg-zinc-800 text-zinc-300 dark:text-zinc-600 italic">No Image</div>
                     )}
 
                     {/* Hover Icons Strip */}
@@ -441,7 +440,7 @@ export default function ArtsyProductsPage() {
                       <div className="bg-white p-1.5  shadow-lg border border-zinc-100 flex gap-2">
                         <button
                           onClick={(e) => handleAddToCartClick(e, product)}
-                          className="p-2.5  hover:bg-zinc-100 text-zinc-600 hover:text-zinc-900 transition-colors"
+                          className="p-2.5 hover:bg-zinc-100 text-zinc-600 hover:text-zinc-900 transition-colors"
                           title="Add to Cart"
                         >
                           <ShoppingCart className="w-4 h-4" />
@@ -468,7 +467,7 @@ export default function ArtsyProductsPage() {
 
                   {/* Content */}
                   <div className="px-4 pb-6 pt-2 text-center flex-1 flex flex-col justify-end">
-                    <h3 className="text-[15px] font-medium text-zinc-800 mb-1.5 line-clamp-2 min-h-[44px] leading-snug group-hover:text-[#1f4d25] transition-colors">
+                    <h3 className="text-[15px] font-medium text-zinc-800 dark:text-zinc-200 mb-1.5 line-clamp-2 min-h-[44px] leading-snug group-hover:text-[#1f4d25] dark:group-hover:text-green-400 transition-colors">
                       <Link href={`/artsy-products/${product._id}`}>
                         {product.title}
                       </Link>
@@ -478,7 +477,7 @@ export default function ArtsyProductsPage() {
                     </p>
                     <div className="flex items-center justify-center gap-3">
                       {hasDiscount && (
-                        <span className="text-sm text-zinc-400 line-through font-light">${originalPrice}</span>
+                        <span className="text-sm text-zinc-400 dark:text-zinc-500 line-through font-light">${originalPrice}</span>
                       )}
                       <span className={`${TEXT_GREEN} font-bold text-lg`}>${product.sellingPrice}</span>
                     </div>
@@ -495,7 +494,7 @@ export default function ArtsyProductsPage() {
             <button
               onClick={() => handlePageChange(currentPage - 1)}
               disabled={currentPage === 1}
-              className="w-10 h-10 flex items-center justify-center border border-zinc-200  text-zinc-500 hover:bg-zinc-900 hover:text-white hover:border-zinc-900 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="w-10 h-10 flex items-center justify-center border border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:bg-zinc-900 dark:hover:bg-zinc-100 hover:text-white dark:hover:text-black hover:border-zinc-900 dark:hover:border-zinc-100 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -505,8 +504,8 @@ export default function ArtsyProductsPage() {
                 key={idx}
                 onClick={() => handlePageChange(idx + 1)}
                 className={`w-10 h-10 flex items-center justify-center border text-sm font-bold transition-all  ${currentPage === idx + 1
-                  ? "bg-zinc-900 border-zinc-900 text-white"
-                  : "border-zinc-200 text-zinc-600 hover:border-zinc-900 hover:text-zinc-900"
+                  ? "bg-zinc-900 dark:bg-zinc-100 border-zinc-900 dark:border-zinc-100 text-white dark:text-black"
+                  : "border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-zinc-900 dark:hover:border-zinc-100 hover:text-zinc-900 dark:hover:text-zinc-100"
                   }`}
               >
                 {idx + 1}

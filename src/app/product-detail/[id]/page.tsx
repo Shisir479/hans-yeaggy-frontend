@@ -139,6 +139,9 @@ export default function ProductDetailPage() {
 
   const [orderForm, setOrderForm] = useState<boolean>(false);
 
+  // ⭐ Cache for mockups: key = "productId-variantId-imageId-placement" -> value = taskKey/imageUrl
+  const mockupCache = useRef<Record<string, string | null>>({});
+
   // --- Printful Integration State ---
   const [printfulSelections, setPrintfulSelections] = useState({
     categoryId: "",
@@ -495,36 +498,59 @@ export default function ProductDetailPage() {
       console.log("📤 Final Payload:", JSON.stringify(payload, null, 2));
 
       // 7. Generate Mockup
-      const generate = async () => {
+      const generate = async (retryCount = 0) => {
         try {
-          // ⭐ Cancel any previous request
-          if (abortControllerRef.current) {
+          // ⭐ Cancel any previous request ONLY on first try
+          // If retrying, we want to keep going
+          if (retryCount === 0 && abortControllerRef.current) {
             abortControllerRef.current.abort();
           }
 
-          // ⭐ Clear previous state and set new request ID
-          setPrintfulMockup(null);
-          setMockupTaskKey(null);
-          currentRequestRef.current = requestId;
+          // ⭐ Generate Cache Key
+          const cacheKey = `${printfulSelections.productId}-${variantIdInt}-${image.guid}-${placement || 'default'}`;
 
-          console.log("🚀 Sending mockup generation request...", requestId);
+          if (retryCount === 0) {
+
+            // ⭐ Check Cache
+            if (mockupCache.current[cacheKey]) {
+              console.log("⚡ Serving from Cache:", cacheKey);
+              setMockupTaskKey(mockupCache.current[cacheKey]);
+              setPrintfulMockup(null);
+              return;
+            }
+
+            // ⭐ Clear previous state and set new request ID only on first try
+            setPrintfulMockup(null);
+            setMockupTaskKey(null);
+            currentRequestRef.current = requestId;
+          }
+
+          console.log(`🚀 Sending mockup generation request... (Attempt ${retryCount + 1})`, requestId);
           const res = await createMockupTask(payload).unwrap();
 
           // ⭐ Check if this request is still current AFTER the await
           if (currentRequestRef.current !== requestId) {
             console.log("⚠️ Request is no longer current, ignoring result");
-            console.log("   Expected:", requestId);
-            console.log("   Current:", currentRequestRef.current);
             return;
           }
 
           console.log("📥 Response received:", res);
+
+          // Handle Backend Queue Errors gracefully
+          if (res?.success === false) {
+            console.error("❌ Backend Error:", res.error);
+            throw { data: { error: res.error }, status: res.error?.code || 500 };
+          }
 
           const taskKey = res?.task_key || res?.result?.task_key || res?.data?.result?.task_key;
 
           if (taskKey) {
             console.log("✅ Task Created:", taskKey);
             console.log("⏰ Setting task key for polling...");
+
+            // ⭐ Save to Cache
+            mockupCache.current[cacheKey] = taskKey;
+
             setMockupTaskKey(taskKey);
           } else {
             console.error("⚠️ No task_key found in response:", res);
@@ -541,20 +567,55 @@ export default function ProductDetailPage() {
             return;
           }
 
-          console.error("❌ Mockup Failed:", err);
+          // ⭐ Check for 429 Too Many Requests (Rate Limit)
+          const isRateLimit = err?.status === 429 ||
+            err?.data?.status === 429 ||
+            err?.data?.error?.message?.includes("429");
+
+          if (isRateLimit) {
+            // Updated Logic: "Gentle Long Polling"
+            // Printful cooldown is ~42s. We will retry gently for ~100s.
+            if (retryCount < 10) {
+              const delay = 10000; // Wait 10s per retry
+              console.warn(`⚠️ Rate limit caught (429). Retrying in ${delay / 1000}s... (Attempt ${retryCount + 1}/10)`);
+
+              // Inform user immediately on first rate limit hit
+              if (retryCount === 0) {
+                toast.loading("High demand. Generating mockup... please wait.", { id: "mockup-loading", duration: 5000 });
+              }
+
+              setTimeout(() => {
+                if (currentRequestRef.current === requestId) {
+                  generate(retryCount + 1);
+                }
+              }, delay);
+              return;
+            } else {
+              console.error("❌ Max retries reached for mockup generation.");
+              toast.dismiss("mockup-loading");
+              toast.error("Mockup generation timed out. Please refresh.");
+              return;
+            }
+          }
+
+          // Safely log error object to avoid "object is not extensible" TypeError
+          console.error("❌ Mockup Failed:", { ...err });
 
           if (err?.data?.error) {
-            console.error("Error Details:", err.data.error);
-            console.log("💡 Available placements from product:", productFiles.map((f: any) => f.type || f.id));
+            console.error("Error Details:", { ...err.data.error });
+            const placementList = productFiles.map((f: any) => f.type || f.id);
+            console.log("💡 Available placements from product:", placementList);
+
+            // Show toast only for non-rate-limit errors
             toast.error(`Mockup Error: ${err.data.error.message || 'Unknown error'}`);
           }
         }
       };
 
       console.log("🎬 Calling generate function...");
-      generate();
+      generate(0);
 
-    }, 1000); // 1 Second Debounce
+    }, 3000); // 1 Second Debounce
 
     return () => clearTimeout(debounceTimer);
   }, [
@@ -834,7 +895,7 @@ export default function ProductDetailPage() {
   if (isError || !image) return <div className="h-screen flex items-center justify-center bg-white dark:bg-black text-red-500">Product not found</div>;
 
   return (
-    <div className="min-h-screen bg-white dark:bg-black text-gray-900 dark:text-white py-12 px-4 md:px-8 transition-colors duration-300">
+    <div className="min-h-screen bg-gray-50 dark:bg-black text-gray-900 dark:text-white py-12 px-4 md:px-8 transition-colors duration-300">
 
       {/* Modals */}
       <LivePreviewARModal isOpen={isAROpen} onClose={() => setIsAROpen(false)} imageSrc={selectedImage} />
@@ -867,7 +928,7 @@ export default function ProductDetailPage() {
                     src={selectedImage}
                     alt={image.title}
                     className="w-full h-full flex items-center justify-center cursor-zoom-in"
-                    imageClassName="max-h-full max-w-full object-contain bg-gray-50 dark:bg-zinc-800"
+                    imageClassName="max-h-full max-w-full object-contain "
                     magnifierWidth={200}
                     magnifierHeight={200}
                     zoomLevel={2.5}

@@ -53,7 +53,7 @@ export default function RegisterPage() {
 
     return (
         <div className="min-h-screen flex items-center justify-center bg-zinc-50 dark:bg-zinc-950 px-4 py-24">
-            <div className="max-w-md w-full bg-white dark:bg-black border border-zinc-200 dark:border-zinc-800 p-8 shadow-xl">
+            <div className="max-w-md w-full bg-white dark:bg-black border border-zinc-200 dark:border-zinc-800 p-8">
                 <div className="text-center mb-10">
                     <h1 className="text-3xl font-serif mb-2">Create Account</h1>
                     <p className="text-sm text-zinc-500">Join our community of art lovers</p>
@@ -125,6 +125,12 @@ export default function RegisterPage() {
                         <Link href="/login" className="text-black dark:text-white font-medium hover:underline">
                             Sign In
                         </Link>
+                    </p>
+                </div>
+
+                <div className="mt-2 text-center text-[14px] text-zinc-600 leading-relaxed px-2 border-t border-zinc-100 dark:border-zinc-900 pt-6">
+                    <p>
+                        Open a free account to follow the journey and be first in line for new paintings inspired by my flights and travels. Your account also helps keep the site safe and secure for everyone, while letting you save favorites, track orders, and enjoy faster checkout. Plus, you’ll receive release alerts and invitations to private livestreams from around the world—so you never miss the pieces that speak to you.
                     </p>
                 </div>
             </div>

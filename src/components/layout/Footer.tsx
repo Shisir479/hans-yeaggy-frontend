@@ -9,10 +9,11 @@ export default function Footer() {
   const currentYear = new Date().getFullYear();
 
   const socialLinks = [
-    { name: 'Instagram', url: '#', handle: '@hansyfinearts' },
-    { name: 'Facebook', url: '#', handle: '/hansyfinearts' },
-    { name: 'Twitter', url: '#', handle: '@hansyarts' },
-    { name: 'LinkedIn', url: '#', handle: '/hansyfinearts' },
+    { name: 'Instagram', url: 'https://www.instagram.com/@hansyaeggyart ', handle: '@Hansyaeggyart' },
+    { name: 'Facebook', url: 'https://www.facebook.com/HansYaeggy', handle: '/HansyYaeggy' },
+    { name: 'Tiktok', url: 'https://www.tiktok.com/@hansyaeggyart ', handle: '@HansyaeggyArt' },
+    { name: 'Youtube', url: 'https://www.youtube.com/@HansYaeggyArt', handle: '@HansyaeggyArt' },
+
   ];
 
   const navSections = [
@@ -138,10 +139,6 @@ export default function Footer() {
                 <Phone className="h-4 w-4 mt-0.5 flex-shrink-0" strokeWidth={1.5} />
                 <span className="text-sm font-light">+1 (555) 123-4567</span>
               </a>
-              <div className="flex items-start gap-3 text-zinc-600 dark:text-zinc-400">
-                <MapPin className="h-4 w-4 mt-0.5 flex-shrink-0" strokeWidth={1.5} />
-                <span className="text-sm font-light">123 Art Street<br />New York, NY 10001</span>
-              </div>
             </div>
 
             {/* Social Links */}
@@ -151,6 +148,7 @@ export default function Footer() {
                   <a
                     key={idx}
                     href={social.url}
+                    target="_blank"
                     onMouseEnter={() => setIsHovered(social.name)}
                     onMouseLeave={() => setIsHovered(null)}
                     className="flex items-center justify-between py-2 border-b border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors group"

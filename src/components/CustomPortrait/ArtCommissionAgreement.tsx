@@ -85,41 +85,24 @@ const ArtistCommissionAgreement = () => {
       {/* Terms and Conditions */}
       <div className="h-64 overflow-y-auto p-4 border border-black dark:border-zinc-700 bg-white dark:bg-zinc-900 shadow-inner mb-8">
         <p className="mb-4 text-gray-700 dark:text-zinc-300 text-sm leading-relaxed">
-          This Art Commission Agreement (the &ldquo;Agreement&rdquo;) is made between
-          <span className="font-bold text-black dark:text-white">
-            {" "}
-            [Your Full Name/Business Name]
-          </span>{" "}
-          (&ldquo;Artist&rdquo;) and the individual commissioning the artwork (&ldquo;Client&rdquo;). By
-          submitting this Agreement, the Client agrees to the following terms
-          and conditions:
+          This agreement (the &ldquo;Agreement&rdquo;) is made and entered into as of the date of submission by the
+          customer (the &ldquo;Client&rdquo;) on <span className="font-bold text-black dark:text-white">www.hansyaeggy.com</span> (the &ldquo;Website&rdquo;),
+          for the creation of custom artwork by <span className="font-bold text-black dark:text-white">Hans Yaeggy</span> (the &ldquo;Artist&rdquo;).
         </p>
         <ol className="list-none space-y-6">
-          {/* 1. Artistic Discretion */}
+          {/* 1. Scope of Work */}
           <li className="flex border-l border-black dark:border-white pl-4">
             <span className="font-bold text-base text-black dark:text-white w-8 text-left shrink-0">
               1.
             </span>
             <div className="flex-1">
               <h2 className="font-bold text-base text-black dark:text-white inline font-serif">
-                Artistic Discretion
+                Scope of Work
               </h2>
-              <ul className="list-none mt-2 text-gray-700 dark:text-zinc-300 space-y-2 text-sm">
-                <li className="flex items-start gap-2">
-                  <span className="text-black dark:text-white mt-1">—</span>
-                  <span>
-                    The Artist retains the right to accept or decline any design
-                    or picture submitted by the Client at their sole discretion.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-black dark:text-white mt-1">—</span>
-                  <span>
-                    The Artist is under no obligation to create artwork from any
-                    design or picture provided by the Client.
-                  </span>
-                </li>
-              </ul>
+              <p className="text-gray-700 dark:text-zinc-300 mt-2 leading-relaxed text-sm">
+                The Client may submit a picture or design to the Artist for consideration. The Artist reserves the
+                sole right to accept or decline any project, without obligation to provide an explanation.
+              </p>
             </div>
           </li>
 
@@ -132,198 +115,142 @@ const ArtistCommissionAgreement = () => {
               <h2 className="font-bold text-base text-black dark:text-white inline font-serif">
                 Timeline
               </h2>
-              <ul className="list-none mt-2 text-gray-700 dark:text-zinc-300 space-y-2 text-sm">
-                <li className="flex items-start gap-2">
-                  <span className="text-black dark:text-white mt-1">—</span>
-                  <span>
-                    If the Artist agrees to create the commissioned artwork, the
-                    estimated completion time is 2-3 months, depending on the
-                    Artist&apos;s current workload and the complexity of the project.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-black dark:text-white mt-1">—</span>
-                  <span>
-                    The Artist will notify the Client of any significant delays.
-                  </span>
-                </li>
-              </ul>
+              <p className="text-gray-700 dark:text-zinc-300 mt-2 leading-relaxed text-sm">
+                The Artist will complete the artwork within one to three months, depending on the complexity
+                of the subject and current workload. This timeline is an estimate and may be subject to change
+                with notice to the Client.
+              </p>
             </div>
           </li>
 
-          {/* 3. Pricing */}
+          {/* 3. Pricing and Payment Terms */}
           <li className="flex border-l border-black dark:border-white pl-4">
             <span className="font-bold text-base text-black dark:text-white w-8 text-left shrink-0">
               3.
             </span>
             <div className="flex-1">
               <h2 className="font-bold text-base text-black dark:text-white inline font-serif">
-                Pricing
+                Pricing and Payment Terms
               </h2>
-              <p className="text-gray-700 dark:text-zinc-300 mt-2 leading-relaxed text-sm">
-                The price of the commissioned artwork will vary depending on the
-                complexity of the subject. The Client and the Artist will agree
-                upon the final price before the work begins.
-              </p>
+              <ul className="list-none mt-2 text-gray-700 dark:text-zinc-300 space-y-2 text-sm">
+                <li className="flex items-start gap-2">
+                  <span className="font-bold text-black dark:text-white min-w-[24px]">3.1</span>
+                  <span>
+                    The price of the artwork will vary based on the complexity of the subject and will be agreed
+                    upon in writing between the Artist and the Client before any work begins.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="font-bold text-black dark:text-white min-w-[24px]">3.2</span>
+                  <span>
+                    The Client agrees to pay 50% of the total price upfront as a non-refundable deposit. The
+                    remaining 50% will be paid upon completion of the artwork.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="font-bold text-black dark:text-white min-w-[24px]">3.3</span>
+                  <span>
+                    If the Client is unsatisfied with the completed artwork, they are not obligated to pay the
+                    remaining 50% balance. However, the upfront deposit will not be refunded, and the Client
+                    forfeits any claim to the completed artwork.
+                  </span>
+                </li>
+              </ul>
             </div>
           </li>
 
-          {/* 4. Payment Terms */}
+          {/* 4. Copyright and Ownership */}
           <li className="flex border-l border-black dark:border-white pl-4">
             <span className="font-bold text-base text-black dark:text-white w-8 text-left shrink-0">
               4.
             </span>
             <div className="flex-1">
               <h2 className="font-bold text-base text-black dark:text-white inline font-serif">
-                Payment Terms
+                Copyright and Ownership
               </h2>
-              <ul className="list-none mt-2 text-gray-700 dark:text-zinc-300 space-y-2 text-sm">
-                <li className="flex items-start gap-2">
-                  <span className="text-black dark:text-white mt-1">—</span>
-                  <span>
-                    The Client is required to pay 50% of the agreed price upfront
-                    as a non-refundable deposit.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-black dark:text-white mt-1">—</span>
-                  <span>
-                    The remaining 50% is due before the completed artwork is
-                    shipped or delivered.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-black dark:text-white mt-1">—</span>
-                  <span>
-                    The Artist will provide the Client with a preview picture of
-                    the finished artwork. If the Client is not satisfied with the
-                    artwork based on the preview:
-                    <ul className="list-none mt-2 space-y-1 pl-4 text-gray-700 dark:text-zinc-300">
-                      <li className="flex items-start gap-1">
-                        <span>•</span>
-                        <span>The Client is not obligated to pay the remaining 50%.</span>
-                      </li>
-                      <li className="flex items-start gap-1">
-                        <span>•</span>
-                        <span>The upfront 50% deposit will not be refunded.</span>
-                      </li>
-                      <li className="flex items-start gap-1">
-                        <span>•</span>
-                        <span>The Artist retains ownership of the artwork.</span>
-                      </li>
-                    </ul>
-                  </span>
-                </li>
-              </ul>
+              <p className="text-gray-700 dark:text-zinc-300 mt-2 leading-relaxed text-sm">
+                The Artist retains all rights to the completed artwork, including but not limited to reproduction
+                and distribution rights. The Client receives a physical or digital copy of the artwork as agreed
+                upon but does not gain any copyright or reproduction rights.
+              </p>
             </div>
           </li>
 
-          {/* 5. No Refund Policy */}
+          {/* 5. Client Submission Guidelines */}
           <li className="flex border-l border-black dark:border-white pl-4">
             <span className="font-bold text-base text-black dark:text-white w-8 text-left shrink-0">
               5.
             </span>
             <div className="flex-1">
               <h2 className="font-bold text-base text-black dark:text-white inline font-serif">
-                No Refund Policy
+                Client Submission Guidelines
               </h2>
-              <p className="text-gray-700 dark:text-zinc-300 mt-2 leading-relaxed text-sm">
-                The 50% upfront payment is non-refundable under any
-                circumstances, including dissatisfaction with the preview.
-              </p>
+              <ul className="list-none mt-2 text-gray-700 dark:text-zinc-300 space-y-2 text-sm">
+                <li className="flex items-start gap-2">
+                  <span className="font-bold text-black dark:text-white min-w-[24px]">5.1</span>
+                  <span>
+                    The Client represents and warrants that any picture or design submitted does not infringe on
+                    the intellectual property rights of any third party and is free of offensive, illegal, or otherwise
+                    objectionable content.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="font-bold text-black dark:text-white min-w-[24px]">5.2</span>
+                  <span>
+                    The Artist reserves the right to decline any submission at their sole discretion.
+                  </span>
+                </li>
+              </ul>
             </div>
           </li>
 
-          {/* 6. Delivery */}
+          {/* 6. Termination */}
           <li className="flex border-l border-black dark:border-white pl-4">
             <span className="font-bold text-base text-black dark:text-white w-8 text-left shrink-0">
               6.
             </span>
             <div className="flex-1">
               <h2 className="font-bold text-base text-black dark:text-white inline font-serif">
-                Delivery
+                Termination
               </h2>
-              <ul className="list-none mt-2 text-gray-700 dark:text-zinc-300 space-y-2 text-sm">
-                <li className="flex items-start gap-2">
-                  <span className="text-black dark:text-white mt-1">—</span>
-                  <span>
-                    The completed artwork will be shipped or delivered to the
-                    Client after the final payment is received.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-black dark:text-white mt-1">—</span>
-                  <span>
-                    Delivery costs, if applicable, will be the responsibility of
-                    the Client unless otherwise agreed upon.
-                  </span>
-                </li>
-              </ul>
+              <p className="text-gray-700 dark:text-zinc-300 mt-2 leading-relaxed text-sm">
+                The Artist may terminate this Agreement at any time if the Client breaches any terms or if
+                unforeseen circumstances arise that prevent the completion of the artwork. In such cases, the
+                deposit is non-refundable.
+              </p>
             </div>
           </li>
 
-          {/* 7. Copyright and Usage */}
+          {/* 7. Limitation of Liability */}
           <li className="flex border-l border-black dark:border-white pl-4">
             <span className="font-bold text-base text-black dark:text-white w-8 text-left shrink-0">
               7.
             </span>
             <div className="flex-1">
               <h2 className="font-bold text-base text-black dark:text-white inline font-serif">
-                Copyright and Usage
+                Limitation of Liability
               </h2>
-              <ul className="list-none mt-2 text-gray-700 dark:text-zinc-300 space-y-2 text-sm">
-                <li className="flex items-start gap-2">
-                  <span className="text-black dark:text-white mt-1">—</span>
-                  <span>
-                    The Artist retains all copyright and intellectual property
-                    rights to the artwork, including the right to reproduce,
-                    publish, or sell the artwork unless otherwise agreed in
-                    writing.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="text-black dark:text-white mt-1">—</span>
-                  <span>
-                    The Client may not reproduce or use the artwork for commercial
-                    purposes without explicit written permission from the Artist.
-                  </span>
-                </li>
-              </ul>
+              <p className="text-gray-700 dark:text-zinc-300 mt-2 leading-relaxed text-sm">
+                The Artist is not liable for delays or inability to complete the artwork due to circumstances
+                beyond their control, including but not limited to acts of God, illness, or supply chain issues.
+              </p>
             </div>
           </li>
 
-          {/* 8. Governing Law */}
+          {/* 8. Entire Agreement */}
           <li className="flex border-l border-black dark:border-white pl-4">
             <span className="font-bold text-base text-black dark:text-white w-8 text-left shrink-0">
               8.
             </span>
             <div className="flex-1">
               <h2 className="font-bold text-base text-black dark:text-white inline font-serif">
-                Governing Law
+                Entire Agreement
               </h2>
               <p className="text-gray-700 dark:text-zinc-300 mt-2 leading-relaxed text-sm">
-                This Agreement is governed by the laws of the
-                <span className="font-bold text-black dark:text-white">
-                  {" "}
-                  [Your Location, e.g., State of Texas]
-                </span>
-                .
-              </p>
-            </div>
-          </li>
-
-          {/* 9. Agreement Acceptance */}
-          <li className="flex border-l border-black dark:border-white pl-4">
-            <span className="font-bold text-base text-black dark:text-white w-8 text-left shrink-0">
-              9.
-            </span>
-            <div className="flex-1">
-              <h2 className="font-bold text-base text-black dark:text-white inline font-serif">
-                Agreement Acceptance
-              </h2>
-              <p className="text-gray-700 dark:text-zinc-300 mt-2 leading-relaxed text-sm">
-                By submitting this form, the Client acknowledges that they have
-                read, understood, and agreed to the terms of this Agreement.
+                This Agreement constitutes the entire understanding between the Artist and the Client and
+                supersedes any prior agreements, representations, or understandings, whether written or oral.
+                By submitting a request through the Website and paying the initial deposit, the Client
+                acknowledges and agrees to the terms outlined in this Agreement.
               </p>
             </div>
           </li>

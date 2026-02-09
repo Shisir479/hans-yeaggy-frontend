@@ -101,11 +101,10 @@ export default function MobileMenu() {
                   key={item.href}
                   href={item.href}
                   onClick={handleLinkClick}
-                  className="block py-3 px-2 border-b border-gray-100 dark:border-gray-800"
-                  style={{
-                    color: isActive(item.href) ? "#000000" : "#374151",
-                    fontWeight: isActive(item.href) ? 600 : 400,
-                  }}
+                  className={`block py-3 px-2 border-b border-gray-100 dark:border-gray-800 transition-colors ${isActive(item.href)
+                    ? "text-black dark:text-white font-bold"
+                    : "text-gray-600 dark:text-gray-400 font-normal hover:text-black dark:hover:text-gray-200"
+                    }`}
                 >
                   {item.label}
                 </Link>
@@ -115,11 +114,10 @@ export default function MobileMenu() {
             <div className="mt-1 border-b border-gray-100 dark:border-gray-800">
               <button
                 onClick={() => setIsShopArtOpen(!isShopArtOpen)}
-                className="flex items-center justify-between w-full py-3 px-2"
-                style={{
-                  color: isAnyShopArtActive ? "#000000" : "#374151",
-                  fontWeight: isAnyShopArtActive ? 600 : 400,
-                }}
+                className={`flex items-center justify-between w-full py-3 px-2 transition-colors ${isAnyShopArtActive
+                  ? "text-black dark:text-white font-bold"
+                  : "text-gray-600 dark:text-gray-400 font-normal hover:text-black dark:hover:text-gray-200"
+                  }`}
               >
                 <span>PAINTINGS</span>
                 <ChevronDown
@@ -135,11 +133,10 @@ export default function MobileMenu() {
                       key={link.href}
                       href={link.href}
                       onClick={handleLinkClick}
-                      className="block py-2 px-2"
-                      style={{
-                        color: isActive(link.href) ? "#000000" : "#4B5563",
-                        fontWeight: isActive(link.href) ? 600 : 400,
-                      }}
+                      className={`block py-2 px-2 transition-colors ${isActive(link.href)
+                        ? "text-black dark:text-white font-bold"
+                        : "text-gray-600 dark:text-gray-400 font-normal hover:text-black dark:hover:text-gray-200"
+                        }`}
                     >
                       {link.label}
                     </Link>
@@ -156,11 +153,10 @@ export default function MobileMenu() {
                   key={item.href}
                   href={item.href}
                   onClick={handleLinkClick}
-                  className="block py-3 px-2 border-b border-gray-100 dark:border-gray-800"
-                  style={{
-                    color: isActive(item.href) ? "#000000" : "#374151",
-                    fontWeight: isActive(item.href) ? 600 : 400,
-                  }}
+                  className={`block py-3 px-2 border-b border-gray-100 dark:border-gray-800 transition-colors ${isActive(item.href)
+                    ? "text-black dark:text-white font-bold"
+                    : "text-gray-600 dark:text-gray-400 font-normal hover:text-black dark:hover:text-gray-200"
+                    }`}
                 >
                   {item.label}
                 </Link>
@@ -225,7 +221,7 @@ export default function MobileMenu() {
             alt="Hans Yeaggy"
             width={110}
             height={36}
-            className="object-contain"
+            className="object-contain dark:invert"
           />
         </Link>
       </div>

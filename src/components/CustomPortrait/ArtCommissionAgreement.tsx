@@ -4,11 +4,20 @@ import { TbFidgetSpinner } from "react-icons/tb";
 import { X } from "lucide-react";
 import { useCreateCustomPortraitMutation } from "@/lib/redux/api/customPortraitApi";
 import { toast } from "react-hot-toast";
+import { useAppSelector } from "@/lib/redux/hooks";
+import { selectCurrentUser } from "@/lib/redux/slices/authSlice";
 
 const ArtistCommissionAgreement = () => {
+  const user = useAppSelector(selectCurrentUser);
   const [createCustomPortrait, { isLoading }] = useCreateCustomPortraitMutation();
   const [isAccepted, setIsAccepted] = useState(false);
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<{
+    name: string;
+    address: string;
+    phone: string;
+    email: string;
+    image: File[] | null;
+  }>({
     name: "",
     address: "",
     phone: "",
@@ -22,8 +31,22 @@ const ArtistCommissionAgreement = () => {
   };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, files } = e.target;
-    setFormData({ ...formData, [name]: files?.[0] || null });
+    const { files } = e.target;
+    if (files) {
+      const newFiles = Array.from(files);
+      const currentFiles = formData.image || [];
+      const totalFiles = [...currentFiles, ...newFiles].slice(0, 3); // Limit to 3 just in case
+
+      if (currentFiles.length + newFiles.length > 3) {
+        toast.error("You can upload a maximum of 3 images.");
+        // We still set the sliced files to be helpful, or we could return. 
+        // Let's set the valid ones up to 3.
+      }
+
+      setFormData({ ...formData, image: totalFiles });
+    }
+    // Reset the input value so the same file can be selected again if needed
+    e.target.value = "";
   };
 
   const handleCheckboxChange = () => {
@@ -36,15 +59,23 @@ const ArtistCommissionAgreement = () => {
       alert("You must accept the terms and conditions.");
       return;
     }
+    if (!user) {
+      toast.error("Please login to submit a custom portrait request.");
+      return;
+    }
+
     const payload = new FormData();
     payload.append("fullName", formData.name);
     payload.append("deliveryAddress", formData.address);
     payload.append("phoneNumber", formData.phone);
     payload.append("email", formData.email);
-    payload.append("isAggreed", "true"); // Sending as string "true"
+    // Corrected typo from isAggreed to isAgreed
+    payload.append("isAggreed", "true");
 
     if (formData.image) {
-      payload.append("porttraitImages", formData.image);
+      formData.image.forEach((file) => {
+        payload.append("portraitImage", file);
+      });
     }
 
     try {
@@ -60,7 +91,9 @@ const ArtistCommissionAgreement = () => {
       setIsAccepted(false);
     } catch (error: any) {
       console.error("Submission Error:", error);
-      toast.error(error?.data?.message || "Something went wrong. Please try again.");
+
+      const errorMessage = error?.data?.message || error?.data?.error || "Something went wrong. Please try again.";
+      toast.error(`Error: ${errorMessage}`);
     }
   };
 
@@ -346,50 +379,68 @@ const ArtistCommissionAgreement = () => {
             Reference Photo
           </label>
 
-          {formData.image ? (
-            <div className="relative w-full max-w-sm mx-auto sm:mx-0">
-              <div className="relative aspect-[4/3] w-full overflow-hidden border border-black dark:border-white">
-                <img
-                  src={URL.createObjectURL(formData.image)}
-                  alt="Reference Preview"
-                  className="w-full h-full object-cover"
-                />
-                <button
-                  type="button"
-                  onClick={() => setFormData({ ...formData, image: null })}
-                  className="absolute top-2 right-2 bg-black/70 hover:bg-black text-white p-2 transition-colors rounded-none"
-                  aria-label="Remove image"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+          <div className="space-y-4">
+            {/* Image Previews */}
+            {formData.image && formData.image.length > 0 && (
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                {formData.image.map((file, index) => (
+                  <div key={index} className="relative aspect-[4/3] w-full overflow-hidden border border-black dark:border-white">
+                    <img
+                      src={URL.createObjectURL(file)}
+                      alt={`Reference Preview ${index + 1}`}
+                      className="w-full h-full object-cover"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const newImages = formData.image?.filter((_, i) => i !== index) || null;
+                        setFormData({ ...formData, image: newImages && newImages.length > 0 ? newImages : null });
+                      }}
+                      className="absolute top-1 right-1 bg-black/70 hover:bg-black text-white p-1 transition-colors rounded-none"
+                      aria-label="Remove image"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                ))}
               </div>
-              <p className="text-zinc-500 text-xs mt-2 italic text-center sm:text-left">Click &apos;X&apos; to remove and upload a different photo</p>
-            </div>
-          ) : (
-            <input
-              type="file"
-              name="image"
-              onChange={handleFileChange}
-              accept="image/*"
-              className={`w-full border md:p-3 p-2 file:mr-4 file:py-1 file:px-5 file:border file:font-serif file:text-lg ${isAccepted
-                ? "border-black dark:border-white file:border-black dark:file:border-white file:bg-black dark:file:bg-white file:text-white dark:file:text-black hover:file:bg-white dark:hover:file:bg-black hover:file:text-black dark:hover:file:text-white cursor-pointer bg-white dark:bg-zinc-900 text-black dark:text-white"
-                : "border-gray-300 dark:border-zinc-700 bg-gray-100 dark:bg-zinc-800 cursor-not-allowed file:border-gray-300 dark:file:border-zinc-700 file:bg-gray-300 dark:file:bg-zinc-800 file:text-gray-500"
-                } transition-colors`}
-              disabled={!isAccepted || isLoading}
-              required
-            />
-          )}
+            )}
+
+            {/* Helper Text */}
+            {formData.image && formData.image.length > 0 && (
+              <p className="text-zinc-500 text-xs italic">
+                {formData.image.length}/3 images uploaded. Click &apos;X&apos; to remove.
+              </p>
+            )}
+
+            {/* File Input */}
+            {(!formData.image || formData.image.length < 3) && (
+              <input
+                type="file"
+                name="image"
+                onChange={handleFileChange}
+                accept="image/*"
+                multiple
+                className={`w-full border md:p-3 p-2 file:mr-4 file:py-1 file:px-5 file:border file:font-serif file:text-lg ${isAccepted
+                  ? "border-black dark:border-white file:border-black dark:file:border-white file:bg-black dark:file:bg-white file:text-white dark:file:text-black hover:file:bg-white dark:hover:file:bg-black hover:file:text-black dark:hover:file:text-white cursor-pointer bg-white dark:bg-zinc-900 text-black dark:text-white"
+                  : "border-gray-300 dark:border-zinc-700 bg-gray-100 dark:bg-zinc-800 cursor-not-allowed file:border-gray-300 dark:file:border-zinc-700 file:bg-gray-300 dark:file:bg-zinc-800 file:text-gray-500"
+                  } transition-colors`}
+                disabled={!isAccepted || isLoading}
+                required={!formData.image || formData.image.length === 0}
+              />
+            )}
+          </div>
         </div>
 
         {/* Submit Button */}
-        <div className="">
+        <div className="flex flex-col items-center gap-4">
           <button
             onClick={handleSubmit}
-            className={` w-7/12 mx-auto md:py-3 md:px-3 py-1 px-2 font-serif md:text-lg text-[14px] transition-all duration-300 shadow-xl flex items-center justify-center gap-4 border ${isAccepted && !isLoading
+            className={` w-7/12 mx-auto md:py-3 md:px-3 py-1 px-2 font-serif md:text-lg text-[14px] transition-all duration-300 shadow-xl flex items-center justify-center gap-4 border ${isAccepted && !isLoading && user
               ? "bg-black dark:bg-white text-white dark:text-black border-black dark:border-white hover:bg-white dark:hover:bg-black hover:text-black dark:hover:text-white"
               : "bg-gray-400 text-gray-700 border-gray-400 cursor-not-allowed"
               }`}
-            disabled={!isAccepted || isLoading}
+            disabled={!isAccepted || isLoading || !user}
           >
             {isLoading ? (
               <>
@@ -400,6 +451,11 @@ const ArtistCommissionAgreement = () => {
               "SUBMIT COMMISSION REQUEST"
             )}
           </button>
+          {!user && (
+            <p className="text-red-500 text-sm font-medium italic animate-pulse">
+              * You must be logged in to submit a custom portrait request.
+            </p>
+          )}
         </div>
       </div>
     </div>

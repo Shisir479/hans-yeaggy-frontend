@@ -163,24 +163,24 @@ export default function ProductDetailPage() {
   const abortControllerRef = useRef<AbortController | null>(null);
 
   const { data: printfulCategories } = useGetPrintfulCategoriesQuery(undefined, {
-    skip: selections.type !== "Other"
+    skip: selections.type !== "Other Products"
   });
 
   const { data: printfulProducts } = useGetPrintfulProductsQuery(printfulSelections.categoryId, {
-    skip: !printfulSelections.categoryId || selections.type !== "Other"
+    skip: !printfulSelections.categoryId || selections.type !== "Other Products"
   });
 
   const { data: printfulProductDetails } = useGetPrintfulProductQuery(printfulSelections.productId, {
-    skip: !printfulSelections.productId || selections.type !== "Other"
+    skip: !printfulSelections.productId || selections.type !== "Other Products"
   });
 
   const { data: printfulTemplates } = useGetPrintfulLayoutTemplatesQuery(printfulSelections.productId, {
-    skip: !printfulSelections.productId || selections.type !== "Other"
+    skip: !printfulSelections.productId || selections.type !== "Other Products"
   });
 
   // ⭐ DEBUG: Log Printful Data when it arrives
   React.useEffect(() => {
-    if (selections.type === "Other") {
+    if (selections.type === "Other Products") {
       console.log("🔍 [DEBUG] Printful Selections:", printfulSelections);
 
       if (printfulProductDetails) {
@@ -378,7 +378,7 @@ export default function ProductDetailPage() {
         !printfulSelections.productId ||
         !printfulSelections.variantId ||
         !image?.public_preview_uri ||
-        selections.type !== "Other"
+        selections.type !== "Other Products"
       ) {
         return;
       }
@@ -674,7 +674,7 @@ export default function ProductDetailPage() {
   // --- Dynamic Options ---
   const allTypes = useMemo(() => {
     const types = getUniqueValues("type", allProducts);
-    return [...types, "Other"];
+    return [...types, "Other Products"];
   }, [allProducts]);
   const allMedia = useMemo(() => getUniqueValues("media", productsAfterType), [productsAfterType]);
   const allStyles = useMemo(() => getUniqueValues("style", productsAfterMedia), [productsAfterMedia]);
@@ -697,8 +697,8 @@ export default function ProductDetailPage() {
 
     setSelections((prev) => {
       const newSelections = { ...prev, [field]: value };
-      if (field === "type" && value === "Other") {
-        return { ...prev, type: "Other", media: "", style: "", collection: "", frame: "", baseMat: "", glazing: "" };
+      if (field === "type" && value === "Other Products") {
+        return { ...prev, type: "Other Products", media: "", style: "", collection: "", frame: "", baseMat: "", glazing: "" };
       }
       if (field === "type") return { ...newSelections, media: "", style: "", collection: "", frame: "", baseMat: "", glazing: "" };
       if (field === "media") return { ...newSelections, style: "", collection: "", frame: "", baseMat: "", glazing: "" };
@@ -709,7 +709,7 @@ export default function ProductDetailPage() {
       return newSelections;
     });
 
-    if (field === "type" && value !== "Other") {
+    if (field === "type" && value !== "Other Products") {
       setPrintfulSelections({ categoryId: "", productId: "", variantId: "" });
     }
     setOrderForm(false);
@@ -717,8 +717,8 @@ export default function ProductDetailPage() {
 
   // --- FINAL PRODUCT CALCULATION ---
   const finalProduct = useMemo(() => {
-    // 1. Check for Printful ("Other") FIRST
-    if (selections.type === "Other") {
+    // 1. Check for Printful ("Other Products") FIRST
+    if (selections.type === "Other Products") {
       if (!printfulSelections.productId || !printfulSelections.variantId) return null;
 
       const pProduct = printfulProducts?.data?.result?.find((p: any) => p.id === parseInt(printfulSelections.productId));
@@ -775,7 +775,7 @@ export default function ProductDetailPage() {
         name: productTitle,
         description_short: "Custom Print on Demand Product",
         labels: [
-          { key: "type", value: "Other" },
+          { key: "type", value: "Other Products" },
           { key: "printful_product", value: productTitle },
           { key: "printful_variant", value: variantName }
         ],
@@ -812,7 +812,7 @@ export default function ProductDetailPage() {
   const selectedImage = useMemo(() => {
     if (!image) return "";
     if (finalProduct && finalProduct.image_url_1) return finalProduct.image_url_1;
-    if (selections.type === "Other") return printfulMockup || image.public_preview_uri;
+    if (selections.type === "Other Products") return printfulMockup || image.public_preview_uri;
     return image.public_preview_uri;
   }, [finalProduct, image, selections.type, printfulMockup]);
 
@@ -824,7 +824,7 @@ export default function ProductDetailPage() {
     // Custom Data Logic for Printful vs Standard
     let variantDetails = [];
 
-    if (selections.type === "Other") {
+    if (selections.type === "Other Products") {
       // PRINTFUL DATA MAPPING
       variantDetails = [
         {
@@ -871,11 +871,11 @@ export default function ProductDetailPage() {
       category: "Art",
       image: selectedImage,
       sku: finalProduct.sku,
-      productType: selections.type === "Other" ? "printful" : "finerworks",
+      productType: selections.type === "Other Products" ? "printful" : "finerworks",
       quantity: quantity,
       variantDetails: variantDetails,
       // Add Printful Data
-      selectedOptions: selections.type === "Other" ? {
+      selectedOptions: selections.type === "Other Products" ? {
         variant_id: parseInt(printfulSelections.variantId),
         files: [
           {
@@ -946,25 +946,25 @@ export default function ProductDetailPage() {
             <div className="flex items-center justify-center md:gap-10 gap-5 w-full mt-8 px-2 md:px-6">
               <button
                 onClick={() => setIsAROpen(true)}
-                disabled={selections.type === "Other"}
-                className={`flex flex-col items-center gap-3 group ${selections.type === "Other" ? "opacity-30 cursor-not-allowed" : ""}`}
+                disabled={selections.type === "Other Products"}
+                className={`flex flex-col items-center gap-3 group ${selections.type === "Other Products" ? "opacity-30 cursor-not-allowed" : ""}`}
               >
-                <div className={`p-2 border border-gray-300 dark:border-zinc-700 text-gray-500 dark:text-zinc-400 ${selections.type !== "Other" ? "group-hover:border-black dark:group-hover:border-white group-hover:text-black dark:group-hover:text-white" : ""} transition-all duration-300`}>
+                <div className={`p-2 border border-gray-300 dark:border-zinc-700 text-gray-500 dark:text-zinc-400 ${selections.type !== "Other Products" ? "group-hover:border-black dark:group-hover:border-white group-hover:text-black dark:group-hover:text-white" : ""} transition-all duration-300`}>
                   <Smartphone size={22} strokeWidth={1.5} />
                 </div>
-                <span className={`text-xs uppercase tracking-wide text-gray-500 dark:text-zinc-400 ${selections.type !== "Other" ? "group-hover:text-black dark:group-hover:text-white" : ""} transition-colors duration-300 font-medium`}>
+                <span className={`text-xs uppercase tracking-wide text-gray-500 dark:text-zinc-400 ${selections.type !== "Other Products" ? "group-hover:text-black dark:group-hover:text-white" : ""} transition-colors duration-300 font-medium`}>
                   Live AR
                 </span>
               </button>
               <button
                 onClick={() => setIsWallViewOpen(true)}
-                disabled={selections.type === "Other"}
-                className={`flex flex-col items-center gap-3 group ${selections.type === "Other" ? "opacity-30 cursor-not-allowed" : ""}`}
+                disabled={selections.type === "Other Products"}
+                className={`flex flex-col items-center gap-3 group ${selections.type === "Other Products" ? "opacity-30 cursor-not-allowed" : ""}`}
               >
-                <div className={`p-2 border border-gray-300 dark:border-zinc-700 text-gray-500 dark:text-zinc-400 ${selections.type !== "Other" ? "group-hover:border-black dark:group-hover:border-white group-hover:text-black dark:group-hover:text-white" : ""} transition-all duration-300`}>
+                <div className={`p-2 border border-gray-300 dark:border-zinc-700 text-gray-500 dark:text-zinc-400 ${selections.type !== "Other Products" ? "group-hover:border-black dark:group-hover:border-white group-hover:text-black dark:group-hover:text-white" : ""} transition-all duration-300`}>
                   <ImageIcon size={22} strokeWidth={1.5} />
                 </div>
-                <span className={`text-xs uppercase tracking-wide text-gray-500 dark:text-zinc-400 ${selections.type !== "Other" ? "group-hover:text-black dark:group-hover:text-white" : ""} transition-colors duration-300 font-medium`}>
+                <span className={`text-xs uppercase tracking-wide text-gray-500 dark:text-zinc-400 ${selections.type !== "Other Products" ? "group-hover:text-black dark:group-hover:text-white" : ""} transition-colors duration-300 font-medium`}>
                   Wall View
                 </span>
               </button>
@@ -1053,7 +1053,7 @@ export default function ProductDetailPage() {
                       </div>
                     )}
 
-                    {selections.type === "Other" && (
+                    {selections.type === "Other Products" && (
                       <>
                         <div className="space-y-1.5">
                           <Label className="text-xs uppercase font-bold text-gray-500 dark:text-gray-400">Category</Label>
@@ -1111,7 +1111,7 @@ export default function ProductDetailPage() {
                       </>
                     )}
 
-                    {selections.type !== "Other" && selections.type && allMedia.length > 0 && (
+                    {selections.type !== "Other Products" && selections.type && allMedia.length > 0 && (
                       <div className="space-y-1.5">
                         <Label className="text-xs uppercase font-bold text-gray-500 dark:text-gray-400">Media / Material</Label>
                         <select
@@ -1131,7 +1131,7 @@ export default function ProductDetailPage() {
                   </div>
 
                   {/* Secondary Selections for Finerworks */}
-                  {selections.type !== "Other" && (allStyles.length > 0 || allCollections.length > 0) && (
+                  {selections.type !== "Other Products" && (allStyles.length > 0 || allCollections.length > 0) && (
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {selections.media && allStyles.length > 0 && (
                         <div className="space-y-1.5">
@@ -1165,7 +1165,7 @@ export default function ProductDetailPage() {
                   <Separator />
 
                   {/* Framing Options for Finerworks */}
-                  {selections.type !== "Other" && (
+                  {selections.type !== "Other Products" && (
                     <div className="space-y-4">
                       {allFrames.length > 0 && (
                         <div className="space-y-1.5">
@@ -1247,13 +1247,13 @@ export default function ProductDetailPage() {
 
                   <button
                     className="w-full md:h-14 h-12 md:text-lg font-bold uppercase tracking-wide bg-black dark:bg-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-                    disabled={!finalProduct || isGeneratingMockup || (selections.type === "Other" && !printfulMockup)}
+                    disabled={!finalProduct || isGeneratingMockup || (selections.type === "Other Products" && !printfulMockup)}
                     onClick={handleAddToCart}
                   >
                     {isGeneratingMockup && <Loader2 className="animate-spin w-5 h-5" />}
                     {isGeneratingMockup
                       ? "Generating Preview..."
-                      : (finalProduct && !(selections.type === "Other" && !printfulMockup)
+                      : (finalProduct && !(selections.type === "Other Products" && !printfulMockup)
                         ? `Add to Cart - $${finalProduct.total_price.toFixed(2)}`
                         : "Select Options")
                     }

@@ -75,21 +75,6 @@ export default function WallPreviewTool({ isOpen, onClose, productImage }: Props
   return (
     <div className="fixed inset-0 z-[9999] bg-white font-sans text-gray-800 flex flex-col">
 
-      {/* --- MOBILE VIEW NOTICE (Shows on small, portrait screens) --- */}
-      <div className="md:hidden lg:hidden xl:hidden fixed inset-0 bg-white z-[10000] flex flex-col items-center justify-center p-8 text-center overscroll-none touch-none">
-        <RotateCcw size={48} className="text-black mb-4" />
-        <h2 className="text-xl font-bold mb-2">Optimize Your Preview</h2>
-        <p className="text-sm text-gray-600 mb-4">
-          For the **best experience** with color selection, dragging, and scaling, please **rotate your device to landscape view**.
-        </p>
-        <button
-          onClick={onClose}
-          className="mt-4 px-6 py-2 border-2 border-black bg-black text-white text-sm font-medium hover:bg-white hover:text-black transition-all"
-        >
-          Close Preview
-        </button>
-      </div>
-
       {/* --- TOP HEADER (Responsive) --- */}
       <div className="h-auto md:h-[60px] landscape:h-[50px] bg-white border-b-2 border-black flex flex-col md:flex-row items-start md:items-center justify-between px-4 py-2 md:py-0 relative z-50 gap-2 md:gap-0">
 

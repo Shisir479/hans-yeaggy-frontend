@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo, useCallback, useRef } from "react";
+import React, { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import Image from "next/image";
 import { useParams } from "next/navigation";
 import { useListFinerworksImagesQuery } from "@/lib/redux/api/finerworksApi";
@@ -94,6 +94,18 @@ export default function ProductDetailPage() {
   const [isAROpen, setIsAROpen] = useState(false);
   const [isWallViewOpen, setIsWallViewOpen] = useState(false);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
+
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkMobile = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+
+    checkMobile();
+    window.addEventListener('resize', checkMobile);
+    return () => window.removeEventListener('resize', checkMobile);
+  }, []);
 
   // Data Loading
   const library = {
@@ -929,10 +941,11 @@ export default function ProductDetailPage() {
                     alt={image.title}
                     className="w-full h-full flex items-center justify-center cursor-zoom-in"
                     imageClassName="max-h-full max-w-full object-contain "
-                    magnifierWidth={200}
-                    magnifierHeight={200}
-                    zoomLevel={2.5}
+                    magnifierWidth={180}
+                    magnifierHeight={180}
+                    zoomLevel={2}
                     onClick={() => setIsZoomOpen(true)}
+                    disabled={isMobile}
                   />
                 ) : (
                   <div className="flex items-center justify-center w-full h-full text-gray-300 dark:text-zinc-600 bg-gray-50 dark:bg-zinc-900">
@@ -943,39 +956,42 @@ export default function ProductDetailPage() {
             </div>
 
             {/* Visual Tools Bar */}
-            <div className="flex items-center justify-center md:gap-10 gap-5 w-full mt-8 px-2 md:px-6">
+            <div className="flex items-center justify-center md:gap-8 gap-4 w-full mt-8 px-2 md:px-6">
               <button
                 onClick={() => setIsAROpen(true)}
                 disabled={selections.type === "Other Products"}
                 className={`flex flex-col items-center gap-3 group ${selections.type === "Other Products" ? "opacity-30 cursor-not-allowed" : ""}`}
               >
-                <div className={`p-2 border border-gray-300 dark:border-zinc-700 text-gray-500 dark:text-zinc-400 ${selections.type !== "Other Products" ? "group-hover:border-black dark:group-hover:border-white group-hover:text-black dark:group-hover:text-white" : ""} transition-all duration-300`}>
-                  <Smartphone size={22} strokeWidth={1.5} />
+                <div className={`p-2.5 border-2 border-gray-900 dark:border-zinc-100 text-gray-900 dark:text-zinc-100 ${selections.type !== "Other Products" ? "group-hover:bg-gray-900 dark:group-hover:bg-zinc-100 group-hover:text-white dark:group-hover:text-black" : ""} transition-all duration-300 shadow-sm`}>
+                  <Smartphone size={24} strokeWidth={2} />
                 </div>
-                <span className={`text-xs uppercase tracking-wide text-gray-500 dark:text-zinc-400 ${selections.type !== "Other Products" ? "group-hover:text-black dark:group-hover:text-white" : ""} transition-colors duration-300 font-medium`}>
+                <span className={`text-xs uppercase tracking-wide font-bold text-gray-900 dark:text-zinc-100 ${selections.type !== "Other Products" ? "group-hover:underline" : ""} transition-colors duration-300`}>
                   Live AR
                 </span>
               </button>
+
               <button
                 onClick={() => setIsWallViewOpen(true)}
                 disabled={selections.type === "Other Products"}
                 className={`flex flex-col items-center gap-3 group ${selections.type === "Other Products" ? "opacity-30 cursor-not-allowed" : ""}`}
               >
-                <div className={`p-2 border border-gray-300 dark:border-zinc-700 text-gray-500 dark:text-zinc-400 ${selections.type !== "Other Products" ? "group-hover:border-black dark:group-hover:border-white group-hover:text-black dark:group-hover:text-white" : ""} transition-all duration-300`}>
-                  <ImageIcon size={22} strokeWidth={1.5} />
+                <div className={`p-2.5 border-2 border-gray-900 dark:border-zinc-100 text-gray-900 dark:text-zinc-100 ${selections.type !== "Other Products" ? "group-hover:bg-gray-900 dark:group-hover:bg-zinc-100 group-hover:text-white dark:group-hover:text-black" : ""} transition-all duration-300 shadow-sm`}>
+                  <ImageIcon size={24} strokeWidth={2} />
                 </div>
-                <span className={`text-xs uppercase tracking-wide text-gray-500 dark:text-zinc-400 ${selections.type !== "Other Products" ? "group-hover:text-black dark:group-hover:text-white" : ""} transition-colors duration-300 font-medium`}>
+                <span className={`text-xs uppercase tracking-wide font-bold text-gray-900 dark:text-zinc-100 ${selections.type !== "Other Products" ? "group-hover:underline" : ""} transition-colors duration-300`}>
                   Wall View
                 </span>
               </button>
+
               <button className="flex flex-col items-center gap-3 group">
-                <div className="p-2  border border-gray-300 dark:border-zinc-700 text-gray-500 dark:text-zinc-400 group-hover:border-black dark:group-hover:border-white group-hover:text-black dark:group-hover:text-white transition-all duration-300">
-                  <Heart size={22} strokeWidth={1.5} />
+                <div className="p-2.5 border-2 border-gray-900 dark:border-zinc-100 text-gray-900 dark:text-zinc-100 group-hover:bg-gray-900 dark:group-hover:bg-zinc-100 group-hover:text-white dark:group-hover:text-black transition-all duration-300 shadow-sm">
+                  <Heart size={24} strokeWidth={2} />
                 </div>
-                <span className="text-xs uppercase tracking-wide text-gray-500 dark:text-zinc-400 group-hover:text-black dark:group-hover:text-white transition-colors duration-300 font-medium">
+                <span className="text-xs uppercase tracking-wide font-bold text-gray-900 dark:text-zinc-100 group-hover:underline transition-colors duration-300">
                   Favorites
                 </span>
               </button>
+
               <button
                 onClick={() => {
                   const subject = encodeURIComponent(`Check out this artwork: ${image?.title || "Fine Art"}`);
@@ -984,10 +1000,10 @@ export default function ProductDetailPage() {
                 }}
                 className="flex flex-col items-center gap-3 group"
               >
-                <div className="p-2 border border-gray-300 dark:border-zinc-700 text-gray-500 dark:text-zinc-400 group-hover:border-black dark:group-hover:border-white group-hover:text-black dark:group-hover:text-white transition-all duration-300">
-                  <Mail size={22} strokeWidth={1.5} />
+                <div className="p-2.5 border-2 border-gray-900 dark:border-zinc-100 text-gray-900 dark:text-zinc-100  group-hover:bg-gray-900 dark:group-hover:bg-zinc-100 group-hover:text-white dark:group-hover:text-black transition-all duration-300 shadow-sm">
+                  <Mail size={24} strokeWidth={2} />
                 </div>
-                <span className="text-xs uppercase tracking-wide text-gray-500 dark:text-zinc-400 group-hover:text-black dark:group-hover:text-white transition-colors duration-300 font-medium">
+                <span className="text-xs uppercase tracking-wide font-bold text-gray-900 dark:text-zinc-100 group-hover:underline transition-colors duration-300">
                   Email a Friend
                 </span>
               </button>

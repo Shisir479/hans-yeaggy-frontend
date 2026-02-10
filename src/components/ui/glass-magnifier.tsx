@@ -14,6 +14,7 @@ interface ImageMagnifierProps {
     magnifierWidth?: number;
     zoomLevel?: number;
     onClick?: () => void;
+    disabled?: boolean;
 }
 
 export default function GlassMagnifier({
@@ -27,13 +28,21 @@ export default function GlassMagnifier({
     magnifierWidth = 150,
     zoomLevel = 2.5,
     onClick,
+    disabled = false,
 }: ImageMagnifierProps) {
     const [showMagnifier, setShowMagnifier] = useState(false);
     const [xy, setXY] = useState({ x: 0, y: 0 });
     const [imgSize, setImgSize] = useState({ width: 0, height: 0 });
     const imgRef = useRef<HTMLImageElement>(null);
 
+    useEffect(() => {
+        if (disabled) {
+            setShowMagnifier(false);
+        }
+    }, [disabled]);
+
     const handleMouseEnter = (e: MouseEvent<HTMLDivElement>) => {
+        if (disabled) return;
         updateSize();
         setShowMagnifier(true);
     };
@@ -50,7 +59,7 @@ export default function GlassMagnifier({
     };
 
     const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
-        if (!imgRef.current) return;
+        if (disabled || !imgRef.current) return;
 
         const elem = imgRef.current;
         const { top, left, width, height } = elem.getBoundingClientRect();
@@ -97,7 +106,7 @@ export default function GlassMagnifier({
             // If Next/Image is implicitly required for optimization, we can wrap it, but we need the underlying DOM node.
             />
 
-            {showMagnifier && (
+            {showMagnifier && !disabled && (
                 <div
                     style={{
                         display: "block",

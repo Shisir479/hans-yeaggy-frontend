@@ -26,11 +26,11 @@ const ROOM_DATABASE = [
 const ROOM_CATEGORIES = [...new Set(ROOM_DATABASE.map(item => item.category))];
 
 const FRAME_SIZES = [
-  { label: "12x15", w: 120, h: 150 },
-  { label: "16x20", w: 160, h: 200 },
-  { label: "20x24", w: 200, h: 240 },
-  { label: "24x36", w: 240, h: 360 },
-  { label: "30x40", w: 300, h: 400 },
+  { label: "12x15", w: 72, h: 90 },
+  { label: "16x20", w: 96, h: 120 },
+  { label: "20x24", w: 120, h: 144 },
+  { label: "24x36", w: 144, h: 216 },
+  { label: "30x40", w: 180, h: 240 },
 ];
 
 type Props = {
@@ -250,8 +250,8 @@ export default function WallPreviewTool({ isOpen, onClose, productImage }: Props
               ref={nodeRef}
               className="absolute cursor-move"
               style={{
-                width: `${selectedSize.w * (typeof window !== 'undefined' && window.innerWidth < 768 ? 0.6 : 1)}px`,
-                height: `${selectedSize.h * (typeof window !== 'undefined' && window.innerWidth < 768 ? 0.6 : 1)}px`,
+                width: `${selectedSize.w * (typeof window !== 'undefined' && window.innerWidth < 768 ? 0.85 : 1)}px`,
+                height: `${selectedSize.h * (typeof window !== 'undefined' && window.innerWidth < 768 ? 0.85 : 1)}px`,
                 zIndex: customRoom ? 30 : 10
               }}
             >

@@ -76,18 +76,34 @@ export default function WallPreviewTool({ isOpen, onClose, productImage }: Props
     <div className="fixed inset-0 z-[9999] bg-white font-sans text-gray-800 flex flex-col">
 
       {/* --- TOP HEADER (Responsive) --- */}
-      <div className="h-auto md:h-[60px] bg-white border-b-2 border-black flex flex-col md:flex-row items-start md:items-center justify-between px-4 py-2 md:py-0 relative z-50 gap-2 md:gap-0">
+      {/* --- TOP HEADER (Responsive) --- */}
+      <div className="bg-white border-b-2 border-black flex flex-col md:flex-row relative z-50">
 
-        <div className="flex items-center gap-4 h-full w-full md:w-auto overflow-x-auto md:overflow-visible pb-1 md:pb-0 scrollbar-hide">
-          {/* Minimal Artist Logo */}
-          <div className="flex flex-col leading-none mr-2 md:mr-4 shrink-0">
+        {/* ROW 1 (Mobile Only): Brand + Close */}
+        <div className="flex md:hidden items-center justify-between px-4 py-3 border-b border-gray-100">
+          {/* Mobile Brand */}
+          <div className="flex flex-col leading-none">
+            <span className="font-serif text-xl tracking-tight text-black">Atelier</span>
+            <span className="text-[8px] font-medium text-black/40 uppercase tracking-[0.4em] mt-0.5">Preview Studio</span>
+          </div>
+          {/* Mobile Close Button */}
+          <button onClick={onClose} className="p-1.5 border-2 border-black hover:bg-black hover:text-white transition-all">
+            <X size={18} strokeWidth={2.5} />
+          </button>
+        </div>
+
+        {/* ROW 2 (Mobile) / MAIN ROW (Desktop): Controls */}
+        <div className="flex items-center w-full px-4 py-2 md:h-[60px] md:py-0 gap-3">
+
+          {/* Desktop Brand (Hidden on Mobile) */}
+          <div className="hidden md:flex flex-col leading-none mr-4 shrink-0">
             <span className="font-serif text-2xl tracking-tight text-black">Atelier</span>
             <span className="text-[8px] font-medium text-black/40 uppercase tracking-[0.4em] mt-0.5">Preview Studio</span>
           </div>
-          <div className="h-8 w-[2px] bg-black mx-2"></div>
+          <div className="hidden md:block h-8 w-[2px] bg-black mx-2"></div>
 
-          {/* 1. COLOR PICKER (Compact) */}
-          <div className={`relative ${customRoom ? 'opacity-40 pointer-events-none' : ''}`}>
+          {/* 1. COLOR PICKER */}
+          <div className={`relative shrink-0 ${customRoom ? 'opacity-40 pointer-events-none' : ''}`}>
             <button
               onClick={() => setActiveDropdown(activeDropdown === 'color' ? null : 'color')}
               className="flex items-center justify-between w-[130px] border-2 border-black rounded-none px-2 py-1.5 bg-white hover:bg-black hover:text-white transition-all"
@@ -115,8 +131,8 @@ export default function WallPreviewTool({ isOpen, onClose, productImage }: Props
             )}
           </div>
 
-          {/* 2. SIZE SELECTOR (Compact) */}
-          <div className="relative">
+          {/* 2. SIZE SELECTOR */}
+          <div className="relative shrink-0">
             <button
               onClick={() => setActiveDropdown(activeDropdown === 'size' ? null : 'size')}
               className="flex items-center justify-between w-[110px] border-2 border-black rounded-none px-2 py-1.5 bg-white hover:bg-black hover:text-white transition-all text-xs font-bold uppercase tracking-wide"
@@ -140,8 +156,8 @@ export default function WallPreviewTool({ isOpen, onClose, productImage }: Props
             )}
           </div>
 
-          {/* 3. ROOM CATEGORY SELECTOR (Compact) */}
-          <div className="relative">
+          {/* 3. ROOM CATEGORY SELECTOR */}
+          <div className="relative shrink-0">
             <button
               onClick={() => setActiveDropdown(activeDropdown === 'room' ? null : 'room')}
               className="flex items-center justify-between w-[160px] border-2 border-black rounded-none px-2 py-1.5 bg-white hover:bg-black hover:text-white transition-all text-xs font-bold uppercase tracking-wide"
@@ -164,33 +180,43 @@ export default function WallPreviewTool({ isOpen, onClose, productImage }: Props
             )}
           </div>
 
-          {/* Measurement Guide (Smaller) */}
-          <div className="hidden xl:flex flex-col justify-end ml-4 pb-1">
-            <div className="text-[8px] text-black/40 mb-1 text-center w-full font-medium tracking-wider">7ft / 213cm</div>
-            <div className="w-24 h-[1px] bg-black relative">
-              <div className="absolute left-0 -top-1 w-[1px] h-2.5 bg-black"></div>
-              <div className="absolute right-0 -top-1 w-[1px] h-2.5 bg-black"></div>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Actions (Compact) */}
-        <div className="flex items-center gap-2 absolute top-2 right-2 md:static">
-          <label className="flex items-center gap-2 px-3 md:px-4 py-1.5 bg-black text-white rounded-none hover:bg-black/80 text-[10px] md:text-xs font-bold cursor-pointer transition-all uppercase tracking-wider">
-            <Upload size={12} strokeWidth={2.5} className="md:w-[14px] md:h-[14px]" />
-            <span className="hidden md:inline">Upload Room</span>
-            <span className="md:hidden">Upload</span>
+          {/* Upload Button (Mobile Version - Icon Only) */}
+          <label className="md:hidden shrink-0 flex items-center justify-center w-[36px] h-[34px] bg-black text-white border-2 border-black cursor-pointer hover:bg-black/80">
+            <Upload size={16} />
             <input type="file" className="hidden" accept="image/*" onChange={handleRoomUpload} />
           </label>
-          <button onClick={onClose} className="p-1.5 border-2 border-black hover:bg-black hover:text-white transition-all">
-            <X size={16} strokeWidth={2.5} className="md:w-[18px] md:h-[18px]" />
-          </button>
+
+          {/* DESKTOP RIGHT ACTIONS */}
+          <div className="hidden md:flex items-center gap-4 ml-auto">
+            {/* Measurement Guide */}
+            <div className="flex flex-col justify-end pb-1">
+              <div className="text-[8px] text-black/40 mb-1 text-center w-full font-medium tracking-wider">7ft / 213cm</div>
+              <div className="w-24 h-[1px] bg-black relative">
+                <div className="absolute left-0 -top-1 w-[1px] h-2.5 bg-black"></div>
+                <div className="absolute right-0 -top-1 w-[1px] h-2.5 bg-black"></div>
+              </div>
+            </div>
+
+            {/* Upload Button */}
+            <label className="flex items-center gap-2 px-4 py-1.5 bg-black text-white rounded-none hover:bg-black/80 text-xs font-bold cursor-pointer transition-all uppercase tracking-wider">
+              <Upload size={14} strokeWidth={2.5} />
+              <span>Upload Room</span>
+              <input type="file" className="hidden" accept="image/*" onChange={handleRoomUpload} />
+            </label>
+
+            {/* Close Button */}
+            <button onClick={onClose} className="p-1.5 border-2 border-black hover:bg-black hover:text-white transition-all">
+              <X size={18} strokeWidth={2.5} />
+            </button>
+          </div>
+
         </div>
       </div>
 
       {/* --- MAIN CANVAS (Expands Automatically) --- */}
+      {/* --- MAIN CANVAS (Expands Automatically) --- */}
       <div
-        className="flex-1 relative overflow-hidden flex items-center justify-center select-none bg-stone-50"
+        className="flex-1 relative flex items-center justify-center select-none bg-stone-50"
         onClick={() => setActiveDropdown(null)}
       >
         <div
@@ -225,14 +251,14 @@ export default function WallPreviewTool({ isOpen, onClose, productImage }: Props
           <img
             src={customRoom || selectedRoom.url}
             alt="Room Overlay"
-            className="absolute inset-0 w-full h-full object-cover pointer-events-none"
+            className="absolute inset-0 w-full h-full object-contain pointer-events-none"
             style={{ zIndex: customRoom ? 0 : 20 }}
           />
         </div>
       </div>
 
       {/* --- BOTTOM THUMBNAILS (Adjusted Size: h-[100px]) --- */}
-      <div className="h-[83px] overflow-hidden bg-white border-t-2 border-black flex flex-col justify-center z-50 px-6">
+      <div className="h-[70px] overflow-hidden bg-white border-t-2 border-black flex flex-col justify-center z-50 px-6">
         <div className="text-[9px] font-bold text-black/40 uppercase mb-2 tracking-[0.15em]">
           {customRoom ? "Custom Upload" : `${selectedCategory} Collection`}
         </div>

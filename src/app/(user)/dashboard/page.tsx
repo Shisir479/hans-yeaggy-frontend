@@ -1,7 +1,320 @@
+"use client";
+
 import React from "react";
+import Link from "next/link";
+import { format } from "date-fns";
+import {
+  User,
+  Package,
+  ShoppingBag,
+  CreditCard,
+  Settings,
+  LogOut,
+  MapPin,
+  Clock,
+} from "lucide-react";
 
-const page = () => {
-  return <div>Wellcome to dashboard</div>;
-};
+import { useAppDispatch, useAppSelector } from "@/lib/redux/hooks";
+import { logoutUser } from "@/lib/redux/slices/authSlice";
+import { useGetUserOrdersQuery } from "@/lib/redux/api/paymentApi";
 
-export default page;
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Separator } from "@/components/ui/separator";
+import { useRouter } from "next/navigation";
+import { toast } from "react-hot-toast";
+
+export default function DashboardPage() {
+  const dispatch = useAppDispatch();
+  const router = useRouter();
+  const { user } = useAppSelector((state) => state.auth);
+
+  const { data, isLoading, error } = useGetUserOrdersQuery(undefined, {
+    skip: !user,
+  });
+
+  // Handle orders data structure from API
+  const orders = React.useMemo(() => {
+    // Check if data is wrapped in a result property or is directly the array
+    if (Array.isArray(data)) return data;
+    if (data && Array.isArray((data as any).data)) return (data as any).data;
+    if (data && Array.isArray((data as any).result)) return (data as any).result;
+    return [];
+  }, [data]);
+
+  const handleLogout = () => {
+    dispatch(logoutUser());
+    toast.success("Logged out successfully");
+    router.push("/login");
+  };
+
+  if (!user) {
+    return (
+      <div className="container mx-auto py-20 px-4 text-center">
+        <h1 className="text-2xl font-bold mb-4">Access Denied</h1>
+        <p className="mb-6 text-muted-foreground">Please log in to view your dashboard.</p>
+        <Link href="/login">
+          <Button>Log In</Button>
+        </Link>
+      </div>
+    );
+  }
+
+  const getStatusColor = (status: string) => {
+    switch (status.toLowerCase()) {
+      case "completed":
+        return "bg-green-100 text-green-800 border-green-200";
+      case "processing":
+        return "bg-blue-100 text-blue-800 border-blue-200";
+      case "pending":
+        return "bg-yellow-100 text-yellow-800 border-yellow-200";
+      case "cancelled":
+        return "bg-red-100 text-red-800 border-red-200";
+      default:
+        return "bg-gray-100 text-gray-800 border-gray-200";
+    }
+  };
+
+  return (
+    <div className="container mx-auto py-8 px-4 md:px-6 min-h-screen bg-gray-50/50">
+      {/* Header Section */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+        <div className="flex items-center gap-4">
+          <Avatar className="h-16 w-16 border-2 border-white shadow-sm">
+            <AvatarImage src={user.image} alt={user.firstName} />
+            <AvatarFallback className="text-lg bg-primary/10 text-primary">
+              {user.firstName?.charAt(0)}
+              {user.lastName?.charAt(0)}
+            </AvatarFallback>
+          </Avatar>
+          <div>
+            <h1 className="text-3xl font-playfair font-bold text-gray-900">
+              Hello, {user.firstName}!
+            </h1>
+            <p className="text-muted-foreground">{user.email}</p>
+          </div>
+        </div>
+        <Button variant="outline" onClick={handleLogout} className="gap-2">
+          <LogOut className="h-4 w-4" />
+          Log Out
+        </Button>
+      </div>
+
+      <Tabs defaultValue="overview" className="space-y-6">
+        <TabsList className="grid w-full grid-cols-3 lg:w-[400px]">
+          <TabsTrigger value="overview">Overview</TabsTrigger>
+          <TabsTrigger value="orders">Orders</TabsTrigger>
+          <TabsTrigger value="settings">Profile</TabsTrigger>
+        </TabsList>
+
+        {/* Overview Tab */}
+        <TabsContent value="overview" className="space-y-6">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <Card>
+              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+                <CardTitle className="text-sm font-medium">Total Orders</CardTitle>
+                <ShoppingBag className="h-4 w-4 text-muted-foreground" />
+              </CardHeader>
+              <CardContent>
+                <div className="text-2xl font-bold">
+                  {isLoading ? "..." : orders.length}
+                </div>
+                <p className="text-xs text-muted-foreground">
+                  Lifetime orders placed
+                </p>
+              </CardContent>
+            </Card>
+            <Card>
+            </Card>
+            {/* Add more summary cards as needed */}
+          </div>
+
+          <Card className="col-span-4">
+            <CardHeader>
+              <CardTitle>Recent Activity</CardTitle>
+              <CardDescription>
+                Your most recent orders and activity.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {isLoading ? (
+                <div className="space-y-2">
+                  <div className="h-12 bg-gray-100 rounded animate-pulse" />
+                  <div className="h-12 bg-gray-100 rounded animate-pulse" />
+                  <div className="h-12 bg-gray-100 rounded animate-pulse" />
+                </div>
+              ) : orders.length === 0 ? (
+                <div className="text-center py-8 text-muted-foreground">
+                  No orders found. <Link href="/gallery" className="text-primary hover:underline">Start shopping!</Link>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {orders.slice(0, 3).map((order: any) => (
+                    <div
+                      key={order._id || order.orderId}
+                      className="flex items-center justify-between p-4 border rounded-lg bg-white shadow-sm"
+                    >
+                      <div className="flex items-center gap-4">
+                        <div className="h-10 w-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
+                          <Package className="h-5 w-5" />
+                        </div>
+                        <div>
+                          <p className="font-medium text-sm">
+                            Order #{order.orderId?.slice(-6) || "N/A"}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            {order.createdAt ? format(new Date(order.createdAt), "MMM dd, yyyy") : "Date Unknown"}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-4">
+                        <Badge variant="outline" className={getStatusColor(order.status)}>
+                          {order.status}
+                        </Badge>
+                        <span className="font-medium text-sm">
+                          ${order.total?.toFixed(2)}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Orders Tab */}
+        <TabsContent value="orders">
+          <Card>
+            <CardHeader>
+              <CardTitle>Order History</CardTitle>
+              <CardDescription>
+                View and track all your past orders.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              {isLoading ? (
+                <div className="space-y-4">
+                  {[1, 2, 3].map((i) => (
+                    <div key={i} className="h-24 bg-gray-50 rounded-lg animate-pulse" />
+                  ))}
+                </div>
+              ) : orders.length === 0 ? (
+                <div className="flex flex-col items-center justify-center py-12 text-center">
+                  <Package className="h-12 w-12 text-muted-foreground mb-4" />
+                  <h3 className="text-lg font-medium">No orders yet</h3>
+                  <p className="text-muted-foreground mb-4">
+                    You haven&apos;t placed any orders yet.
+                  </p>
+                  <Link href="/gallery">
+                    <Button>Browse Gallery</Button>
+                  </Link>
+                </div>
+              ) : (
+                <div className="space-y-4">
+                  {orders.map((order: any) => (
+                    <div
+                      key={order._id || order.orderId}
+                      className="flex flex-col md:flex-row md:items-center justify-between p-6 border rounded-xl hover:shadow-md transition-shadow bg-white gap-4"
+                    >
+                      <div className="flex-1 space-y-1">
+                        <div className="flex items-center gap-2">
+                          <h3 className="font-semibold text-lg">
+                            Order #{order.orderId}
+                          </h3>
+                          <Badge variant="secondary" className={getStatusColor(order.status)}>
+                            {order.status}
+                          </Badge>
+                        </div>
+                        <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                          <span className="flex items-center gap-1">
+                            <Clock className="h-3 w-3" />
+                            {order.createdAt ? format(new Date(order.createdAt), "PPP") : "N/A"}
+                          </span>
+                          <span>•</span>
+                          <span>{order.items?.length || 0} Items</span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-6">
+                        <div className="text-right">
+                          <p className="text-sm text-muted-foreground">Total</p>
+                          <p className="text-xl font-bold text-primary">
+                            ${order.total?.toFixed(2)}
+                          </p>
+                        </div>
+                        {/* <Button variant="outline" size="sm">
+                          View Details
+                        </Button> */}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </TabsContent>
+
+        {/* Settings Tab */}
+        <TabsContent value="settings">
+          <Card>
+            <CardHeader>
+              <CardTitle>Profile Details</CardTitle>
+              <CardDescription>
+                Manage your account information.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="grid md:grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-muted-foreground">First Name</label>
+                  <div className="p-3 bg-gray-50 rounded-md border text-sm font-medium">
+                    {user.firstName}
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-muted-foreground">Last Name</label>
+                  <div className="p-3 bg-gray-50 rounded-md border text-sm font-medium">
+                    {user.lastName}
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-muted-foreground">Email Address</label>
+                  <div className="p-3 bg-gray-50 rounded-md border text-sm font-medium">
+                    {user.email}
+                  </div>
+                </div>
+                <div className="space-y-2">
+                  <label className="text-sm font-medium text-muted-foreground">Phone</label>
+                  <div className="p-3 bg-gray-50 rounded-md border text-sm font-medium">
+                    {user.contactNo || "Not provided"}
+                  </div>
+                </div>
+              </div>
+
+              <Separator />
+
+              <div className="space-y-4">
+                <h3 className="font-medium">Account Actions</h3>
+                <div className="flex gap-4">
+                  {/* Future implementation: Change Password, Edit Profile */}
+                  <Button variant="outline" disabled>Change Password (Coming Soon)</Button>
+                  <Button variant="destructive" onClick={handleLogout}>Log Out</Button>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </TabsContent>
+      </Tabs>
+    </div>
+  );
+}

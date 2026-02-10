@@ -216,9 +216,9 @@ const NavbarClient = () => {
                   <DropdownMenuItem className="font-bold pointer-events-none opacity-50 px-2 py-1.5 text-sm">
                     Hello, {user.firstName || "User"}
                   </DropdownMenuItem>
-                  {user.role === 'admin' && (
+                  {user.role === 'customer' && (
                     <DropdownMenuItem asChild>
-                      <Link href="/dashboard/stats" className="w-full cursor-pointer px-2 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-900 block rounded-sm">
+                      <Link href="/dashboard" className="w-full cursor-pointer px-2 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-900 block rounded-sm">
                         Dashboard
                       </Link>
                     </DropdownMenuItem>

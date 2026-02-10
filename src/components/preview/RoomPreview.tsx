@@ -93,141 +93,144 @@ export default function WallPreviewTool({ isOpen, onClose, productImage }: Props
         </div>
 
         {/* ROW 2 (Mobile) / MAIN ROW (Desktop): Controls */}
-        <div className="flex items-center w-full px-4 py-2 md:h-[60px] md:py-0 gap-3">
+        <div className="w-full px-4 py-3 md:h-[60px] md:py-0">
 
-          {/* Desktop Brand (Hidden on Mobile) */}
-          <div className="hidden md:flex flex-col leading-none mr-4 shrink-0">
-            <span className="font-serif text-2xl tracking-tight text-black">Atelier</span>
-            <span className="text-[8px] font-medium text-black/40 uppercase tracking-[0.4em] mt-0.5">Preview Studio</span>
-          </div>
-          <div className="hidden md:block h-8 w-[2px] bg-black mx-2"></div>
+          <div className="grid grid-cols-2 gap-2 md:flex md:items-center md:gap-4 md:h-full">
 
-          {/* 1. COLOR PICKER */}
-          <div className={`relative shrink-0 ${customRoom ? 'opacity-40 pointer-events-none' : ''}`}>
-            <button
-              onClick={() => setActiveDropdown(activeDropdown === 'color' ? null : 'color')}
-              className="flex items-center justify-between w-[130px] border-2 border-black rounded-none px-2 py-1.5 bg-white hover:bg-black hover:text-white transition-all"
-            >
-              <div className="flex items-center gap-2 overflow-hidden">
-                <div className="w-4 h-4 border border-black shrink-0" style={{ backgroundColor: wallColor }}></div>
-                <span className="text-[11px] font-medium truncate uppercase tracking-wider">Wall Color</span>
-              </div>
-              <ChevronDown size={14} className="shrink-0" />
-            </button>
+            {/* Desktop Brand (Hidden on Mobile) */}
+            <div className="hidden md:flex flex-col leading-none mr-4 shrink-0">
+              <span className="font-serif text-2xl tracking-tight text-black">Atelier</span>
+              <span className="text-[8px] font-medium text-black/40 uppercase tracking-[0.4em] mt-0.5">Preview Studio</span>
+            </div>
+            <div className="hidden md:block h-8 w-[2px] bg-black mx-2"></div>
 
-            {activeDropdown === 'color' && (
-              <div className="absolute top-full left-0 mt-2 z-50 shadow-2xl border-2 border-black">
-                <SketchPicker
-                  color={wallColor}
-                  onChange={handleColorChange}
-                  disableAlpha={true}
-                  presetColors={[
-                    '#FFFFFF', '#F5F5F0', '#E8E8E3', '#D4D4CE', '#C0C0B8',
-                    '#8B7355', '#6B5D52', '#4A3F35', '#2C2419', '#000000',
-                    '#E8DDD3', '#D4C5B9', '#C9B8A8', '#B8A895', '#A89583'
-                  ]}
-                />
-              </div>
-            )}
-          </div>
+            {/* 1. COLOR PICKER */}
+            <div className={`relative ${customRoom ? 'opacity-40 pointer-events-none' : ''}`}>
+              <button
+                onClick={() => setActiveDropdown(activeDropdown === 'color' ? null : 'color')}
+                className="flex items-center justify-between w-full md:w-[130px] border-2 border-black rounded-none px-2 py-1.5 bg-white hover:bg-black hover:text-white transition-all"
+              >
+                <div className="flex items-center gap-2 overflow-hidden">
+                  <div className="w-4 h-4 border border-black shrink-0" style={{ backgroundColor: wallColor }}></div>
+                  <span className="text-[11px] font-medium truncate uppercase tracking-wider">Wall Color</span>
+                </div>
+                <ChevronDown size={14} className="shrink-0" />
+              </button>
 
-          {/* 2. SIZE SELECTOR */}
-          <div className="relative shrink-0">
-            <button
-              onClick={() => setActiveDropdown(activeDropdown === 'size' ? null : 'size')}
-              className="flex items-center justify-between w-[110px] border-2 border-black rounded-none px-2 py-1.5 bg-white hover:bg-black hover:text-white transition-all text-xs font-bold uppercase tracking-wide"
-            >
-              {selectedSize.label}
-              <ChevronDown size={14} />
-            </button>
-            {activeDropdown === 'size' && (
-              <div className="absolute top-full left-0 mt-2 w-[140px] bg-white border-2 border-black shadow-2xl py-1 z-50">
-                {FRAME_SIZES.map((s) => (
-                  <button
-                    key={s.label}
-                    onClick={() => { setSelectedSize(s); setActiveDropdown(null); }}
-                    className={`w-full text-left px-4 py-2 text-xs font-medium hover:bg-black hover:text-white transition-all flex justify-between items-center ${selectedSize.label === s.label ? 'bg-black text-white' : ''}`}
-                  >
-                    <span>{s.label}</span>
-                    {selectedSize.label === s.label && <Check size={14} strokeWidth={3} />}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* 3. ROOM CATEGORY SELECTOR */}
-          <div className="relative shrink-0">
-            <button
-              onClick={() => setActiveDropdown(activeDropdown === 'room' ? null : 'room')}
-              className="flex items-center justify-between w-[160px] border-2 border-black rounded-none px-2 py-1.5 bg-white hover:bg-black hover:text-white transition-all text-xs font-bold uppercase tracking-wide"
-            >
-              <span className="truncate">{customRoom ? "Custom Upload" : selectedCategory}</span>
-              <ChevronDown size={14} />
-            </button>
-            {activeDropdown === 'room' && (
-              <div className="absolute top-full left-0 mt-2 w-[200px] bg-white border-2 border-black shadow-2xl py-1 z-50 max-h-80 overflow-y-auto">
-                {ROOM_CATEGORIES.map((cat) => (
-                  <button
-                    key={cat}
-                    onClick={() => { setSelectedCategory(cat); setCustomRoom(null); setActiveDropdown(null); }}
-                    className={`w-full text-left px-4 py-2 text-xs font-medium hover:bg-black hover:text-white transition-all border-b border-black/5 last:border-0 ${selectedCategory === cat && !customRoom ? 'bg-black text-white' : ''}`}
-                  >
-                    {cat}
-                  </button>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {/* Upload Button (Mobile Version - Icon Only) */}
-          <label className="md:hidden shrink-0 flex items-center justify-center w-[36px] h-[34px] bg-black text-white border-2 border-black cursor-pointer hover:bg-black/80">
-            <Upload size={16} />
-            <input type="file" className="hidden" accept="image/*" onChange={handleRoomUpload} />
-          </label>
-
-          {/* DESKTOP RIGHT ACTIONS */}
-          <div className="hidden md:flex items-center gap-4 ml-auto">
-            {/* Measurement Guide */}
-            <div className="flex flex-col justify-end pb-1">
-              <div className="text-[8px] text-black/40 mb-1 text-center w-full font-medium tracking-wider">7ft / 213cm</div>
-              <div className="w-24 h-[1px] bg-black relative">
-                <div className="absolute left-0 -top-1 w-[1px] h-2.5 bg-black"></div>
-                <div className="absolute right-0 -top-1 w-[1px] h-2.5 bg-black"></div>
-              </div>
+              {activeDropdown === 'color' && (
+                <div className="absolute top-full left-0 mt-2 z-50 shadow-2xl border-2 border-black w-full md:w-auto">
+                  <SketchPicker
+                    color={wallColor}
+                    onChange={handleColorChange}
+                    disableAlpha={true}
+                    presetColors={[
+                      '#FFFFFF', '#F5F5F0', '#E8E8E3', '#D4D4CE', '#C0C0B8',
+                      '#8B7355', '#6B5D52', '#4A3F35', '#2C2419', '#000000',
+                      '#E8DDD3', '#D4C5B9', '#C9B8A8', '#B8A895', '#A89583'
+                    ]}
+                  />
+                </div>
+              )}
             </div>
 
-            {/* Upload Button */}
-            <label className="flex items-center gap-2 px-4 py-1.5 bg-black text-white rounded-none hover:bg-black/80 text-xs font-bold cursor-pointer transition-all uppercase tracking-wider">
-              <Upload size={14} strokeWidth={2.5} />
-              <span>Upload Room</span>
+            {/* 2. SIZE SELECTOR */}
+            <div className="relative">
+              <button
+                onClick={() => setActiveDropdown(activeDropdown === 'size' ? null : 'size')}
+                className="flex items-center justify-between w-full md:w-[110px] border-2 border-black rounded-none px-2 py-1.5 bg-white hover:bg-black hover:text-white transition-all text-xs font-bold uppercase tracking-wide"
+              >
+                {selectedSize.label}
+                <ChevronDown size={14} />
+              </button>
+              {activeDropdown === 'size' && (
+                <div className="absolute top-full left-0 mt-2 w-full md:w-[140px] bg-white border-2 border-black shadow-2xl py-1 z-50">
+                  {FRAME_SIZES.map((s) => (
+                    <button
+                      key={s.label}
+                      onClick={() => { setSelectedSize(s); setActiveDropdown(null); }}
+                      className={`w-full text-left px-4 py-2 text-xs font-medium hover:bg-black hover:text-white transition-all flex justify-between items-center ${selectedSize.label === s.label ? 'bg-black text-white' : ''}`}
+                    >
+                      <span>{s.label}</span>
+                      {selectedSize.label === s.label && <Check size={14} strokeWidth={3} />}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* 3. ROOM CATEGORY SELECTOR */}
+            <div className="relative">
+              <button
+                onClick={() => setActiveDropdown(activeDropdown === 'room' ? null : 'room')}
+                className="flex items-center justify-between w-full md:w-[160px] border-2 border-black rounded-none px-2 py-1.5 bg-white hover:bg-black hover:text-white transition-all text-xs font-bold uppercase tracking-wide"
+              >
+                <span className="truncate">{customRoom ? "Custom Upload" : selectedCategory}</span>
+                <ChevronDown size={14} />
+              </button>
+              {activeDropdown === 'room' && (
+                <div className="absolute top-full left-0 mt-2 w-full md:w-[200px] bg-white border-2 border-black shadow-2xl py-1 z-50 max-h-80 overflow-y-auto">
+                  {ROOM_CATEGORIES.map((cat) => (
+                    <button
+                      key={cat}
+                      onClick={() => { setSelectedCategory(cat); setCustomRoom(null); setActiveDropdown(null); }}
+                      className={`w-full text-left px-4 py-2 text-xs font-medium hover:bg-black hover:text-white transition-all border-b border-black/5 last:border-0 ${selectedCategory === cat && !customRoom ? 'bg-black text-white' : ''}`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* 4. Upload Button (Mobile Grid Item) */}
+            <label className="md:hidden flex items-center justify-between w-full border-2 border-black bg-black text-white px-3 py-1.5 cursor-pointer hover:bg-black/80 h-full">
+              <span className="text-[11px] font-bold uppercase tracking-wide">Upload</span>
+              <Upload size={14} />
               <input type="file" className="hidden" accept="image/*" onChange={handleRoomUpload} />
             </label>
 
-            {/* Close Button */}
-            <button onClick={onClose} className="p-1.5 border-2 border-black hover:bg-black hover:text-white transition-all">
-              <X size={18} strokeWidth={2.5} />
-            </button>
-          </div>
+            {/* DESKTOP RIGHT ACTIONS */}
+            <div className="hidden md:flex items-center gap-4 ml-auto">
+              {/* Measurement Guide */}
+              <div className="flex flex-col justify-end pb-1">
+                <div className="text-[8px] text-black/40 mb-1 text-center w-full font-medium tracking-wider">7ft / 213cm</div>
+                <div className="w-24 h-[1px] bg-black relative">
+                  <div className="absolute left-0 -top-1 w-[1px] h-2.5 bg-black"></div>
+                  <div className="absolute right-0 -top-1 w-[1px] h-2.5 bg-black"></div>
+                </div>
+              </div>
 
+              {/* Upload Button */}
+              <label className="flex items-center gap-2 px-4 py-1.5 bg-black text-white rounded-none hover:bg-black/80 text-xs font-bold cursor-pointer transition-all uppercase tracking-wider">
+                <Upload size={14} strokeWidth={2.5} />
+                <span>Upload Room</span>
+                <input type="file" className="hidden" accept="image/*" onChange={handleRoomUpload} />
+              </label>
+
+              {/* Close Button */}
+              <button onClick={onClose} className="p-1.5 border-2 border-black hover:bg-black hover:text-white transition-all">
+                <X size={18} strokeWidth={2.5} />
+              </button>
+            </div>
+          </div>
         </div>
       </div>
 
       {/* --- MAIN CANVAS (Expands Automatically) --- */}
       {/* --- MAIN CANVAS (Expands Automatically) --- */}
       <div
-        className="flex-1 relative flex items-center justify-center select-none bg-stone-50"
+        className="flex-1 relative flex flex-col justify-end select-none bg-stone-50 overflow-hidden"
         onClick={() => setActiveDropdown(null)}
       >
         <div
-          className="relative w-full h-full max-w-[1600px] flex items-center justify-center overflow-hidden"
+          className="relative w-full h-full flex items-end justify-center"
           style={{ backgroundColor: wallColor, transition: "background-color 0.6s ease" }}
         >
-          {/* DRAGGABLE ARTWORK */}
+          {/* DRAGGABLE ARTWORK - Pushed up by default, or absolute */}
           <Draggable nodeRef={nodeRef}>
             <div
               ref={nodeRef}
-              className="absolute cursor-move"
+              className="absolute top-1/4 cursor-move left-1/2 -translate-x-1/2" // Start higher up
               style={{
                 width: `${selectedSize.w * (typeof window !== 'undefined' && window.innerWidth < 768 ? 0.85 : 1)}px`,
                 height: `${selectedSize.h * (typeof window !== 'undefined' && window.innerWidth < 768 ? 0.85 : 1)}px`,
@@ -247,11 +250,11 @@ export default function WallPreviewTool({ isOpen, onClose, productImage }: Props
             </div>
           </Draggable>
 
-          {/* ROOM IMAGE OVERLAY */}
+          {/* ROOM IMAGE OVERLAY - Pinned to Bottom */}
           <img
             src={customRoom || selectedRoom.url}
             alt="Room Overlay"
-            className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+            className="w-full max-h-[60%] md:max-h-[80%] object-contain object-bottom pointer-events-none select-none mb-0"
             style={{ zIndex: customRoom ? 0 : 20 }}
           />
         </div>

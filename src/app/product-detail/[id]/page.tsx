@@ -12,8 +12,8 @@ import {
   useGetPrintfulProductQuery,
   useGetPrintfulLayoutTemplatesQuery
 } from "@/lib/redux/api/printfulApi";
-
-import { useAppDispatch } from "@/lib/redux/hooks";
+import { useSendEmailToFriendMutation } from "@/lib/redux/api/emailToFriendApi";
+import { useAppSelector, useAppDispatch } from "@/lib/redux/hooks";
 import { addToCart } from "@/lib/redux/slices/cartSlice";
 import { useCartSidebar } from "@/hooks/use-cart-sidebar";
 import { toast } from "react-hot-toast";
@@ -35,7 +35,8 @@ import {
   RotateCcw,
   Smartphone,
   Mail,
-  Heart
+  Heart,
+  X
 } from "lucide-react";
 import OrderForm from "@/components/features/OrderForm";
 import LivePreviewARModal from "@/components/preview/LivePreviewARModal";
@@ -137,6 +138,55 @@ export default function ProductDetailPage() {
       products: found.products || [],
     };
   }, [id, images]);
+
+  // --- Email Share Logic ---
+  const { user, token } = useAppSelector((state) => state.auth);
+  console.log(user, token);
+  const [sendEmailToFriend, { isLoading: isSendingEmail }] = useSendEmailToFriendMutation();
+  const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+  const [emailForm, setEmailForm] = useState({
+    senderName: "",
+    friendEmail: "",
+    message: "I found this artwork and thought you might like it!"
+  });
+
+  // Pre-fill sender name from Redux
+  useEffect(() => {
+    if (user) {
+      const name = `${user.firstName || ''} ${user.lastName || ''}`.trim();
+      if (name) setEmailForm(prev => ({ ...prev, senderName: name }));
+    }
+  }, [user]);
+
+  const handleEmailShare = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!user) {
+      toast.error("Please log in to share artworks.");
+      return;
+    }
+
+    try {
+      const payload = {
+        senderName: emailForm.senderName || "Art Enthusiast",
+        senderEmail: user.email,
+        recipientEmails: [emailForm.friendEmail],
+        productName: image?.title || "Fine Art",
+        productUrl: window.location.href,
+        imageUrl: image?.public_preview_uri || "",
+        message: emailForm.message
+      };
+
+      await sendEmailToFriend(payload).unwrap();
+      toast.success("Email sent successfully!");
+      setIsEmailModalOpen(false);
+      setEmailForm(prev => ({ ...prev, message: "I found this artwork and thought you might like it!", friendEmail: "" }));
+
+    } catch (error: any) {
+      console.error("Share error:", error);
+      toast.error(error?.data?.message || "Failed to send email.");
+    }
+  };
 
   // --- Product Selection Logic ---
   const [selections, setSelections] = useState({
@@ -993,11 +1043,7 @@ export default function ProductDetailPage() {
               </button>
 
               <button
-                onClick={() => {
-                  const subject = encodeURIComponent(`Check out this artwork: ${image?.title || "Fine Art"}`);
-                  const body = encodeURIComponent(`I thought you might like this: ${window.location.href}`);
-                  window.location.href = `mailto:?subject=${subject}&body=${body}`;
-                }}
+                onClick={() => setIsEmailModalOpen(true)}
                 className="flex flex-col md:p-2 items-center gap-3 group"
               >
                 <div className="p-2 border-2 border-gray-900 dark:border-zinc-100 text-gray-900 dark:text-zinc-100  group-hover:bg-gray-900 dark:group-hover:bg-zinc-100 group-hover:text-white dark:group-hover:text-black transition-all duration-300 shadow-sm">
@@ -1008,6 +1054,64 @@ export default function ProductDetailPage() {
                 </span>
               </button>
             </div>
+
+            {/* Email Modal */}
+            {isEmailModalOpen && (
+              <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/50 p-4">
+                <div className="bg-white dark:bg-zinc-900 border-2 border-black dark:border-white p-6 md:p-8 w-full max-w-md relative shadow-2xl">
+
+                  <button
+                    onClick={() => setIsEmailModalOpen(false)}
+                    className="absolute top-4 right-4 p-1 hover:bg-gray-100 dark:hover:bg-zinc-800 transition-colors"
+                  >
+                    <X size={20} />
+                  </button>
+
+                  <h3 className="text-xl font-serif font-bold mb-6 text-center uppercase tracking-wide">Share Work</h3>
+
+                  <form onSubmit={handleEmailShare} className="space-y-4">
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider mb-2">Your Name</label>
+                      <input
+                        type="text"
+                        required
+                        className="w-full border-b-2 border-gray-300 focus:border-black dark:focus:border-white bg-transparent outline-none py-2 transition-colors"
+                        value={emailForm.senderName}
+                        onChange={(e) => setEmailForm({ ...emailForm, senderName: e.target.value })}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider mb-2">Friend&apos;s Email</label>
+                      <input
+                        type="email"
+                        required
+                        className="w-full border-b-2 border-gray-300 focus:border-black dark:focus:border-white bg-transparent outline-none py-2 transition-colors"
+                        value={emailForm.friendEmail}
+                        onChange={(e) => setEmailForm({ ...emailForm, friendEmail: e.target.value })}
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold uppercase tracking-wider mb-2">Message</label>
+                      <textarea
+                        className="w-full border-2 border-gray-200 focus:border-black dark:focus:border-white bg-transparent outline-none p-3 h-24 resize-none transition-colors text-sm"
+                        value={emailForm.message}
+                        onChange={(e) => setEmailForm({ ...emailForm, message: e.target.value })}
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={isSendingEmail}
+                      className="w-full bg-black dark:bg-white text-white dark:text-black py-3 font-bold uppercase tracking-widest hover:bg-gray-900 dark:hover:bg-gray-200 transition-colors disabled:opacity-50 mt-4"
+                    >
+                      {isSendingEmail ? "Sending..." : "Send Email"}
+                    </button>
+                  </form>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* --- RIGHT COLUMN: Details & Config --- */}

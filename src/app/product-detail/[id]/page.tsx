@@ -956,13 +956,13 @@ export default function ProductDetailPage() {
             </div>
 
             {/* Visual Tools Bar */}
-            <div className="flex items-center justify-center md:gap-8 gap-4 w-full mt-8 px-2 md:px-6">
+            <div className="flex items-center justify-center md:gap-8 gap-4 w-full mt-8 md:px-6">
               <button
                 onClick={() => setIsAROpen(true)}
                 disabled={selections.type === "Other Products"}
-                className={`flex flex-col items-center gap-3 group ${selections.type === "Other Products" ? "opacity-30 cursor-not-allowed" : ""}`}
+                className={`flex flex-col md:p-2 items-center gap-3 group ${selections.type === "Other Products" ? "opacity-30 cursor-not-allowed" : ""}`}
               >
-                <div className={`p-2.5 border-2 border-gray-900 dark:border-zinc-100 text-gray-900 dark:text-zinc-100 ${selections.type !== "Other Products" ? "group-hover:bg-gray-900 dark:group-hover:bg-zinc-100 group-hover:text-white dark:group-hover:text-black" : ""} transition-all duration-300 shadow-sm`}>
+                <div className={`p-2 border-2 border-gray-900 dark:border-zinc-100 text-gray-900 dark:text-zinc-100 ${selections.type !== "Other Products" ? "group-hover:bg-gray-900 dark:group-hover:bg-zinc-100 group-hover:text-white dark:group-hover:text-black" : ""} transition-all duration-300 shadow-sm`}>
                   <Smartphone size={24} strokeWidth={2} />
                 </div>
                 <span className={`text-xs uppercase tracking-wide font-bold text-gray-900 dark:text-zinc-100 ${selections.type !== "Other Products" ? "group-hover:underline" : ""} transition-colors duration-300`}>
@@ -973,9 +973,9 @@ export default function ProductDetailPage() {
               <button
                 onClick={() => setIsWallViewOpen(true)}
                 disabled={selections.type === "Other Products"}
-                className={`flex flex-col items-center gap-3 group ${selections.type === "Other Products" ? "opacity-30 cursor-not-allowed" : ""}`}
+                className={`flex flex-col md:p-2 items-center gap-3 group ${selections.type === "Other Products" ? "opacity-30 cursor-not-allowed" : ""}`}
               >
-                <div className={`p-2.5 border-2 border-gray-900 dark:border-zinc-100 text-gray-900 dark:text-zinc-100 ${selections.type !== "Other Products" ? "group-hover:bg-gray-900 dark:group-hover:bg-zinc-100 group-hover:text-white dark:group-hover:text-black" : ""} transition-all duration-300 shadow-sm`}>
+                <div className={`p-2 border-2 border-gray-900 dark:border-zinc-100 text-gray-900 dark:text-zinc-100 ${selections.type !== "Other Products" ? "group-hover:bg-gray-900 dark:group-hover:bg-zinc-100 group-hover:text-white dark:group-hover:text-black" : ""} transition-all duration-300 shadow-sm`}>
                   <ImageIcon size={24} strokeWidth={2} />
                 </div>
                 <span className={`text-xs uppercase tracking-wide font-bold text-gray-900 dark:text-zinc-100 ${selections.type !== "Other Products" ? "group-hover:underline" : ""} transition-colors duration-300`}>
@@ -983,8 +983,8 @@ export default function ProductDetailPage() {
                 </span>
               </button>
 
-              <button className="flex flex-col items-center gap-3 group">
-                <div className="p-2.5 border-2 border-gray-900 dark:border-zinc-100 text-gray-900 dark:text-zinc-100 group-hover:bg-gray-900 dark:group-hover:bg-zinc-100 group-hover:text-white dark:group-hover:text-black transition-all duration-300 shadow-sm">
+              <button className="flex flex-col md:p-2 items-center gap-3 group">
+                <div className="p-2 border-2 border-gray-900 dark:border-zinc-100 text-gray-900 dark:text-zinc-100 group-hover:bg-gray-900 dark:group-hover:bg-zinc-100 group-hover:text-white dark:group-hover:text-black transition-all duration-300 shadow-sm">
                   <Heart size={24} strokeWidth={2} />
                 </div>
                 <span className="text-xs uppercase tracking-wide font-bold text-gray-900 dark:text-zinc-100 group-hover:underline transition-colors duration-300">
@@ -998,9 +998,9 @@ export default function ProductDetailPage() {
                   const body = encodeURIComponent(`I thought you might like this: ${window.location.href}`);
                   window.location.href = `mailto:?subject=${subject}&body=${body}`;
                 }}
-                className="flex flex-col items-center gap-3 group"
+                className="flex flex-col md:p-2 items-center gap-3 group"
               >
-                <div className="p-2.5 border-2 border-gray-900 dark:border-zinc-100 text-gray-900 dark:text-zinc-100  group-hover:bg-gray-900 dark:group-hover:bg-zinc-100 group-hover:text-white dark:group-hover:text-black transition-all duration-300 shadow-sm">
+                <div className="p-2 border-2 border-gray-900 dark:border-zinc-100 text-gray-900 dark:text-zinc-100  group-hover:bg-gray-900 dark:group-hover:bg-zinc-100 group-hover:text-white dark:group-hover:text-black transition-all duration-300 shadow-sm">
                   <Mail size={24} strokeWidth={2} />
                 </div>
                 <span className="text-xs uppercase tracking-wide font-bold text-gray-900 dark:text-zinc-100 group-hover:underline transition-colors duration-300">

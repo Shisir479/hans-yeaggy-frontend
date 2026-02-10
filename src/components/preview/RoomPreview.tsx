@@ -51,6 +51,32 @@ export default function WallPreviewTool({ isOpen, onClose, productImage }: Props
 
   const filteredRooms = ROOM_DATABASE.filter(room => room.category === selectedCategory);
 
+  const [isPhysicalLandscape, setIsPhysicalLandscape] = useState(false);
+  const [forcePortrait, setForcePortrait] = useState(false);
+
+  useEffect(() => {
+    // 1. Gyroscope detection (works even with rotation lock on some devices)
+    const handleOrientation = (event: DeviceOrientationEvent) => {
+      // Gamma is left/right tilt. +/- 90 is landscape. We use a threshold of 45.
+      const isLandscape = Math.abs(event.gamma || 0) > 45;
+      setIsPhysicalLandscape(isLandscape);
+    };
+
+    // 2. Fallback: Orientation API (if creating a responsive layout change)
+    const handleResize = () => {
+      const isLandscape = window.innerWidth > window.innerHeight;
+      if (isLandscape) setIsPhysicalLandscape(true);
+    };
+
+    window.addEventListener("deviceorientation", handleOrientation);
+    window.addEventListener("resize", handleResize); // Fallback for some
+
+    return () => {
+      window.removeEventListener("deviceorientation", handleOrientation);
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
+
   useEffect(() => {
     if (!customRoom) {
       const firstRoom = ROOM_DATABASE.find(r => r.category === selectedCategory);
@@ -76,7 +102,7 @@ export default function WallPreviewTool({ isOpen, onClose, productImage }: Props
     <div className="fixed inset-0 z-[9999] bg-white font-sans text-gray-800 flex flex-col">
 
       {/* --- MOBILE VIEW NOTICE (Shows on small, portrait screens only) --- */}
-      <div className="md:hidden landscape:hidden fixed inset-0 bg-white z-[10000] flex flex-col items-center justify-center p-8 text-center overscroll-none touch-none">
+      <div className={`md:hidden landscape:hidden fixed inset-0 bg-white z-[10000] flex flex-col items-center justify-center p-8 text-center overscroll-none touch-none ${isPhysicalLandscape || forcePortrait ? 'hidden' : 'flex'}`}>
         <RotateCcw size={48} className="text-black mb-4" />
         <h2 className="text-xl font-bold mb-2">Optimize Your Preview</h2>
         <p className="text-sm text-gray-600 mb-4">
@@ -87,6 +113,12 @@ export default function WallPreviewTool({ isOpen, onClose, productImage }: Props
           className="mt-4 px-6 py-2 border-2 border-black bg-black text-white text-sm font-medium hover:bg-white hover:text-black transition-all"
         >
           Close Preview
+        </button>
+        <button
+          onClick={() => setForcePortrait(true)}
+          className="mt-4 text-xs font-medium text-gray-500 underline hover:text-black transition-colors"
+        >
+          View in Portrait Mode
         </button>
       </div>
 

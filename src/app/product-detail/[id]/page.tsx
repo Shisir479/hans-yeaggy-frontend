@@ -158,35 +158,7 @@ export default function ProductDetailPage() {
     }
   }, [user]);
 
-  const handleEmailShare = async (e: React.FormEvent) => {
-    e.preventDefault();
 
-    if (!user) {
-      toast.error("Please log in to share artworks.");
-      return;
-    }
-
-    try {
-      const payload = {
-        senderName: emailForm.senderName || "Art Enthusiast",
-        senderEmail: user.email,
-        recipientEmails: [emailForm.friendEmail],
-        productName: image?.title || "Fine Art",
-        productUrl: window.location.href,
-        imageUrl: image?.public_preview_uri || "",
-        message: emailForm.message
-      };
-
-      await sendEmailToFriend(payload).unwrap();
-      toast.success("Email sent successfully!");
-      setIsEmailModalOpen(false);
-      setEmailForm(prev => ({ ...prev, message: "I found this artwork and thought you might like it!", friendEmail: "" }));
-
-    } catch (error: any) {
-      console.error("Share error:", error);
-      toast.error(error?.data?.message || "Failed to send email.");
-    }
-  };
 
   // --- Product Selection Logic ---
   const [selections, setSelections] = useState({
@@ -877,6 +849,36 @@ export default function ProductDetailPage() {
     if (selections.type === "Other Products") return printfulMockup || image.public_preview_uri;
     return image.public_preview_uri;
   }, [finalProduct, image, selections.type, printfulMockup]);
+
+  const handleEmailShare = async (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!user) {
+      toast.error("Please log in to share artworks.");
+      return;
+    }
+
+    try {
+      const payload = {
+        senderName: emailForm.senderName || "Art Enthusiast",
+        senderEmail: user.email,
+        recipientEmails: [emailForm.friendEmail],
+        productName: image?.title || "Fine Art",
+        productUrl: window.location.href,
+        imageUrl: selectedImage || image?.public_preview_uri || "",
+        message: emailForm.message
+      };
+
+      await sendEmailToFriend(payload).unwrap();
+      toast.success("Email sent successfully!");
+      setIsEmailModalOpen(false);
+      setEmailForm(prev => ({ ...prev, message: "I found this artwork and thought you might like it!", friendEmail: "" }));
+
+    } catch (error: any) {
+      console.error("Share error:", error);
+      toast.error(error?.data?.message || "Failed to send email.");
+    }
+  };
 
   const isGeneratingMockup = isMockupLoading || (mockupTaskKey !== null && !printfulMockup);
 

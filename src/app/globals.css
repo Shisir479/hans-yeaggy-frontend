@@ -156,3 +156,13 @@
 .no-spin-buttons[type='number'] {
   -moz-appearance: textfield;
 }
+
+/* Remove default password reveal eye in Edge/IE/Chrome */
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+input::-ms-reveal,
+input::-ms-clear {
+  display: none;
+}

@@ -1,13 +1,19 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { useGetSingleArtsyProductQuery } from "@/lib/redux/api/artsyProductApi";
-import { useAppDispatch } from "@/lib/redux/hooks";
+import { useAppDispatch, useAppSelector } from "@/lib/redux/hooks";
+import {
+    useAddToWishlistMutation,
+    useCheckInWishlistQuery,
+    useRemoveFromWishlistMutation,
+    useGetWishlistQuery,
+} from "@/lib/redux/api/wishlistApi";
 import { addToCart } from "@/lib/redux/slices/cartSlice";
 import { toast } from "react-hot-toast";
 import { TbFidgetSpinner } from "react-icons/tb";
-import { Minus, Plus, Facebook, Twitter, Linkedin, Share2, Star } from "lucide-react"; // Import Icons
+import { Minus, Plus, Facebook, Twitter, Linkedin, Share2, Star, Heart } from "lucide-react"; // Import Icons
 import Link from "next/link";
 import { useCartSidebar } from "@/hooks/use-cart-sidebar";
 import { Button } from "@/components/ui/button";
@@ -24,6 +30,7 @@ export default function ArtsyProductDetailPage() {
     const { id } = useParams();
     const router = useRouter();
     const dispatch = useAppDispatch();
+    const { user } = useAppSelector((state) => state.auth);
     const { openSidebar } = useCartSidebar();
 
     const { data: productData, isLoading, isError } = useGetSingleArtsyProductQuery(id);
@@ -34,6 +41,49 @@ export default function ArtsyProductDetailPage() {
 
     const handleIncrement = () => setQuantity((prev) => prev + 1);
     const handleDecrement = () => setQuantity((prev) => (prev > 1 ? prev - 1 : 1));
+
+    // --- Wishlist Logic ---
+    const { data: wishlistData } = useGetWishlistQuery(undefined, { skip: !user });
+    const [addToWishlist] = useAddToWishlistMutation();
+    const [removeFromWishlist] = useRemoveFromWishlistMutation();
+
+    const wishlistItem = useMemo(() => {
+        if (!product || !wishlistData?.data || !Array.isArray(wishlistData.data)) return null;
+        return wishlistData.data.find((item: any) => String(item.productId) === String(product._id));
+    }, [wishlistData, product]);
+
+    const isWithlisted = !!wishlistItem;
+
+    const handleWishlistToggle = async () => {
+        if (!user) {
+            toast.error("Please log in to add to wishlist.");
+            return;
+        }
+
+        if (!product) return;
+
+        try {
+            if (isWithlisted) {
+                if (!wishlistItem?._id) {
+                    console.error("Cannot remove: Missing wishlist item ID");
+                    return;
+                }
+                await removeFromWishlist(wishlistItem._id).unwrap();
+                toast.success("Removed from wishlist");
+            } else {
+                await addToWishlist({
+                    productId: product._id,
+                    productType: "artsy",
+                    productName: product.title,
+                    productImage: product.image,
+                    productPrice: product.sellingPrice,
+                }).unwrap();
+                toast.success("Added to wishlist");
+            }
+        } catch (error: any) {
+            toast.error(error?.data?.message || "Failed to update wishlist");
+        }
+    };
 
     const handleAddToCart = () => {
         if (!product) return;
@@ -189,6 +239,13 @@ export default function ArtsyProductDetailPage() {
                                         className={`${THEME_GREEN} ${HOVER_GREEN} text-white dark:text-black h-12 w-full text-sm font-bold uppercase tracking-widest   shadow-sm`}
                                     >
                                         Buy Now
+                                    </Button>
+                                    <Button
+                                        variant="outline"
+                                        onClick={handleWishlistToggle}
+                                        className={`h-12 w-12 flex items-center justify-center border-zinc-300 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-none ${isWithlisted ? "text-red-500 border-red-200 bg-red-50" : "text-zinc-600 dark:text-zinc-300"}`}
+                                    >
+                                        <Heart className={`w-5 h-5 ${isWithlisted ? "fill-current" : ""}`} />
                                     </Button>
                                 </div>
                             </div>

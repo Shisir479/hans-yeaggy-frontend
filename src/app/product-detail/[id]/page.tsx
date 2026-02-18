@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useCallback, useRef, useEffect } from "react";
 import Image from "next/image";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { useListFinerworksImagesQuery } from "@/lib/redux/api/finerworksApi";
 import {
   useGetPrintfulProductsQuery,
@@ -12,6 +12,12 @@ import {
   useGetPrintfulProductQuery,
   useGetPrintfulLayoutTemplatesQuery
 } from "@/lib/redux/api/printfulApi";
+import {
+  useAddToWishlistMutation,
+  useCheckInWishlistQuery,
+  useRemoveFromWishlistMutation,
+  useGetWishlistQuery,
+} from "@/lib/redux/api/wishlistApi";
 import { useSendEmailToFriendMutation } from "@/lib/redux/api/emailToFriendApi";
 import { useAppSelector, useAppDispatch } from "@/lib/redux/hooks";
 import { addToCart } from "@/lib/redux/slices/cartSlice";
@@ -160,7 +166,8 @@ export default function ProductDetailPage() {
 
 
 
-  // --- Product Selection Logic ---
+  // --- Wishlist Logic ---
+
   const [selections, setSelections] = useState({
     type: "",
     media: "",
@@ -170,6 +177,58 @@ export default function ProductDetailPage() {
     baseMat: "",
     glazing: "",
   });
+
+  const searchParams = useSearchParams();
+
+  // Handle Pre-selection from URL
+  useEffect(() => {
+    const preselectSku = searchParams.get('sku');
+    if (!preselectSku || !image) return;
+
+    if (preselectSku.startsWith('PF-') || preselectSku === 'printful') {
+      setSelections(prev => prev.type !== "Other Products" ? { ...prev, type: "Other Products" } : prev);
+
+      if (preselectSku.startsWith('PF-')) {
+        const parts = preselectSku.split('-');
+        // New Format: PF-{catId}-{prodId}-{varId}
+        if (parts.length >= 4) {
+          const cId = parts[1].trim();
+          const pId = parts[2].trim();
+          const vId = parts[3].trim();
+
+          console.log("Restoring Printful State:", { cId, pId, vId });
+
+          setPrintfulSelections(prev => {
+            if (prev.categoryId === cId && prev.productId === pId && prev.variantId === vId) return prev;
+            return { categoryId: cId, productId: pId, variantId: vId };
+          });
+        }
+        // Old Format: PF-{prodId}-{varId}
+        else if (parts.length >= 3) {
+          const pId = parts[1].trim();
+          const vId = parts[2].trim();
+          setPrintfulSelections(prev => {
+            if (prev.productId === pId && prev.variantId === vId) return prev;
+            return { categoryId: "", productId: pId, variantId: vId };
+          });
+        }
+      }
+    } else if (image.products) {
+      const foundProduct = image.products.find((p: Product) => p.sku === preselectSku);
+      if (foundProduct) {
+        const getVal = (k: string) => foundProduct.labels.find((l: LabelType) => l.key === k)?.value || "";
+        setSelections({
+          type: getVal('type') || "",
+          media: getVal('media') || "",
+          style: getVal('style') || "",
+          collection: getVal('collection') || "",
+          frame: getVal('frame') || "",
+          baseMat: getVal('base mat') || "",
+          glazing: getVal('glazing') || "",
+        });
+      }
+    }
+  }, [searchParams, image]);
 
   const [orderForm, setOrderForm] = useState<boolean>(false);
 
@@ -186,6 +245,7 @@ export default function ProductDetailPage() {
   const [printfulMockup, setPrintfulMockup] = useState<string | null>(null);
   const [mockupTaskKey, setMockupTaskKey] = useState<string | null>(null);
   const [manualLoading, setManualLoading] = useState(false); // New state to cover gap before task key
+  const [loadingStatus, setLoadingStatus] = useState("Generating Preview..."); // Dynamic status text
 
   // ⭐ NEW: Quantity State
   const [quantity, setQuantity] = useState(1);
@@ -249,7 +309,10 @@ export default function ProductDetailPage() {
     // Clear previous mockup and task immediately
     setPrintfulMockup(null);
     setMockupTaskKey(null);
+    setMockupTaskKey(null);
     currentRequestRef.current = null;
+    setManualLoading(false);
+    setLoadingStatus("Generating Preview..."); // Reset status
 
     setPrintfulSelections(prev => {
       const newSel = { ...prev, [field]: value };
@@ -543,6 +606,9 @@ export default function ProductDetailPage() {
           // ⭐ Generate Cache Key
           const cacheKey = `${printfulSelections.productId}-${variantIdInt}-${image.guid}-${placement || 'default'}`;
 
+          // START MANUAL LOADING ON EVERY ATTEMPT to ensure no flicker
+          setManualLoading(true);
+
           if (retryCount === 0) {
 
             // ⭐ Check Cache
@@ -557,6 +623,7 @@ export default function ProductDetailPage() {
             setPrintfulMockup(null);
             setMockupTaskKey(null);
             currentRequestRef.current = requestId;
+            setManualLoading(true); // START LOADING
           }
 
           console.log(`🚀 Sending mockup generation request... (Attempt ${retryCount + 1})`, requestId);
@@ -586,6 +653,8 @@ export default function ProductDetailPage() {
             mockupCache.current[cacheKey] = taskKey;
 
             setMockupTaskKey(taskKey);
+            setManualLoading(false); // Handover to polling logic
+            setLoadingStatus("Processing..."); // Update text for polling phase
           } else {
             console.error("⚠️ No task_key found in response:", res);
           }
@@ -608,32 +677,56 @@ export default function ProductDetailPage() {
 
           if (isRateLimit) {
             // Updated Logic: "Gentle Long Polling"
-            // Printful cooldown is ~42s. We will retry gently for ~100s.
-            if (retryCount < 10) {
-              const delay = 10000; // Wait 10s per retry
-              console.warn(`⚠️ Rate limit caught (429). Retrying in ${delay / 1000}s... (Attempt ${retryCount + 1}/10)`);
+            // Parse wait time from error if possible (e.g. "try again after 23 seconds")
+            let waitTime = 10;
+            const errorMsg = err?.data?.error?.message || err?.message || "";
+            const match = errorMsg.match(/after (\d+) seconds/i);
 
-              // Inform user immediately on first rate limit hit
-              if (retryCount === 0) {
-                toast.loading("High demand. Generating mockup... please wait.", { id: "mockup-loading", duration: 5000 });
-              }
+            if (match && match[1]) {
+              waitTime = parseInt(match[1]) + 1; // Add 1s buffer
+            }
+
+            // Printful typically asks for around 20-40s when hit
+            // We limit retries to 5 attempts to avoid infinite loops if it's stuck
+            if (retryCount < 5) {
+              console.warn(`⚠️ Rate limit caught (429). Retrying in ${waitTime}s... (Attempt ${retryCount + 1}/5)`);
+
+              // Professional UX: Show status in overlay, NO TOAST
+              setLoadingStatus(`High traffic. Queueing request... ${waitTime}s`);
+
+              // Countdown updater for Overlay
+              let timeLeft = waitTime;
+              const countdownInterval = setInterval(() => {
+                timeLeft -= 1;
+                if (timeLeft > 0) {
+                  setLoadingStatus(`High traffic. Queueing request... ${timeLeft}s`);
+                } else {
+                  clearInterval(countdownInterval);
+                  setLoadingStatus("Generating Preview..."); // Reset text before retry
+                }
+              }, 1000);
+
+              // DO NOT turn off manualLoading here. Keep it TRUE so the spinner stays.
 
               setTimeout(() => {
                 if (currentRequestRef.current === requestId) {
                   generate(retryCount + 1);
                 }
-              }, delay);
+              }, waitTime * 1000);
               return;
             } else {
               console.error("❌ Max retries reached for mockup generation.");
-              toast.dismiss("mockup-loading");
               toast.error("Mockup generation timed out. Please refresh.");
+              setManualLoading(false); // Stop loader
+              setLoadingStatus("Generating Preview...");
               return;
             }
           }
 
-          // Safely log error object to avoid "object is not extensible" TypeError
+          // Safely log error object
           console.error("❌ Mockup Failed:", { ...err });
+          setManualLoading(false); // Stop loader on error
+          setLoadingStatus("Generating Preview...");
 
           if (err?.data?.error) {
             console.error("Error Details:", { ...err.data.error });
@@ -726,7 +819,10 @@ export default function ProductDetailPage() {
       }
       setPrintfulMockup(null);
       setMockupTaskKey(null);
+      setMockupTaskKey(null);
       currentRequestRef.current = null;
+      setManualLoading(false);
+      setLoadingStatus("Generating Preview..."); // Reset status
     }
 
     setSelections((prev) => {
@@ -850,6 +946,74 @@ export default function ProductDetailPage() {
     return image.public_preview_uri;
   }, [finalProduct, image, selections.type, printfulMockup]);
 
+  // --- Wishlist Logic ---
+  const { data: wishlistData } = useGetWishlistQuery(undefined, { skip: !user });
+  const [addToWishlist] = useAddToWishlistMutation();
+  const [removeFromWishlist] = useRemoveFromWishlistMutation();
+
+  const targetProductId = useMemo(() => {
+    // Special handling for Printful to include Category ID for full restoration
+    if (selections.type === "Other Products" && printfulSelections.categoryId && printfulSelections.productId && printfulSelections.variantId) {
+      return `${image?.guid || id}_PF-${printfulSelections.categoryId}-${printfulSelections.productId}-${printfulSelections.variantId}`;
+    }
+
+    // Use SKU for uniqueness if available (combining GUID for navigation + SKU for variant uniqueness)
+    if (finalProduct?.sku) {
+      return `${image?.guid || id}_${finalProduct.sku}`;
+    }
+
+    // Fallback for Printful if finalProduct not yet ready
+    if (selections.type === "Other Products") {
+      return `${image?.guid || id}_printful`;
+    }
+
+    // Default fallback to just GUID
+    return image?.guid || id;
+  }, [selections.type, image, id, finalProduct, printfulSelections]);
+
+  const wishlistItem = useMemo(() => {
+    if (!wishlistData?.data || !Array.isArray(wishlistData.data)) return null;
+    return wishlistData.data.find((item: any) => String(item.productId) === String(targetProductId));
+  }, [wishlistData, targetProductId]);
+
+  const isWithlisted = !!wishlistItem;
+
+  const handleWishlistToggle = async () => {
+    if (!user) {
+      toast.error("Please log in to add to wishlist.");
+      return;
+    }
+
+    if (!image) return;
+
+    try {
+      if (isWithlisted) {
+        if (!wishlistItem?._id) {
+          console.error("Cannot remove: Missing wishlist item ID");
+          return;
+        }
+        await removeFromWishlist(wishlistItem._id).unwrap();
+        toast.success("Removed from wishlist");
+      } else {
+        const payload = {
+          productId: targetProductId,
+          productType: selections.type === "Other Products" ? "printful" : "finerworks",
+          productName: selections.type === "Other Products"
+            ? (finalProduct?.name || image.title || "Custom Print")
+            : (selections.type || image.title || "Custom Art"),
+          productImage: selectedImage || image.public_preview_uri || "",
+          productPrice: finalProduct?.total_price || 0,
+        };
+        console.log("Adding to wishlist:", payload);
+        await addToWishlist(payload).unwrap();
+        toast.success("Added to wishlist");
+      }
+    } catch (error: any) {
+      console.error("Wishlist error:", error);
+      toast.error(error?.data?.message || "Failed to update wishlist");
+    }
+  };
+
   const handleEmailShare = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -880,7 +1044,7 @@ export default function ProductDetailPage() {
     }
   };
 
-  const isGeneratingMockup = isMockupLoading || (mockupTaskKey !== null && !printfulMockup);
+  const isGeneratingMockup = isMockupLoading || manualLoading || (mockupTaskKey !== null && !printfulMockup);
 
   const handleAddToCart = () => {
     if (!finalProduct || !image) return;
@@ -983,7 +1147,7 @@ export default function ProductDetailPage() {
                 {isGeneratingMockup && (
                   <div className="absolute inset-0 z-10 flex flex-col items-center justify-center bg-white/80 dark:bg-black/80 backdrop-blur-sm transition-all duration-300">
                     <Loader2 className="w-10 h-10 animate-spin text-black dark:text-white" />
-                    <p className="text-sm font-medium mt-2 text-gray-700 dark:text-gray-300">Generating Mockup...</p>
+                    <p className="text-sm font-medium mt-2 text-gray-700 dark:text-gray-300 animate-pulse">{loadingStatus}</p>
                   </div>
                 )}
 
@@ -1035,12 +1199,15 @@ export default function ProductDetailPage() {
                 </span>
               </button>
 
-              <button className="flex flex-col md:p-2 items-center gap-3 group">
-                <div className="p-2 border-2 border-gray-900 dark:border-zinc-100 text-gray-900 dark:text-zinc-100 group-hover:bg-gray-900 dark:group-hover:bg-zinc-100 group-hover:text-white dark:group-hover:text-black transition-all duration-300 shadow-sm">
-                  <Heart size={24} strokeWidth={2} />
+              <button
+                onClick={handleWishlistToggle}
+                className="flex flex-col md:p-2 items-center gap-3 group"
+              >
+                <div className={`p-2 border-2 ${isWithlisted ? "bg-red-50 border-red-500 text-red-500" : "border-gray-900 dark:border-zinc-100 text-gray-900 dark:text-zinc-100 group-hover:bg-gray-900 dark:group-hover:bg-zinc-100 group-hover:text-white dark:group-hover:text-black"} transition-all duration-300 shadow-sm`}>
+                  <Heart size={24} strokeWidth={2} fill={isWithlisted ? "currentColor" : "none"} />
                 </div>
-                <span className="text-xs uppercase tracking-wide font-bold text-gray-900 dark:text-zinc-100 group-hover:underline transition-colors duration-300">
-                  Favorites
+                <span className={`text-xs uppercase tracking-wide font-bold ${isWithlisted ? "text-red-500" : "text-gray-900 dark:text-zinc-100"} group-hover:underline transition-colors duration-300`}>
+                  {isWithlisted ? "Saved" : "Favorites"}
                 </span>
               </button>
 

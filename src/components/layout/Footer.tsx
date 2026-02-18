@@ -20,7 +20,7 @@ export default function Footer() {
     {
       title: 'Explore',
       links: [
-        { name: 'Shop', href: '/artsy-products' },
+        { name: 'Artsy', href: '/artsy-products' },
         { name: 'Gallery', href: '/gallery' },
         { name: 'Custom Portraits', href: '/custom-portrait' },
         { name: 'About', href: '/about' },
@@ -31,14 +31,13 @@ export default function Footer() {
       links: [
         { name: 'Contact', href: '/contact' },
         { name: 'FAQ', href: '/faq' },
-        { name: 'Care Guide', href: '#' }
       ]
     },
     {
       title: 'Legal',
       links: [
-        { name: 'Privacy', href: '#' },
-        { name: 'Terms', href: '#' },
+        { name: 'Privacy', href: '/privacy-policy' },
+        { name: 'Terms', href: '/terms-of-service' },
       ]
     }
   ];
@@ -62,31 +61,6 @@ export default function Footer() {
               <p className="text-zinc-600 dark:text-zinc-400 font-light leading-relaxed max-w-md">
                 Creating timeless art that transforms spaces and captures emotions.
                 Every piece tells a story, every stroke holds meaning.
-              </p>
-            </div>
-
-            {/* Newsletter */}
-            <div>
-              <p className="text-xs uppercase tracking-[0.3em] text-zinc-500 dark:text-zinc-400 mb-4">
-                Stay Inspired
-              </p>
-              <div className="flex border-b border-zinc-300 dark:border-zinc-700 pb-2 group">
-                <input
-                  type="email"
-                  placeholder="Enter your email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="bg-transparent flex-1 text-black dark:text-white placeholder:text-zinc-400 focus:outline-none text-sm"
-                />
-                <button
-                  className="ml-4 text-black dark:text-white hover:text-zinc-600 dark:hover:text-zinc-300 transition-colors"
-                  aria-label="Subscribe"
-                >
-                  <Send className="h-4 w-4" strokeWidth={1.5} />
-                </button>
-              </div>
-              <p className="text-zinc-500 dark:text-zinc-500 text-xs mt-3 font-light">
-                Subscribe for exclusive previews and art insights
               </p>
             </div>
           </div>
@@ -126,18 +100,11 @@ export default function Footer() {
             {/* Contact Info */}
             <div className="space-y-4 mb-10">
               <a
-                href="mailto:info@hansyfinearts.com"
+                href="mailto:contact@hansyaeggy.com"
                 className="flex items-start gap-3 text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition-colors group"
               >
                 <Mail className="h-4 w-4 mt-0.5 flex-shrink-0" strokeWidth={1.5} />
-                <span className="text-sm font-light">info@hansyfinearts.com</span>
-              </a>
-              <a
-                href="tel:+15551234567"
-                className="flex items-start gap-3 text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition-colors group"
-              >
-                <Phone className="h-4 w-4 mt-0.5 flex-shrink-0" strokeWidth={1.5} />
-                <span className="text-sm font-light">+1 (555) 123-4567</span>
+                <span className="text-sm font-light">Contact@hansyaeggy.com</span>
               </a>
             </div>
 
@@ -174,15 +141,12 @@ export default function Footer() {
             </p>
 
             <div className="flex items-center gap-8">
-              <a href="#" className="text-xs text-zinc-500 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 transition-colors tracking-wider">
+              <Link href="/privacy-policy" className="text-xs text-zinc-500 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 transition-colors tracking-wider">
                 Privacy Policy
-              </a>
-              <a href="#" className="text-xs text-zinc-500 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 transition-colors tracking-wider">
+              </Link>
+              <Link href="/terms-of-service" className="text-xs text-zinc-500 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 transition-colors tracking-wider">
                 Terms of Service
-              </a>
-              <a href="#" className="text-xs text-zinc-500 dark:text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 transition-colors tracking-wider">
-                Cookies
-              </a>
+              </Link>
             </div>
           </div>
         </div>

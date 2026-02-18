@@ -11,6 +11,10 @@ import {
     Palette,
     PackageCheck,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import toast from "react-hot-toast";
+import { useAppSelector } from "@/lib/redux/hooks";
+import { selectCurrentUser } from "@/lib/redux/slices/authSlice";
 
 const steps = [
     {
@@ -82,6 +86,19 @@ const steps = [
 ];
 
 const CustomPortraitProcess = () => {
+    const router = useRouter();
+    const user = useAppSelector(selectCurrentUser);
+
+    const handleStepClick = (stepId: number) => {
+        if (stepId === 1) {
+            if (user) {
+                toast.success("You have already membered");
+            } else {
+                router.push("/register");
+            }
+        }
+    };
+
     return (
         <section className="py-24 px-4 bg-[#FFFAF5] dark:bg-black transition-colors duration-500 overflow-hidden relative">
             {/* Decorative Background Elements */}
@@ -138,7 +155,10 @@ const CustomPortraitProcess = () => {
                             <div className="absolute inset-0 border border-gray-200 dark:border-zinc-800 transition-colors duration-500 group-hover:border-black dark:group-hover:border-white opacity-50 group-hover:opacity-100" />
 
                             {/* Content Container */}
-                            <div className="p-8 h-full bg-white/50 dark:bg-zinc-900/50 backdrop-blur-sm transition-all duration-500 hover:bg-white/80 dark:hover:bg-zinc-900/80 relative overflow-hidden">
+                            <div
+                                onClick={() => handleStepClick(step.id)}
+                                className={`p-8 h-full bg-white/50 dark:bg-zinc-900/50 backdrop-blur-sm transition-all duration-500 hover:bg-white/80 dark:hover:bg-zinc-900/80 relative overflow-hidden ${step.id === 1 ? "cursor-pointer" : ""}`}
+                            >
 
                                 {/* Large Background Number */}
                                 <span className="absolute top-2 right-4 text-9xl font-serif text-gray-100 dark:text-zinc-800 transition-colors duration-500 -z-10 group-hover:text-gray-200 dark:group-hover:text-zinc-700 select-none">
@@ -152,7 +172,7 @@ const CustomPortraitProcess = () => {
 
                                 {/* Text Content */}
                                 <div className="relative">
-                                    <h3 className="text-2xl font-serif text-gray-900 dark:text-white mb-2 tracking-wide group-hover:underline decoration-1 decoration-gray-400 underline-offset-4">
+                                    <h3 className={`text-2xl font-serif text-gray-900 dark:text-white mb-2 tracking-wide ${step.id === 1 ? "underline decoration-1 decoration-gray-400 underline-offset-4" : ""}`}>
                                         {step.title}
                                     </h3>
                                     {step.subtitle && (

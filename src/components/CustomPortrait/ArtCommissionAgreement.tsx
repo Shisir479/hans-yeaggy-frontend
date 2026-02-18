@@ -1,5 +1,5 @@
 "use client"
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { TbFidgetSpinner } from "react-icons/tb";
 import { X } from "lucide-react";
 import { useCreateCustomPortraitMutation } from "@/lib/redux/api/customPortraitApi";
@@ -24,6 +24,19 @@ const ArtistCommissionAgreement = () => {
     email: "",
     image: null,
   });
+
+  useEffect(() => {
+    if (user) {
+      // Cast user to any to access potential phone number fields safely if type is incomplete
+      const u = user as any;
+      setFormData((prev) => ({
+        ...prev,
+        name: user.firstName ? `${user.firstName} ${user.lastName || ""}`.trim() : prev.name,
+        email: user.email || prev.email,
+        phone: u.phoneNumber || u.phone || u.contactNumber || prev.phone,
+      }));
+    }
+  }, [user]);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;

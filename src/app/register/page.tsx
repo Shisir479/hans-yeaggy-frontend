@@ -7,12 +7,13 @@ import { useRegisterUserMutation } from "@/lib/redux/api/authApi";
 import { useAppDispatch } from "@/lib/redux/hooks";
 import { setUser } from "@/lib/redux/slices/authSlice";
 import { toast } from "react-hot-toast";
-import { Loader2 } from "lucide-react";
+import { Loader2, Eye, EyeOff } from "lucide-react";
 
 export default function RegisterPage() {
     const router = useRouter();
     const dispatch = useAppDispatch();
     const [registerUser, { isLoading }] = useRegisterUserMutation();
+    const [showPassword, setShowPassword] = useState(false);
 
     const [formData, setFormData] = useState({
         firstName: "",
@@ -99,14 +100,23 @@ export default function RegisterPage() {
 
                     <div>
                         <label className="block text-xs font-bold uppercase tracking-widest mb-2 text-zinc-500">Password</label>
-                        <input
-                            type="password"
-                            name="password"
-                            value={formData.password}
-                            onChange={handleChange}
-                            className="w-full bg-transparent border-b border-zinc-300 dark:border-zinc-700 py-2 focus:outline-none focus:border-black dark:focus:border-white transition-colors placeholder:text-zinc-300"
-                            placeholder="••••••••"
-                        />
+                        <div className="relative">
+                            <input
+                                type={showPassword ? "text" : "password"}
+                                name="password"
+                                value={formData.password}
+                                onChange={handleChange}
+                                className="w-full bg-transparent border-b border-zinc-300 dark:border-zinc-700 py-2 pr-10 focus:outline-none focus:border-black dark:focus:border-white transition-colors placeholder:text-zinc-300"
+                                placeholder="••••••••"
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShowPassword(!showPassword)}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-black dark:hover:text-white transition-colors"
+                            >
+                                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                            </button>
+                        </div>
                         <p className="text-[10px] text-zinc-400 mt-2">Must be at least 6 characters.</p>
                     </div>
 

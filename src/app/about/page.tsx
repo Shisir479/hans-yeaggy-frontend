@@ -79,9 +79,9 @@ export default function AboutSection() {
 
               {/* Simple badge */}
               <div className="absolute md:-bottom-6 -bottom-12 md:-right-6 -right-2 bg-neutral-900 dark:bg-white text-white dark:text-black p-4 md:p-8">
-                <div className="text-3xl md:text-5xl font-light mb-1">15+</div>
+                <div className="text-3xl md:text-5xl font-light mb-1">Artist</div>
                 <div className="text-[10px] tracking-[0.3em] uppercase opacity-90">
-                  Years Experience
+                 Hansy Yaeggy
                 </div>
               </div>
             </div>
@@ -198,8 +198,7 @@ export default function AboutSection() {
               </div>
               {/* MODIFIED: Reduced text-3xl to text-xl for mobile */}
               <blockquote className="text-xl md:text-3xl font-extralight leading-relaxed mb-6 md:mb-8 text-neutral-700 dark:text-neutral-300">
-                Art is not what you see, but what you make others see. Every
-                canvas is a journey into the depths of human experience.
+                Art is not what you see, but what you makes others feel. Every painting is a journey into the depths of a human spirit!
               </blockquote>
               <div className="w-24 h-px bg-neutral-900 dark:bg-white mx-auto mb-6"></div>
               <cite className="text-sm tracking-[0.3em] uppercase text-neutral-500 dark:text-neutral-400 not-italic">

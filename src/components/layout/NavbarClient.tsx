@@ -9,6 +9,7 @@ import { useAppDispatch, useAppSelector } from "@/lib/redux/hooks";
 import { toggleTheme } from "@/lib/redux/slices/themeSlice";
 import { logoutUser } from "@/lib/redux/slices/authSlice";
 import { useLogoutUserMutation } from "@/lib/redux/api/authApi";
+import { useGetWishlistQuery } from "@/lib/redux/api/wishlistApi";
 
 import { Moon, Sun, Heart, User } from "lucide-react";
 
@@ -42,6 +43,7 @@ const NavbarClient = () => {
   const user = useAppSelector((state) => state.auth.user);
   const currentPath = usePathname();
   const [logoutApi] = useLogoutUserMutation();
+  const { data: wishlistData } = useGetWishlistQuery(undefined, { skip: !user });
 
   const handleLogout = async () => {
     try {
@@ -179,14 +181,16 @@ const NavbarClient = () => {
           </button>
 
           {/* Favorites */}
-          <button
-            className={`relative inline-flex items-center transition ${iconColor} hover:text-foreground/90`}
-          >
-            <Heart className="w-6 h-6" />
-            <span className="absolute -top-1 -right-3 text-[10px] leading-none px-[4px] py-[2px] bg-background text-foreground/80 border rounded-[2px]">
-              0
-            </span>
-          </button>
+          <Link href="/dashboard?tab=wishlist" legacyBehavior passHref>
+            <button
+              className={`relative inline-flex items-center transition ${iconColor} hover:text-foreground/90`}
+            >
+              <Heart className="w-6 h-6" />
+              <span className="absolute -top-1 -right-3 text-[10px] leading-none px-[4px] py-[2px] bg-background text-foreground/80 border rounded-[2px]">
+                {Array.isArray(wishlistData?.data) ? wishlistData.data.length : 0}
+              </span>
+            </button>
+          </Link>
 
           {/* Cart */}
           <CartButton />

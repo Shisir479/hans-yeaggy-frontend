@@ -100,8 +100,8 @@ export default function ContactPage() {
             >
               <div
                 className={`absolute inset-0 border-2 border-neutral-900 dark:border-white transition-all duration-500 ${hoveredCard === "email"
-                    ? "scale-100 opacity-100"
-                    : "scale-95 opacity-0"
+                  ? "scale-100 opacity-100"
+                  : "scale-95 opacity-0"
                   }`}
               ></div>
               <div className="relative z-10">
@@ -142,8 +142,8 @@ export default function ContactPage() {
             >
               <div
                 className={`absolute inset-0 border-2 border-neutral-900 dark:border-white transition-all duration-500 ${hoveredCard === "location"
-                    ? "scale-100 opacity-100"
-                    : "scale-95 opacity-0"
+                  ? "scale-100 opacity-100"
+                  : "scale-95 opacity-0"
                   }`}
               ></div>
               <div className="relative z-10">
@@ -159,9 +159,9 @@ export default function ContactPage() {
                   </div>
                   {/* MODIFIED: Changed text-xl to text-lg for mobile */}
                   <p className="text-lg md:text-xl font-light leading-relaxed">
-                    123 Art Street
+                    Online Based Studio
                     <br />
-                    New York, NY 10001
+                    Global Availability
                   </p>
                 </div>
               </div>
@@ -308,7 +308,8 @@ export default function ContactPage() {
             {/* MODIFIED: Reduced gap-12 to gap-6 for mobile social links */}
             <div className="flex gap-6 md:gap-12">
               <a
-                href="#"
+                href="https://www.instagram.com/@hansyaeggyart"
+                target="_blank"
                 className="group flex items-center gap-2 text-sm tracking-wider hover:text-neutral-600 transition-colors"
               >
                 <Circle className="h-2 w-2 fill-current" />
@@ -316,25 +317,27 @@ export default function ContactPage() {
                 <ArrowUpRight className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
               </a>
               <a
-                href="#"
+                href="https://www.youtube.com/@HansYaeggyArt"
+                target="_blank"
                 className="group flex items-center gap-2 text-sm tracking-wider hover:text-neutral-600 transition-colors"
               >
                 <Circle className="h-2 w-2 fill-current" />
-                <span>TWITTER</span>
+                <span>YOUTUBE</span>
                 <ArrowUpRight className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
               </a>
               <a
-                href="#"
+                href="https://www.facebook.com/HansYaeggy"
+                target="_blank"
                 className="group flex items-center gap-2 text-sm tracking-wider hover:text-neutral-600 transition-colors"
               >
                 <Circle className="h-2 w-2 fill-current" />
-                <span>LINKEDIN</span>
+                <span>FACEBOOK</span>
                 <ArrowUpRight className="h-4 w-4 opacity-0 group-hover:opacity-100 transition-opacity" />
               </a>
             </div>
           </div>
         </div>
       </div>
-    </div>
+    </div >
   );
 }

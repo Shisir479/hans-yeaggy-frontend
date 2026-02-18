@@ -7,18 +7,20 @@ import { useLoginUserMutation } from "@/lib/redux/api/authApi";
 import { useAppDispatch } from "@/lib/redux/hooks";
 import { setUser } from "@/lib/redux/slices/authSlice";
 import { toast } from "react-hot-toast";
-import { Loader2 } from "lucide-react";
+import { Loader2, Eye, EyeOff } from "lucide-react";
 import Cookies from "js-cookie";
 
 export default function LoginPage() {
     const router = useRouter();
     const dispatch = useAppDispatch();
     const [loginUser, { isLoading }] = useLoginUserMutation();
+    const [showPassword, setShowPassword] = useState(false);
 
     const [formData, setFormData] = useState({
         email: "",
         password: "",
     });
+    const [loginError, setLoginError] = useState<string | null>(null);
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
         setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -30,6 +32,7 @@ export default function LoginPage() {
             toast.error("Please fill in all fields");
             return;
         }
+        setLoginError(null);
 
         try {
             const response = await loginUser(formData).unwrap();
@@ -50,8 +53,15 @@ export default function LoginPage() {
             }
         } catch (error: any) {
             console.error("Login Check", error);
-            const message = error?.data?.message || error?.message || "Login failed. Please check your credentials.";
-            toast.error(message);
+            const status = error?.status;
+
+            // If it's an authorization error (wrong password/email)
+            if (status === 401 || status === 403 || status === 400) {
+                setLoginError("Incorrect email or password.");
+            } else {
+                const message = error?.data?.message || error?.message || "Login failed. Please check your credentials.";
+                toast.error(message);
+            }
         }
     };
 
@@ -79,18 +89,32 @@ export default function LoginPage() {
                     <div>
                         <div className="flex justify-between mb-2">
                             <label className="block text-xs font-bold uppercase tracking-widest text-zinc-500">Password</label>
-                            <Link href="/forgot-password" className="text-xs text-zinc-400 hover:text-black dark:hover:text-white transition-colors">
-                                Forgot?
-                            </Link>
                         </div>
-                        <input
-                            type="password"
-                            name="password"
-                            value={formData.password}
-                            onChange={handleChange}
-                            className="w-full bg-transparent border-b border-zinc-300 dark:border-zinc-700 py-2 focus:outline-none focus:border-black dark:focus:border-white transition-colors placeholder:text-zinc-300"
-                            placeholder="••••••••"
-                        />
+                        <div className="relative">
+                            <input
+                                type={showPassword ? "text" : "password"}
+                                name="password"
+                                value={formData.password}
+                                onChange={handleChange}
+                                className="w-full bg-transparent border-b border-zinc-300 dark:border-zinc-700 py-2 pr-10 focus:outline-none focus:border-black dark:focus:border-white transition-colors placeholder:text-zinc-300"
+                                placeholder="••••••••"
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setShowPassword(!showPassword)}
+                                className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-black dark:hover:text-white transition-colors"
+                            >
+                                {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                            </button>
+                        </div>
+                        {loginError && (
+                            <div className="mt-2 text-xs text-red-500 flex items-center gap-1">
+                                <span>{loginError}</span>
+                                <Link href="/forgot-password" className="font-semibold underline hover:text-red-600">
+                                    Forgot Password?
+                                </Link>
+                            </div>
+                        )}
                     </div>
 
                     <button

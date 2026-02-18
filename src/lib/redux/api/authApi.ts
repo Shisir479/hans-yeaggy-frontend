@@ -86,6 +86,15 @@ export const authApi = baseApi.injectEndpoints({
         body: data,
       }),
     }),
+    
+    // Change Password (Authenticated User)
+    changePassword: builder.mutation({
+      query: (data) => ({
+        url: "/auth/reset-password",
+        method: "POST",
+        body: data,
+      }),
+    }),
 
     // Get Current User (Protected)
     getMe: builder.query({
@@ -108,5 +117,6 @@ export const {
   useForgotPasswordMutation,
   useResetPasswordWithOtpMutation,
   useResetPasswordMutation,
+  useChangePasswordMutation,
   useGetMeQuery,
 } = authApi;

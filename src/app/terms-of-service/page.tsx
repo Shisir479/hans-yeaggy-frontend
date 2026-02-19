@@ -79,7 +79,7 @@ export default function TermsOfServicePage() {
                             <div>
                                 <h3 className="text-xl font-medium mb-3">3. No Warranties</h3>
                                 <p className="text-zinc-600 dark:text-zinc-400 font-light leading-relaxed text-sm lg:text-base">
-                                    This Website is provided "as is," with all faults, and Hansy Fine Arts express no representations or warranties, of any kind related to this Website or the materials contained on this Website. Also, nothing contained on this Website shall be interpreted as advising you.
+                                    This Website is provided "as is" with all faults, and Hansy Fine Arts express no representations or warranties, of any kind related to this Website or the materials contained on this Website. Also, nothing contained on this Website shall be interpreted as advising you.
                                 </p>
                             </div>
                         </div>

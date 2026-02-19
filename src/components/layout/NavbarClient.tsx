@@ -227,11 +227,6 @@ const NavbarClient = () => {
                       </Link>
                     </DropdownMenuItem>
                   )}
-                  <DropdownMenuItem asChild>
-                    <Link href="/checkout/success" className="w-full cursor-pointer px-2 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-900 block rounded-sm">
-                      My Orders
-                    </Link>
-                  </DropdownMenuItem>
                   <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-red-500 hover:text-red-600 px-2 py-1.5 text-sm hover:bg-red-50 dark:hover:bg-red-900/10 block rounded-sm">
                     Logout
                   </DropdownMenuItem>

@@ -742,7 +742,7 @@ export default function ProductDetailPage() {
       console.log("🎬 Calling generate function...");
       generate(0);
 
-    }, 3000); // 1 Second Debounce
+    }, 1000); 
 
     return () => clearTimeout(debounceTimer);
   }, [
@@ -1201,7 +1201,8 @@ export default function ProductDetailPage() {
 
               <button
                 onClick={handleWishlistToggle}
-                className="flex flex-col md:p-2 items-center gap-3 group"
+                disabled={!finalProduct || isGeneratingMockup || (selections.type === "Other Products" && !printfulMockup)}
+                className={`flex flex-col md:p-2 items-center gap-3 group ${(!finalProduct || isGeneratingMockup || (selections.type === "Other Products" && !printfulMockup)) ? "opacity-30 cursor-not-allowed pointer-events-none" : ""}`}
               >
                 <div className={`p-2 border-2 ${isWithlisted ? "bg-red-50 border-red-500 text-red-500" : "border-gray-900 dark:border-zinc-100 text-gray-900 dark:text-zinc-100 group-hover:bg-gray-900 dark:group-hover:bg-zinc-100 group-hover:text-white dark:group-hover:text-black"} transition-all duration-300 shadow-sm`}>
                   <Heart size={24} strokeWidth={2} fill={isWithlisted ? "currentColor" : "none"} />

@@ -6,7 +6,13 @@ import { useGetAllArtsyProductsQuery } from "@/lib/redux/api/artsyProductApi";
 import { TbFidgetSpinner } from "react-icons/tb";
 import { ShoppingCart, Search, Heart, X, Minus, Plus, Facebook, Twitter, Linkedin, Share2, ChevronLeft, ChevronRight } from "lucide-react";
 import { addToCart } from "@/lib/redux/slices/cartSlice";
-import { useAppDispatch } from "@/lib/redux/hooks";
+import { useAppDispatch, useAppSelector } from "@/lib/redux/hooks";
+import {
+  useAddToWishlistMutation,
+  useCheckInWishlistQuery,
+  useRemoveFromWishlistMutation,
+  useGetWishlistQuery,
+} from "@/lib/redux/api/wishlistApi";
 import { useCartSidebar } from "@/hooks/use-cart-sidebar";
 import { toast } from "react-hot-toast";
 import {
@@ -276,11 +282,43 @@ export default function ArtsyProductsPage() {
     setIsQuickViewOpen(true);
   };
 
-  const handleWishlist = (e: React.MouseEvent) => {
+  // --- Wishlist Logic ---
+  const { user } = useAppSelector((state) => state.auth);
+  const { data: wishlistData } = useGetWishlistQuery(undefined, { skip: !user });
+  const [addToWishlist] = useAddToWishlistMutation();
+  const [removeFromWishlist] = useRemoveFromWishlistMutation();
+
+  const handleWishlistToggle = async (e: React.MouseEvent, product: any) => {
     e.preventDefault();
     e.stopPropagation();
-    toast.success("Added to Wishlist");
-  }
+
+    if (!user) {
+      toast.error("Please log in to add to wishlist.");
+      return;
+    }
+
+    const wishlistItem = wishlistData?.data?.find(
+      (item: any) => String(item.productId) === String(product._id)
+    );
+
+    try {
+      if (wishlistItem) {
+        await removeFromWishlist(wishlistItem._id).unwrap();
+        toast.success("Removed from wishlist");
+      } else {
+        await addToWishlist({
+          productId: product._id,
+          productType: "artsy",
+          productName: product.title,
+          productImage: product.image,
+          productPrice: product.sellingPrice,
+        }).unwrap();
+        toast.success("Added to wishlist");
+      }
+    } catch (error: any) {
+      toast.error(error?.data?.message || "Failed to update wishlist");
+    }
+  };
 
   const handleAddToCartClick = (e: React.MouseEvent, product: any) => {
     e.preventDefault();
@@ -455,11 +493,19 @@ export default function ArtsyProductsPage() {
                         </button>
                         <div className="w-[1px] bg-zinc-200 h-6 get-centered self-center"></div>
                         <button
-                          onClick={handleWishlist}
-                          className="p-2.5  hover:bg-zinc-100 text-zinc-600 hover:text-zinc-900 transition-colors"
+                          onClick={(e) => handleWishlistToggle(e, product)}
+                          className={`p-2.5 transition-colors ${wishlistData?.data?.some((item: any) => String(item.productId) === String(product._id))
+                              ? "text-red-500 hover:bg-red-50"
+                              : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
+                            }`}
                           title="Wishlist"
                         >
-                          <Heart className="w-4 h-4" />
+                          <Heart
+                            className={`w-4 h-4 ${wishlistData?.data?.some((item: any) => String(item.productId) === String(product._id))
+                                ? "fill-current"
+                                : ""
+                              }`}
+                          />
                         </button>
                       </div>
                     </div>

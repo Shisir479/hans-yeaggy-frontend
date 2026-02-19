@@ -742,7 +742,7 @@ export default function ProductDetailPage() {
       console.log("🎬 Calling generate function...");
       generate(0);
 
-    }, 1000); 
+    }, 1000);
 
     return () => clearTimeout(debounceTimer);
   }, [

@@ -106,12 +106,6 @@ export default function ArtsyProductDetailPage() {
         openSidebar();
     };
 
-    const handleBuyNow = () => {
-        handleAddToCart();
-        // create checkout session
-        router.push("/checkout");
-    }
-
     if (isLoading) {
         return (
             <div className="flex h-screen items-center justify-center bg-white dark:bg-black">
@@ -233,12 +227,6 @@ export default function ArtsyProductDetailPage() {
                                         className={`${THEME_GREEN} ${HOVER_GREEN} text-white dark:text-black h-12 w-full text-sm font-bold uppercase tracking-widest   shadow-sm`}
                                     >
                                         Add to Cart
-                                    </Button>
-                                    <Button
-                                        onClick={handleBuyNow}
-                                        className={`${THEME_GREEN} ${HOVER_GREEN} text-white dark:text-black h-12 w-full text-sm font-bold uppercase tracking-widest   shadow-sm`}
-                                    >
-                                        Buy Now
                                     </Button>
                                     <Button
                                         variant="outline"

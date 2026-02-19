@@ -4,6 +4,7 @@ import { ArrowUpRight, Pause, Play } from "lucide-react";
 import { useGetPublishedBlogsQuery } from "@/lib/redux/api/blogApi";
 import { useRouter } from "next/navigation";
 import Link from 'next/link';
+import { format } from "date-fns";
 
 const NewsSection = () => {
   const [isPaused, setIsPaused] = useState(false);
@@ -16,10 +17,10 @@ const NewsSection = () => {
 
   const newsItems = useMemo(() => {
     if (!blogData?.data) return [];
-    return blogData.data.map(blog => ({
+    return blogData.data.map((blog: any) => ({
       id: blog._id,
       title: String(blog.title),
-      date: String(blog.createdAt),
+      date: blog.createdAt ? format(new Date(blog.createdAt), "MMMM dd, yyyy") : "",
       tags: blog.tags?.map((t: any) => {
         if (t?.tagId && typeof t.tagId === 'object' && 'name' in t.tagId) return t.tagId.name;
         if (t && typeof t === 'object' && 'name' in t) return t.name;

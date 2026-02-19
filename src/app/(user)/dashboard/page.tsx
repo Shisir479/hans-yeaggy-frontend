@@ -340,7 +340,7 @@ export default function DashboardPage() {
             <CardHeader>
               <CardTitle>My Wishlist</CardTitle>
               <CardDescription>
-                Items you've saved for later.
+                Items you&apos;ve saved for later.
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -468,7 +468,7 @@ export default function DashboardPage() {
                       <DialogHeader>
                         <DialogTitle>Change Password</DialogTitle>
                         <DialogDescription>
-                          Make changes to your password here. Click save when you're done.
+                          Make changes to your password here. Click save when you&apos;re done.
                         </DialogDescription>
                       </DialogHeader>
                       <form onSubmit={submitPasswordChange} className="grid gap-4 py-4">

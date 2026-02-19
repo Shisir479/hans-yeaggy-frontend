@@ -16,7 +16,7 @@ export default function TermsOfServicePage() {
                         Terms of Service
                     </h1>
                     <p className="text-lg text-zinc-600 dark:text-zinc-400 font-light max-w-2xl mx-auto leading-relaxed">
-                        Please read these terms and conditions carefully before using Our Service. These terms outline the rules and regulations for the use of Hansy Fine Arts' Website.
+                        Please read these terms and conditions carefully before using Our Service. These terms outline the rules and regulations for the use of Hansy Fine Arts&apos; Website.
                     </p>
                     <div className="mt-8 inline-block px-4 py-1.5 border border-zinc-200 dark:border-zinc-800">
                         <span className="text-xs uppercase tracking-widest text-zinc-500">Last Updated: {lastUpdated}</span>
@@ -79,7 +79,7 @@ export default function TermsOfServicePage() {
                             <div>
                                 <h3 className="text-xl font-medium mb-3">3. No Warranties</h3>
                                 <p className="text-zinc-600 dark:text-zinc-400 font-light leading-relaxed text-sm lg:text-base">
-                                    This Website is provided "as is" with all faults, and Hansy Fine Arts express no representations or warranties, of any kind related to this Website or the materials contained on this Website. Also, nothing contained on this Website shall be interpreted as advising you.
+                                    This Website is provided &quot;as is&quot; with all faults, and Hansy Fine Arts express no representations or warranties, of any kind related to this Website or the materials contained on this Website. Also, nothing contained on this Website shall be interpreted as advising you.
                                 </p>
                             </div>
                         </div>

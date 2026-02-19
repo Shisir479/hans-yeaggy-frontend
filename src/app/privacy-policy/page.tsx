@@ -35,7 +35,7 @@ export default function PrivacyPolicyPage() {
                     {/* Introduction */}
                     <div className="prose dark:prose-invert max-w-none">
                         <p className="text-xl text-zinc-800 dark:text-zinc-200 font-light leading-relaxed">
-                            At Hansy Fine Arts ("we", "us", or "our"), we respect your privacy and are committed to protecting it through our compliance with this policy. This policy describes the types of information we may collect from you or that you may provide when you visit the website hansyaeggy.com (our "Website") and our practices for collecting, using, maintaining, protecting, and disclosing that information.
+                            At Hansy Fine Arts (&quot;we&quot;, &quot;us&quot;, or &quot;our&quot;), we respect your privacy and are committed to protecting it through our compliance with this policy. This policy describes the types of information we may collect from you or that you may provide when you visit the website hansyaeggy.com (our &quot;Website&quot;) and our practices for collecting, using, maintaining, protecting, and disclosing that information.
                         </p>
                     </div>
 
@@ -49,7 +49,7 @@ export default function PrivacyPolicyPage() {
                                 We collect several types of information from and about users of our Website, including information:
                             </p>
                             <ul className="list-disc pl-5 space-y-2 marker:text-zinc-400">
-                                <li>By which you may be personally identified, such as name, postal address, e-mail address, telephone number ("personal information");</li>
+                                <li>By which you may be personally identified, such as name, postal address, e-mail address, telephone number (&quot;personal information&quot;);</li>
                                 <li>That is about you but individually does not identify you, such as traffic data, location data, logs, and other communication data and the resources that you access and use on the Website.</li>
                             </ul>
                             <p>

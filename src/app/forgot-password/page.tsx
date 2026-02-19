@@ -39,7 +39,7 @@ export default function ForgotPasswordPage() {
                     </Link>
                     <h1 className="text-3xl font-serif mb-2">Reset Password</h1>
                     <p className="text-sm text-zinc-500">
-                        Enter your email address and we'll send you a One-Time Password (OTP) to reset your password.
+                        Enter your email address and we&apos;ll send you a One-Time Password (OTP) to reset your password.
                     </p>
                 </div>
 

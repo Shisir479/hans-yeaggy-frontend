@@ -20,9 +20,9 @@ export default function Footer() {
     {
       title: 'Explore',
       links: [
-        { name: 'Artsy', href: '/artsy-products' },
         { name: 'Gallery', href: '/gallery' },
         { name: 'Custom Portraits', href: '/custom-portrait' },
+        { name: 'Artsy Products', href: '/artsy-products' },
         { name: 'About', href: '/about' },
       ]
     },
@@ -52,7 +52,7 @@ export default function Footer() {
             {/* Brand */}
             <div className="mb-12">
               <h2 className="text-4xl md:text-5xl font-extralight tracking-tighter mb-3">
-                Hansy
+                Hansy Yeggy
               </h2>
               <h2 className="text-4xl md:text-5xl font-light tracking-tighter italic">
                 Fine Arts
@@ -137,7 +137,7 @@ export default function Footer() {
         <div className="border-t border-zinc-200 dark:border-zinc-800 pt-10">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-xs text-zinc-500 dark:text-zinc-500 font-light tracking-wider">
-              © {currentYear} Hansy Fine Arts. All Rights Reserved.
+              © {currentYear} Hansy Yeggy Fine Arts. All Rights Reserved.
             </p>
 
             <div className="flex items-center gap-8">

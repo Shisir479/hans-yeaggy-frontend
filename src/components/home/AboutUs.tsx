@@ -18,7 +18,7 @@ export default function AboutUs() {
 
             <div className="space-y-6 text-stone-700 dark:text-stone-300">
               <p className="text-lg font-light leading-7 tracking-wide">
-                Hansy&apos;s artistic journey spans three decades...
+                Hansy Yaeggy&apos;s artistic journey spans three decades...
               </p>
 
               <p className="text-base font-light leading-7 opacity-90">
@@ -26,11 +26,9 @@ export default function AboutUs() {
               </p>
 
               <blockquote className="border-l-2 border-stone-300 dark:border-stone-700 pl-6 py-3">
-                <p className="text-xl font-light italic text-stone-800 dark:text-stone-200 leading-8">
-                  “True art transcends the canvas…”
-                </p>
+
                 <cite className="text-xs font-light text-stone-600 dark:text-stone-400 mt-3 block">
-                  — Hansy, 2024
+                  — Hansy Yaeggy, 2024
                 </cite>
               </blockquote>
             </div>

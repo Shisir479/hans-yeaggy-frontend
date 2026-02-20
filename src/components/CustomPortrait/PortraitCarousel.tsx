@@ -19,25 +19,18 @@ const PortraitCarousel: React.FC = () => {
   const [isLightboxOpen, setIsLightboxOpen] = useState(false);
 
   useEffect(() => {
-    const fetchArts = async () => {
-      if (!API_URL) {
-        setError(new Error("NEXT_PUBLIC_API_URL is not defined."));
-        setIsLoading(false);
-        return;
-      }
-      try {
-        const response = await fetch(`${API_URL}/inventory/list`);
-        if (!response.ok) throw new Error(`Failed to fetch: ${response.status}`);
-        const data: Art[] = await response.json();
-        setArts(data);
-      } catch (e) {
-        setError(e instanceof Error ? e : new Error("Unknown error"));
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    fetchArts();
-  }, [API_URL]);
+    // Static images from public/potrait-image folder
+    const staticData: Art[] = [
+      { _id: "1", image: "/potrait-image/bpafiiuzuix9em3lypig.jpg", category: "portrait", title: "Custom Portrait 1" },
+      { _id: "2", image: "/potrait-image/ylxo2f5orqi8hssveytc.jpg", category: "portrait", title: "Custom Portrait 2" },
+      { _id: "3", image: "/potrait-image/tgipwvvlwblrrd7rrnuv.jpg", category: "portrait", title: "Custom Portrait 3" },
+      { _id: "4", image: "/potrait-image/x2oxypbzh6hgjd2datxn.jpg", category: "portrait", title: "Custom Portrait 4" },
+      { _id: "5", image: "/potrait-image/ygetzk6y1hgqlseonmed.jpg", category: "portrait", title: "Custom Portrait 5" },
+      { _id: "6", image: "/potrait-image/sunglassboy.jpg", category: "portrait", title: "Custom Portrait 6" },
+    ];
+    setArts(staticData);
+    setIsLoading(false);
+  }, []);
 
   const portraitImages = arts ? arts.filter((art) => art.category === "portrait") : [];
 
@@ -77,11 +70,11 @@ const PortraitCarousel: React.FC = () => {
           </div>
 
           {/* Main Image */}
-          <div className="relative mb-8 bg-black">
+          <div className="relative mb-8 bg-black h-[400px] md:h-[500px] flex items-center justify-center overflow-hidden">
             <img
               src={portraitImages[currentIndex].image}
               alt={portraitImages[currentIndex].title || "Portrait"}
-              className="w-full h-auto max-h-screen object-contain cursor-pointer transition-opacity duration-300 hover:opacity-95"
+              className="h-full w-full cursor-pointer transition-opacity duration-300 hover:opacity-95"
               onClick={() => setIsLightboxOpen(true)}
             />
 
@@ -90,25 +83,20 @@ const PortraitCarousel: React.FC = () => {
               <>
                 <button
                   onClick={(e) => { e.stopPropagation(); prevSlide(); }}
-                  className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white p-3 transition"
+                  className="absolute left-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white p-2 transition shadow-md"
                   aria-label="Previous"
                 >
-                  <ChevronLeft className="w-7 h-7 text-gray-900" />
+                  <ChevronLeft className="w-5 h-5 text-gray-900" />
                 </button>
                 <button
                   onClick={(e) => { e.stopPropagation(); nextSlide(); }}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white p-3 transition"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white p-2 transition shadow-md"
                   aria-label="Next"
                 >
-                  <ChevronRight className="w-7 h-7 text-gray-900" />
+                  <ChevronRight className="w-5 h-5 text-gray-900" />
                 </button>
               </>
             )}
-
-            {/* Counter */}
-            <div className="absolute bottom-4 left-4 bg-black/70 text-white px-3 py-1.5 text-sm font-light">
-              {currentIndex + 1} / {portraitImages.length}
-            </div>
           </div>
 
           {/* Thumbnail Strip */}
@@ -119,9 +107,9 @@ const PortraitCarousel: React.FC = () => {
                   <button
                     key={art._id}
                     onClick={() => goToSlide(i)}
-                    className={`relative w-20 h-28 flex-shrink-0 border-2 transition-all duration-200 ${currentIndex === i
-                        ? "border-gray-900 shadow-lg scale-105"
-                        : "border-gray-300 hover:border-gray-500"
+                    className={`relative w-20 h-24 flex-shrink-0 border-2 transition-all duration-200 ${currentIndex === i
+                      ? "border-gray-900 shadow-lg scale-105"
+                      : "border-gray-300 hover:border-gray-500"
                       }`}
                   >
                     <img

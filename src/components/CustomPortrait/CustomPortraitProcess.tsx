@@ -92,9 +92,16 @@ const CustomPortraitProcess = () => {
     const handleStepClick = (stepId: number) => {
         if (stepId === 1) {
             if (user) {
-                toast.success("You have already membered");
+                toast.success("You are already a member!");
             } else {
                 router.push("/register");
+            }
+        } else if (stepId === 2 || stepId === 3) {
+            const element = document.getElementById("agreement-section");
+            if (element) {
+                element.scrollIntoView({ behavior: "smooth" });
+            } else {
+                toast.error("Agreement section not found on this page.");
             }
         }
     };
@@ -157,7 +164,7 @@ const CustomPortraitProcess = () => {
                             {/* Content Container */}
                             <div
                                 onClick={() => handleStepClick(step.id)}
-                                className={`p-8 h-full bg-white/50 dark:bg-zinc-900/50 backdrop-blur-sm transition-all duration-500 hover:bg-white/80 dark:hover:bg-zinc-900/80 relative overflow-hidden ${step.id === 1 ? "cursor-pointer" : ""}`}
+                                className={`p-8 h-full bg-white/50 dark:bg-zinc-900/50 backdrop-blur-sm transition-all duration-500 hover:bg-white/80 dark:hover:bg-zinc-900/80 relative overflow-hidden ${[1, 2, 3].includes(step.id) ? "cursor-pointer" : ""}`}
                             >
 
                                 {/* Large Background Number */}
@@ -172,7 +179,7 @@ const CustomPortraitProcess = () => {
 
                                 {/* Text Content */}
                                 <div className="relative">
-                                    <h3 className={`text-2xl font-serif text-gray-900 dark:text-white mb-2 tracking-wide ${step.id === 1 ? "underline decoration-1 decoration-gray-400 underline-offset-4" : ""}`}>
+                                    <h3 className={`text-2xl font-serif text-gray-900 dark:text-white mb-2 tracking-wide ${[1, 2, 3].includes(step.id) ? "underline decoration-1 decoration-gray-400 underline-offset-4" : ""}`}>
                                         {step.title}
                                     </h3>
                                     {step.subtitle && (

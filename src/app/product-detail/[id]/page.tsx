@@ -180,43 +180,68 @@ export default function ProductDetailPage() {
 
   const searchParams = useSearchParams();
 
-  // Handle Pre-selection from URL
+  // Handle Pre-selection from URL or set default
   useEffect(() => {
+    if (!image) return;
+
     const preselectSku = searchParams.get('sku');
-    if (!preselectSku || !image) return;
 
-    if (preselectSku.startsWith('PF-') || preselectSku === 'printful') {
-      setSelections(prev => prev.type !== "Other Products" ? { ...prev, type: "Other Products" } : prev);
+    if (preselectSku) {
+      if (preselectSku.startsWith('PF-') || preselectSku === 'printful') {
+        setSelections(prev => prev.type !== "Other Products" ? { ...prev, type: "Other Products" } : prev);
 
-      if (preselectSku.startsWith('PF-')) {
-        const parts = preselectSku.split('-');
-        // New Format: PF-{catId}-{prodId}-{varId}
-        if (parts.length >= 4) {
-          const cId = parts[1].trim();
-          const pId = parts[2].trim();
-          const vId = parts[3].trim();
+        if (preselectSku.startsWith('PF-')) {
+          const parts = preselectSku.split('-');
+          // New Format: PF-{catId}-{prodId}-{varId}
+          if (parts.length >= 4) {
+            const cId = parts[1].trim();
+            const pId = parts[2].trim();
+            const vId = parts[3].trim();
 
-          console.log("Restoring Printful State:", { cId, pId, vId });
+            console.log("Restoring Printful State:", { cId, pId, vId });
 
-          setPrintfulSelections(prev => {
-            if (prev.categoryId === cId && prev.productId === pId && prev.variantId === vId) return prev;
-            return { categoryId: cId, productId: pId, variantId: vId };
-          });
+            setPrintfulSelections(prev => {
+              if (prev.categoryId === cId && prev.productId === pId && prev.variantId === vId) return prev;
+              return { categoryId: cId, productId: pId, variantId: vId };
+            });
+          }
+          // Old Format: PF-{prodId}-{varId}
+          else if (parts.length >= 3) {
+            const pId = parts[1].trim();
+            const vId = parts[2].trim();
+            setPrintfulSelections(prev => {
+              if (prev.productId === pId && prev.variantId === vId) return prev;
+              return { categoryId: "", productId: pId, variantId: vId };
+            });
+          }
         }
-        // Old Format: PF-{prodId}-{varId}
-        else if (parts.length >= 3) {
-          const pId = parts[1].trim();
-          const vId = parts[2].trim();
-          setPrintfulSelections(prev => {
-            if (prev.productId === pId && prev.variantId === vId) return prev;
-            return { categoryId: "", productId: pId, variantId: vId };
+        return; // Early return for Printful
+      } else if (image.products && image.products.length > 0) {
+        const foundProduct = image.products.find((p: Product) => p.sku === preselectSku);
+        if (foundProduct) {
+          const getVal = (k: string) => foundProduct.labels.find((l: LabelType) => l.key === k)?.value || "";
+          setSelections({
+            type: getVal('type') || "",
+            media: getVal('media') || "",
+            style: getVal('style') || "",
+            collection: getVal('collection') || "",
+            frame: getVal('frame') || "",
+            baseMat: getVal('base mat') || "",
+            glazing: getVal('glazing') || "",
           });
+          return; // Early return if product found
         }
       }
-    } else if (image.products) {
-      const foundProduct = image.products.find((p: Product) => p.sku === preselectSku);
-      if (foundProduct) {
-        const getVal = (k: string) => foundProduct.labels.find((l: LabelType) => l.key === k)?.value || "";
+    }
+
+    // Default Fallback: Select the first fine art product if no SKU or SKU not found
+    if (image.products && image.products.length > 0) {
+      // Find the first Finerworks product (not Printful)
+      const firstFinerworksProduct = image.products.find(p => !p.labels.some(l => l.key === 'type' && l.value === 'Other Products'));
+
+      if (firstFinerworksProduct && !selections.type && !selections.media) {
+        // Only set default if selections are currently empty (to avoid overriding user choices during re-renders)
+        const getVal = (k: string) => firstFinerworksProduct.labels.find((l: LabelType) => l.key === k)?.value || "";
         setSelections({
           type: getVal('type') || "",
           media: getVal('media') || "",
@@ -946,6 +971,27 @@ export default function ProductDetailPage() {
     return image.public_preview_uri;
   }, [finalProduct, image, selections.type, printfulMockup]);
 
+  // --- Sync URL with selected SKU to persist on reload ---
+  useEffect(() => {
+    try {
+      const currentUrl = new URL(window.location.href);
+      let newSku = null;
+
+      if (selections.type === "Other Products" && printfulSelections.categoryId && printfulSelections.productId && printfulSelections.variantId) {
+        newSku = `PF-${printfulSelections.categoryId}-${printfulSelections.productId}-${printfulSelections.variantId}`;
+      } else if (finalProduct?.sku) {
+        newSku = finalProduct.sku;
+      }
+
+      if (newSku) {
+        currentUrl.searchParams.set("sku", newSku);
+        window.history.replaceState(null, '', currentUrl.toString());
+      }
+    } catch (err) {
+      console.error("Error updating URL:", err);
+    }
+  }, [finalProduct?.sku, selections.type, printfulSelections]);
+
   // --- Wishlist Logic ---
   const { data: wishlistData } = useGetWishlistQuery(undefined, { skip: !user });
   const [addToWishlist] = useAddToWishlistMutation();
@@ -1023,12 +1069,25 @@ export default function ProductDetailPage() {
     }
 
     try {
+      let shareUrl = window.location.href;
+      try {
+        const currentUrl = new URL(window.location.href);
+        if (selections.type === "Other Products" && printfulSelections.categoryId && printfulSelections.productId && printfulSelections.variantId) {
+          currentUrl.searchParams.set("sku", `PF-${printfulSelections.categoryId}-${printfulSelections.productId}-${printfulSelections.variantId}`);
+        } else if (finalProduct?.sku) {
+          currentUrl.searchParams.set("sku", finalProduct.sku);
+        }
+        shareUrl = currentUrl.toString();
+      } catch (err) {
+        console.error("Error generating share URL:", err);
+      }
+
       const payload = {
         senderName: emailForm.senderName || "Art Enthusiast",
         senderEmail: user.email,
         recipientEmails: [emailForm.friendEmail],
         productName: image?.title || "Fine Art",
-        productUrl: window.location.href,
+        productUrl: shareUrl,
         imageUrl: selectedImage || image?.public_preview_uri || "",
         message: emailForm.message
       };
@@ -1040,7 +1099,7 @@ export default function ProductDetailPage() {
 
     } catch (error: any) {
       console.error("Share error:", error);
-      toast.error(error?.data?.message || "Failed to send email.");
+      toast.error(error?.data?.message || "Too many email requests, please try again after 1 hour");
     }
   };
 

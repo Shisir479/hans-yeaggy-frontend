@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useLoginUserMutation } from "@/lib/redux/api/authApi";
 import { useAppDispatch } from "@/lib/redux/hooks";
 import { setUser } from "@/lib/redux/slices/authSlice";
-import { toast } from "react-hot-toast";
+
 import { Loader2, Eye, EyeOff } from "lucide-react";
 import Cookies from "js-cookie";
 
@@ -29,9 +29,27 @@ export default function LoginPage() {
     const handleLogin = async (e: React.FormEvent) => {
         e.preventDefault();
         if (!formData.email || !formData.password) {
-            toast.error("Please fill in all fields");
+            setLoginError("Please fill in all fields.");
             return;
         }
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+        if (!emailRegex.test(formData.email)) {
+            setLoginError("Please enter a valid email address.");
+            return;
+        }
+
+        const emailLower = formData.email.toLowerCase();
+        if (emailLower.endsWith('@gmail.co') || emailLower.endsWith('@yahoo.co') || emailLower.endsWith('@hotmail.co')) {
+            setLoginError("It looks like there's a typo in your email domain (e.g., .com). Please check and try again.");
+            return;
+        }
+
+        if (formData.password.length < 6) {
+            setLoginError("Password must be at least 6 characters long.");
+            return;
+        }
+
         setLoginError(null);
 
         try {
@@ -43,25 +61,36 @@ export default function LoginPage() {
 
             if (token) {
                 dispatch(setUser({ user: response.data, token: token }));
-                toast.success("Welcome back!");
                 router.push("/");
             } else {
                 // Even if token isn't readable (httpOnly), we set user state
                 dispatch(setUser({ user: response.data, token: null }));
-                toast.success("Welcome back!");
-                router.push("/");
+                router.push("/dashboard");
             }
         } catch (error: any) {
             console.error("Login Check", error);
             const status = error?.status;
+            const originalStatus = error?.originalStatus;
 
-            // If it's an authorization error (wrong password/email)
-            if (status === 401 || status === 403 || status === 400) {
-                setLoginError("Incorrect email or password.");
-            } else {
-                const message = error?.data?.message || error?.message || "Login failed. Please check your credentials.";
-                toast.error(message);
+            let message = "Login failed. Please check your credentials.";
+
+            if (status === 'PARSING_ERROR' && originalStatus === 429) {
+                const backendMsg = typeof error?.data === 'string' ? error.data : "";
+                const match = backendMsg.match(/after (\d+ minutes?)/);
+                const time = match ? match[1] : "a few minutes";
+                message = `Too many attempts. For your security, please wait ${time} before trying again.`;
+            } else if (originalStatus === 429 || status === 429) {
+                const backendMsg = typeof error?.data === 'string' ? error.data : (error?.data?.message || "");
+                const match = backendMsg.match(/after (\d+ minutes?)/);
+                const time = match ? match[1] : "a few minutes";
+                message = `Too many attempts. For your security, please wait ${time} before trying again.`;
+            } else if (status === 401 || status === 403 || status === 400 || originalStatus === 401 || originalStatus === 403 || originalStatus === 400) {
+                message = "Incorrect email or password.";
+            } else if (error?.data?.message) {
+                message = error.data.message;
             }
+
+            setLoginError(message);
         }
     };
 

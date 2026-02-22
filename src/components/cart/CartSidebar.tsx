@@ -193,29 +193,44 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                           <span className="text-2xl">${totalPrice}</span>
                         </div>
 
-                        <button
-                          onClick={() => {
-                            if (!user) {
-                              toast.error("Please login first to place order");
+                        <div className="flex flex-col gap-3">
+                          <button
+                            onClick={() => {
+                              if (!user) {
+                                toast.error("Please login first to place order");
+                                onClose();
+                                router.push("/login");
+                                return;
+                              }
                               onClose();
-                              router.push("/login");
-                              return;
-                            }
-                            onClose();
-                            openCheckout();
-                          }}
-                          className="relative w-full h-12 bg-black dark:bg-white text-white dark:text-black text-sm uppercase font-medium hover:bg-black/80 dark:hover:bg-white/80 before:absolute before:inset-0 before:bg-white/10 dark:before:bg-black/10 before:transform before:scale-x-0 before:origin-left hover:before:scale-x-100 before:transition-transform before:duration-300"
-                        >
-                          <span className="relative z-10 flex items-center justify-center gap-2">
-                            <span className="">
-                              Checkout
+                              openCheckout();
+                            }}
+                            className="relative w-full h-12 bg-black dark:bg-white text-white dark:text-black text-sm uppercase font-medium hover:bg-black/80 dark:hover:bg-white/80 before:absolute before:inset-0 before:bg-white/10 dark:before:bg-black/10 before:transform before:scale-x-0 before:origin-left hover:before:scale-x-100 before:transition-transform before:duration-300"
+                          >
+                            <span className="relative z-10 flex items-center justify-center gap-2">
+                              <span className="">Instant Checkout</span>
                             </span>
-                          </span>
+                            {/* Pulse rings */}
+                            <span className="absolute inset-0 border border-white/20 dark:border-black/20 group-hover:animate-ping"></span>
+                            <span className="absolute inset-0 border border-white/10 dark:border-black/10 group-hover:animate-pulse"></span>
+                          </button>
 
-                          {/* Pulse rings */}
-                          <span className="absolute inset-0 border border-white/20 dark:border-black/20 group-hover:animate-ping"></span>
-                          <span className="absolute inset-0 border border-white/10 dark:border-black/10 group-hover:animate-pulse"></span>
-                        </button>
+                          <button
+                            onClick={() => {
+                              if (!user) {
+                                toast.error("Please login first to place order");
+                                onClose();
+                                router.push("/login");
+                                return;
+                              }
+                              onClose();
+                              router.push("/checkout");
+                            }}
+                            className="relative w-full h-12 bg-transparent dark:bg-black text-black dark:text-white border border-black dark:border-white text-sm uppercase font-medium hover:bg-black/5 dark:hover:bg-white/10 transition-all font-bold tracking-widest"
+                          >
+                            Checkout
+                          </button>
+                        </div>
 
                         <button
                           onClick={onClose}

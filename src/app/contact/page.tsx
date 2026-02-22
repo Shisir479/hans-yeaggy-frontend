@@ -6,6 +6,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Mail, Phone, MapPin, ArrowUpRight, Circle } from "lucide-react";
+import { toast } from "react-hot-toast";
+import { useCreateContactMutation } from "@/lib/redux/api/contactApi";
+import { useAppSelector } from "@/lib/redux/hooks";
 
 export default function ContactPage() {
   const [formData, setFormData] = useState({
@@ -15,8 +18,12 @@ export default function ContactPage() {
     message: "",
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [errors, setErrors] = useState<Record<string, string>>({});
   const [hoveredCard, setHoveredCard] = useState<string | null>(null);
   const [cursorPos, setCursorPos] = useState({ x: 0, y: 0 });
+
+  const user = useAppSelector((state) => state.auth.user);
+  const [createContact] = useCreateContactMutation();
 
   useEffect(() => {
     const handleMouseMove = (e: MouseEvent) => {
@@ -26,20 +33,67 @@ export default function ContactPage() {
     return () => window.removeEventListener("mousemove", handleMouseMove);
   }, []);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setErrors({});
+
+    if (!user) {
+      toast.error("Please login to send a message.");
+      return;
+    }
+
+    const newErrors: Record<string, string> = {};
+
+    if (!formData.name) newErrors.name = "Name is required.";
+    if (!formData.email) newErrors.email = "Email is required.";
+    if (!formData.subject) newErrors.subject = "Subject is required.";
+    else if (formData.subject.length < 12) newErrors.subject = "Subject must be at least 12 characters long!";
+
+    if (!formData.message) newErrors.message = "Message is required.";
+    else if (formData.message.length < 24) newErrors.message = "Message must be at least 24 characters long!";
+
+    if (Object.keys(newErrors).length > 0) {
+      setErrors(newErrors);
+      return;
+    }
+
     setIsSubmitting(true);
 
-    setTimeout(() => {
-      alert("Thank you for reaching out! I will get back to you soon.");
+    try {
+      const payload = {
+        fullName: formData.name,
+        email: formData.email,
+        subject: formData.subject,
+        message: formData.message,
+      };
+
+      const res = await createContact(payload).unwrap();
+      toast.success(res.message || "Thank you for reaching out! I will get back to you soon.");
       setFormData({ name: "", email: "", subject: "", message: "" });
+    } catch (err: any) {
+      if (err?.data?.errorSources && Array.isArray(err.data.errorSources)) {
+        const backendErrors: Record<string, string> = {};
+        err.data.errorSources.forEach((errorSrc: any) => {
+          if (errorSrc.path && errorSrc.path.length > 0) {
+            const fieldName = errorSrc.path[0] === 'fullName' ? 'name' : errorSrc.path[0];
+            backendErrors[fieldName] = errorSrc.message;
+          } else {
+            toast.error(errorSrc.message);
+          }
+        });
+        setErrors(backendErrors);
+      } else {
+        toast.error(err?.data?.message || err?.message || "Failed to send message. Please try again.");
+      }
+    } finally {
       setIsSubmitting(false);
-    }, 1000);
+    }
   };
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
   ) => {
+    setErrors({ ...errors, [e.target.name]: "" });
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
@@ -212,6 +266,7 @@ export default function ContactPage() {
                     placeholder="Enter your name"
                   />
                   <div className="absolute bottom-0 left-0 w-full h-px bg-neutral-900 dark:bg-white scale-x-0 group-focus-within:scale-x-100 transition-transform duration-500 origin-left"></div>
+                  {errors.name && <p className="text-red-500 text-xs mt-1 absolute top-full left-0">{errors.name}</p>}
                 </div>
 
                 <div className="relative group">
@@ -233,16 +288,22 @@ export default function ContactPage() {
                     placeholder="Enter your email"
                   />
                   <div className="absolute bottom-0 left-0 w-full h-px bg-white scale-x-0 group-focus-within:scale-x-100 transition-transform duration-500 origin-left"></div>
+                  {errors.email && <p className="text-red-500 text-xs mt-1 absolute top-full left-0">{errors.email}</p>}
                 </div>
               </div>
 
               <div className="relative group">
-                <Label
-                  htmlFor="subject"
-                  className="text-xs tracking-[0.3em] font-light uppercase text-neutral-500 mb-2 md:mb-4 block"
-                >
-                  Subject
-                </Label>
+                <div className="flex justify-between items-end mb-2 md:mb-4">
+                  <Label
+                    htmlFor="subject"
+                    className="text-xs tracking-[0.3em] font-light uppercase text-neutral-500 block"
+                  >
+                    Subject
+                  </Label>
+                  <span className="text-xs text-neutral-500 font-light">
+                    {formData.subject.length}/256
+                  </span>
+                </div>
                 <Input
                   id="subject"
                   name="subject"
@@ -252,17 +313,24 @@ export default function ContactPage() {
                   // MODIFIED: Reduced h-14 to h-12 and text-xl to text-lg for mobile
                   className="bg-transparent border-0 border-b-2 border-white/20 rounded-none h-12 md:h-14 text-sm md:text-xl font-light focus:border-white focus:ring-0 transition-all px-0"
                   placeholder="Enter the subject"
+                  maxLength={256}
                 />
                 <div className="absolute bottom-0 left-0 w-full h-px bg-white scale-x-0 group-focus-within:scale-x-100 transition-transform duration-500 origin-left"></div>
+                {errors.subject && <p className="text-red-500 text-xs mt-1 absolute top-full left-0">{errors.subject}</p>}
               </div>
 
               <div className="relative group">
-                <Label
-                  htmlFor="message"
-                  className="text-xs tracking-[0.3em] font-light uppercase text-neutral-500 mb-2 md:mb-4 block"
-                >
-                  Your Message
-                </Label>
+                <div className="flex justify-between items-end mb-2 md:mb-4">
+                  <Label
+                    htmlFor="message"
+                    className="text-xs tracking-[0.3em] font-light uppercase text-neutral-500 block"
+                  >
+                    Your Message
+                  </Label>
+                  <span className="text-xs text-neutral-500 font-light">
+                    {formData.message.length}/1000
+                  </span>
+                </div>
                 <Textarea
                   id="message"
                   name="message"
@@ -273,8 +341,10 @@ export default function ContactPage() {
                   // MODIFIED: Changed text-xl to text-lg for mobile
                   className="bg-transparent border-0 border-b-2 border-neutral-900/20 dark:border-white/20 rounded-none text-sm md:text-xl font-light focus:border-neutral-900 dark:focus:border-white focus:ring-0 transition-all resize-none px-0 dark:placeholder:text-gray-500"
                   placeholder="Enter your message"
+                  maxLength={1000}
                 />
                 <div className="absolute bottom-0 left-0 w-full h-px bg-white scale-x-0 group-focus-within:scale-x-100 transition-transform duration-500 origin-left"></div>
+                {errors.message && <p className="text-red-500 text-xs mt-1 absolute top-full left-0">{errors.message}</p>}
               </div>
               <div className="pt-4 md:pt-8">
                 <Button

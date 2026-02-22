@@ -758,8 +758,12 @@ export default function ProductDetailPage() {
             const placementList = productFiles.map((f: any) => f.type || f.id);
             console.log("💡 Available placements from product:", placementList);
 
-            // Show toast only for non-rate-limit errors
-            toast.error(`Mockup Error: ${err.data.error.message || 'Unknown error'}`);
+            if (err.data.error.api_error_code === "MG-4") {
+              toast.error("This specific product variant cannot be generated automatically. Please try a different variant or style.", { duration: 5000 });
+            } else {
+              // Show toast only for non-rate-limit errors
+              toast.error(`Mockup Error: ${err.data.error.message || 'Unknown error'}`);
+            }
           }
         }
       };

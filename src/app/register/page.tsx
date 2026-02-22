@@ -70,7 +70,6 @@ export default function RegisterPage() {
                                 value={formData.firstName}
                                 onChange={handleChange}
                                 className="w-full bg-transparent border-b border-zinc-300 dark:border-zinc-700 py-2 focus:outline-none focus:border-black dark:focus:border-white transition-colors placeholder:text-zinc-300"
-                                placeholder="John"
                             />
                         </div>
                         <div>
@@ -81,7 +80,6 @@ export default function RegisterPage() {
                                 value={formData.lastName}
                                 onChange={handleChange}
                                 className="w-full bg-transparent border-b border-zinc-300 dark:border-zinc-700 py-2 focus:outline-none focus:border-black dark:focus:border-white transition-colors placeholder:text-zinc-300"
-                                placeholder="Doe"
                             />
                         </div>
                     </div>
@@ -94,7 +92,6 @@ export default function RegisterPage() {
                             value={formData.email}
                             onChange={handleChange}
                             className="w-full bg-transparent border-b border-zinc-300 dark:border-zinc-700 py-2 focus:outline-none focus:border-black dark:focus:border-white transition-colors placeholder:text-zinc-300"
-                            placeholder="name@example.com"
                         />
                     </div>
 

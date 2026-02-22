@@ -16,12 +16,14 @@ import {
   EyeOff,
   Heart,
   Trash2,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 
 import { useAppDispatch, useAppSelector } from "@/lib/redux/hooks";
 import { logoutUser } from "@/lib/redux/slices/authSlice";
 import { useChangePasswordMutation } from "@/lib/redux/api/authApi";
-import { useGetUserOrdersQuery } from "@/lib/redux/api/paymentApi";
+import { useGetMyOrdersQuery, useGetMyOrderByIdQuery } from "@/lib/redux/api/paymentApi";
 import { useGetWishlistQuery, useRemoveFromWishlistMutation } from "@/lib/redux/api/wishlistApi";
 
 import { Button } from "@/components/ui/button";
@@ -48,6 +50,7 @@ import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Separator } from "@/components/ui/separator";
 import { useRouter, useSearchParams } from "next/navigation";
+import { OrderDetailsDialog } from "./OrderDetailsDialog";
 
 import { toast } from "react-hot-toast";
 
@@ -58,6 +61,7 @@ export default function DashboardPage() {
   const activeTab = searchParams.get("tab") || "overview";
 
   const { user } = useAppSelector((state) => state.auth);
+  const [selectedOrderId, setSelectedOrderId] = React.useState<string | null>(null);
 
   const [changePassword, { isLoading: isChangingPassword }] = useChangePasswordMutation();
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = React.useState(false);
@@ -67,6 +71,9 @@ export default function DashboardPage() {
   });
   const [showNewPassword, setShowNewPassword] = React.useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
+
+  const [currentPage, setCurrentPage] = React.useState(1);
+  const ordersPerPage = 10;
 
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
@@ -93,9 +100,10 @@ export default function DashboardPage() {
     }
   };
 
-  const { data, isLoading, error } = useGetUserOrdersQuery(undefined, {
+  const { data, isLoading, error } = useGetMyOrdersQuery({ page: currentPage, limit: ordersPerPage }, {
     skip: !user,
   });
+  console.log("data", data)
 
   // Handle orders data structure from API
   const orders = React.useMemo(() => {
@@ -105,6 +113,20 @@ export default function DashboardPage() {
     if (data && Array.isArray((data as any).result)) return (data as any).result;
     return [];
   }, [data]);
+
+  const meta = React.useMemo(() => {
+    if (data && (data as any).meta) return (data as any).meta;
+    return null;
+  }, [data]);
+
+  const totalOrdersCount = meta?.total || orders.length;
+  const totalPages = meta?.totalPages || Math.ceil(orders.length / ordersPerPage) || 1;
+  const currentOrders = meta ? orders : orders.slice((currentPage - 1) * ordersPerPage, currentPage * ordersPerPage);
+
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
 
   const { data: wishlistData, isLoading: isWishlistLoading } = useGetWishlistQuery(undefined, {
     skip: !user,
@@ -196,7 +218,7 @@ export default function DashboardPage() {
               </CardHeader>
               <CardContent>
                 <div className="text-2xl font-bold dark:text-white">
-                  {isLoading ? "..." : orders.length}
+                  {isLoading ? "..." : totalOrdersCount}
                 </div>
                 <p className="text-xs text-muted-foreground dark:text-zinc-500">
                   Lifetime orders placed
@@ -229,7 +251,7 @@ export default function DashboardPage() {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {orders.slice(0, 3).map((order: any) => (
+                  {currentOrders.slice(0, 3).map((order: any) => (
                     <div
                       key={order._id || order.orderId}
                       className="flex items-center justify-between p-4 border rounded-none bg-white dark:bg-black dark:border-zinc-800 shadow-sm"
@@ -251,9 +273,12 @@ export default function DashboardPage() {
                         <Badge variant="outline" className={getStatusColor(order.status)}>
                           {order.status}
                         </Badge>
-                        <span className="font-medium text-sm dark:text-white">
+                        <span className="font-medium text-sm dark:text-white mr-2">
                           ${order.total?.toFixed(2)}
                         </span>
+                        <Button variant="ghost" size="sm" onClick={() => setSelectedOrderId(order.orderId)}>
+                          <Eye className="h-4 w-4" />
+                        </Button>
                       </div>
                     </div>
                   ))}
@@ -292,43 +317,125 @@ export default function DashboardPage() {
                 </div>
               ) : (
                 <div className="space-y-4">
-                  {orders.map((order: any) => (
+                  {currentOrders.map((order: any) => (
                     <div
                       key={order._id || order.orderId}
-                      className="flex flex-col md:flex-row md:items-center justify-between p-6 border rounded-none hover:shadow-md transition-shadow bg-white dark:bg-black dark:border-zinc-800 gap-4"
+                      className="flex flex-col p-4 sm:p-6 border rounded-none hover:shadow-md transition-shadow bg-white dark:bg-black dark:border-zinc-800 gap-4"
                     >
-                      <div className="flex-1 space-y-1">
-                        <div className="flex items-center gap-2">
-                          <h3 className="font-semibold text-lg dark:text-white">
-                            Order #{order.orderId}
-                          </h3>
-                          <Badge variant="secondary" className={getStatusColor(order.status)}>
-                            {order.status}
-                          </Badge>
+                      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 sm:gap-4">
+                        <div className="flex-1 space-y-2">
+                          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
+                              <h3 className="font-semibold text-base sm:text-lg dark:text-white break-all sm:break-normal leading-tight">
+                                Order #{order.orderId}
+                              </h3>
+                              <Badge variant="secondary" className={`whitespace-nowrap ${getStatusColor(order.status)} shrink-0`}>
+                                {order.status}
+                              </Badge>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-3 text-xs sm:text-sm text-muted-foreground dark:text-zinc-400 flex-wrap">
+                            <span className="flex items-center gap-1 shrink-0">
+                              <Clock className="h-3 w-3" />
+                              {order.createdAt ? format(new Date(order.createdAt), "PPP") : "N/A"}
+                            </span>
+                            <span className="text-gray-300 dark:text-zinc-700 hidden sm:block">•</span>
+                            <span className="shrink-0">{order.items?.length || 0} Items</span>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-4 text-sm text-muted-foreground dark:text-zinc-400">
-                          <span className="flex items-center gap-1">
-                            <Clock className="h-3 w-3" />
-                            {order.createdAt ? format(new Date(order.createdAt), "PPP") : "N/A"}
-                          </span>
-                          <span>•</span>
-                          <span>{order.items?.length || 0} Items</span>
-                        </div>
-                      </div>
 
-                      <div className="flex items-center gap-6">
-                        <div className="text-right">
-                          <p className="text-sm text-muted-foreground dark:text-zinc-400">Total</p>
-                          <p className="text-xl font-bold text-primary dark:text-white">
-                            ${order.total?.toFixed(2)}
-                          </p>
+                        <div className="flex flex-row sm:flex-col items-center sm:items-end justify-between sm:justify-center mt-2 sm:mt-0 pt-3 sm:pt-0 border-t sm:border-0 border-gray-100 dark:border-zinc-800">
+                          <div className="flex flex-col sm:items-end w-full sm:w-auto text-left sm:text-right">
+                            <p className="text-xs text-muted-foreground dark:text-zinc-400">Total</p>
+                            <p className="text-lg sm:text-xl font-bold text-primary dark:text-white h-7">
+                              ${order.total?.toFixed(2)}
+                            </p>
+                          </div>
+                          <Button variant="outline" size="sm" onClick={() => setSelectedOrderId(order.orderId)} className="rounded-none shrink-0 w-auto">
+                            View Details
+                          </Button>
                         </div>
-                        {/* <Button variant="outline" size="sm">
-                          View Details
-                        </Button> */}
                       </div>
                     </div>
                   ))}
+                </div>
+              )}
+
+              {/* Pagination Controls */}
+              {totalPages > 1 && (
+                <div className="flex items-center justify-between mt-6">
+                  <div className="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
+                    <div>
+                      <p className="text-sm text-zinc-700 dark:text-zinc-400">
+                        Showing{" "}
+                        <span className="font-medium font-sans">
+                          {(currentPage - 1) * ordersPerPage + 1}
+                        </span>{" "}
+                        to{" "}
+                        <span className="font-medium font-sans">
+                          {Math.min(currentPage * ordersPerPage, totalOrdersCount)}
+                        </span>{" "}
+                        of{" "}
+                        <span className="font-medium font-sans">{totalOrdersCount}</span>{" "}
+                        results
+                      </p>
+                    </div>
+                    <div>
+                      <nav className="isolate inline-flex -space-x-px rounded-none shadow-sm" aria-label="Pagination">
+                        <button
+                          onClick={() => handlePageChange(currentPage - 1)}
+                          disabled={currentPage === 1}
+                          className="relative inline-flex items-center rounded-l-none px-2 py-2 text-zinc-400 ring-1 ring-inset ring-zinc-200 dark:ring-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 disabled:opacity-50 focus:z-20 focus:outline-offset-0 disabled:cursor-not-allowed bg-white dark:bg-black transition-colors"
+                        >
+                          <span className="sr-only">Previous</span>
+                          <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                        </button>
+                        {[...Array(totalPages)].map((_, i) => (
+                          <button
+                            key={i + 1}
+                            onClick={() => handlePageChange(i + 1)}
+                            className={`relative inline-flex items-center px-4 py-2 text-sm font-semibold text-zinc-900 dark:text-zinc-100 ring-1 ring-inset ring-zinc-200 dark:ring-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 focus:z-20 focus:outline-offset-0 transition-colors ${currentPage === i + 1 ? "bg-zinc-100 dark:bg-zinc-800 z-10" : "bg-white dark:bg-black"
+                              }`}
+                          >
+                            {i + 1}
+                          </button>
+                        ))}
+                        <button
+                          onClick={() => handlePageChange(currentPage + 1)}
+                          disabled={currentPage === totalPages}
+                          className="relative inline-flex items-center rounded-r-none px-2 py-2 text-zinc-400 ring-1 ring-inset ring-zinc-200 dark:ring-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 disabled:opacity-50 focus:z-20 focus:outline-offset-0 disabled:cursor-not-allowed bg-white dark:bg-black transition-colors"
+                        >
+                          <span className="sr-only">Next</span>
+                          <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                        </button>
+                      </nav>
+                    </div>
+                  </div>
+
+                  {/* Mobile Pagination */}
+                  <div className="flex flex-1 justify-between sm:hidden items-center">
+                    <Button
+                      variant="outline"
+                      onClick={() => handlePageChange(currentPage - 1)}
+                      disabled={currentPage === 1}
+                      className="rounded-none dark:border-zinc-800 dark:bg-black"
+                    >
+                      <ChevronLeft className="h-4 w-4 mr-1" />
+                      Prev
+                    </Button>
+                    <div className="flex items-center text-sm dark:text-zinc-400 px-2 font-medium">
+                      {currentPage} / {totalPages}
+                    </div>
+                    <Button
+                      variant="outline"
+                      onClick={() => handlePageChange(currentPage + 1)}
+                      disabled={currentPage === totalPages}
+                      className="rounded-none dark:border-zinc-800 dark:bg-black"
+                    >
+                      Next
+                      <ChevronRight className="h-4 w-4 ml-1" />
+                    </Button>
+                  </div>
                 </div>
               )}
             </CardContent>
@@ -543,6 +650,12 @@ export default function DashboardPage() {
           </Card>
         </TabsContent>
       </Tabs>
+
+      <OrderDetailsDialog
+        isOpen={!!selectedOrderId}
+        onClose={() => setSelectedOrderId(null)}
+        orderId={selectedOrderId}
+      />
     </div>
   );
 }

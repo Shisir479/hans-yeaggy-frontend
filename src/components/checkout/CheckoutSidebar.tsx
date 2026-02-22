@@ -29,21 +29,34 @@ function CheckoutForm({ onClose }: { onClose: () => void }) {
   const elements = useElements();
   const router = useRouter();
 
+  const { user } = useAppSelector((state) => state.auth);
   const cart = useAppSelector((state) => state.cart.items);
   const dispatch = useAppDispatch();
-  const orderTotal = cart.reduce((t, i) => t + i.quantity * i.price, 0);
+  const orderTotal = cart.reduce((t: number, i: any) => t + i.quantity * i.price, 0);
 
   const [paymentMethod, setPaymentMethod] = useState("card");
   const [formData, setFormData] = useState({
     firstName: "",
     lastName: "",
-    email: "",
+    phone: "",
     address: "",
     city: "",
     state: "",
     zip: "",
     country: "",
+    email: "",
   });
+
+  useEffect(() => {
+    if (user) {
+      setFormData(prev => ({
+        ...prev,
+        firstName: prev.firstName || user.firstName || "",
+        lastName: prev.lastName || user.lastName || "",
+        email: prev.email || user.email || "",
+      }));
+    }
+  }, [user]);
 
   const [createOrder, { isLoading: isCreatingOrder }] = useCreateOrderMutation();
   const [createPayPalOrder, { isLoading: isPayPalLoading }] = useCreatePayPalOrderMutation();
@@ -55,7 +68,7 @@ function CheckoutForm({ onClose }: { onClose: () => void }) {
 
   const handlePlaceOrder = async () => {
     // Basic validation
-    if (!formData.firstName || !formData.lastName || !formData.email || !formData.address || !formData.city || !formData.state || !formData.zip || !formData.country) {
+    if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone || !formData.address || !formData.city || !formData.state || !formData.zip || !formData.country) {
       toast.error("Please fill in all required fields");
       return;
     }
@@ -65,7 +78,7 @@ function CheckoutForm({ onClose }: { onClose: () => void }) {
       const orderItems = cart.map((item: any) => ({
         productId: item._id,
         productType: item.productType || "artsy",
-        name: item.productTitle || item.name || "Product",
+        name: item.name || item.productTitle || "Product",
         quantity: item.quantity,
         unitPrice: item.price,
         totalPrice: item.price * item.quantity,
@@ -78,6 +91,7 @@ function CheckoutForm({ onClose }: { onClose: () => void }) {
           files: item.files || item.selectedOptions?.files,
           variant_id: item.variant_id || item.selectedOptions?.variant_id,
           external_variant_id: item.external_variant_id || item.selectedOptions?.external_variant_id,
+          variantDetails: item.variantDetails || [],
         },
       }));
 
@@ -95,7 +109,8 @@ function CheckoutForm({ onClose }: { onClose: () => void }) {
           state: formData.state,
           postalCode: formData.zip,
           country: formData.country,
-          phone: "+1234567890", // Still hardcoded or add field? User didn't ask, keeping simple.
+          phone: formData.phone,
+          email: formData.email,
         },
       };
 
@@ -124,7 +139,6 @@ function CheckoutForm({ onClose }: { onClose: () => void }) {
             card: cardElement,
             billing_details: {
               name: `${formData.firstName} ${formData.lastName}`,
-              email: formData.email,
               address: {
                 line1: formData.address,
                 city: formData.city,
@@ -153,16 +167,16 @@ function CheckoutForm({ onClose }: { onClose: () => void }) {
   };
 
   return (
-    <div className="flex h-full flex-col bg-white shadow-2xl">
+    <div className="flex h-full flex-col bg-white dark:bg-zinc-950 shadow-2xl text-zinc-900 dark:text-zinc-100 font-sans">
       <div className="flex-1 overflow-y-auto px-6 py-8 min-h-[400px]">
-        {/* Header ... */}
-        <div className="flex items-center justify-between border-b border-zinc-100 pb-6 mb-8">
-          <Dialog.Title className="text-xl font-serif text-zinc-900 tracking-wide">
-            Checkout
+        {/* Header */}
+        <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-6 mb-8">
+          <Dialog.Title className="text-xl font-bold tracking-wider uppercase">
+            Instant Checkout
           </Dialog.Title>
           <button
             type="button"
-            className="text-zinc-400 hover:text-zinc-900 transition-colors"
+            className="text-zinc-400 hover:text-black dark:hover:text-white transition-colors"
             onClick={onClose}
           >
             <span className="sr-only">Close panel</span>
@@ -170,132 +184,176 @@ function CheckoutForm({ onClose }: { onClose: () => void }) {
           </button>
         </div>
 
-        <div className="space-y-10">
-          {/* Payment Method Selection */}
-          <div className="space-y-4">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-zinc-500">Payment Method</h3>
-            <div className="grid grid-cols-2 gap-px bg-zinc-200 border border-zinc-200">
-              <button
-                onClick={() => setPaymentMethod("card")}
-                className={`flex items-center justify-center gap-3 py-4 transition-colors ${paymentMethod === "card"
-                  ? "bg-white text-zinc-900"
-                  : "bg-zinc-50 text-zinc-500 hover:bg-white hover:text-zinc-900"
-                  }`}
-              >
-                <CreditCard className="h-4 w-4" />
-                <span className="text-sm font-bold tracking-wider uppercase">Card</span>
-              </button>
-              <button
-                onClick={() => setPaymentMethod("paypal")}
-                className={`flex items-center justify-center gap-3 py-4 transition-colors ${paymentMethod === "paypal"
-                  ? "bg-[#0070BA] text-white"
-                  : "bg-zinc-50 text-zinc-500 hover:bg-white hover:text-[#0070BA]"
-                  }`}
-              >
-                <Smartphone className="h-4 w-4" />
-                <span className="text-sm font-bold tracking-wider uppercase">PayPal</span>
-              </button>
-            </div>
-          </div>
-
+        <div className="space-y-8">
           {/* Shipping Details Form */}
           <div className="space-y-6">
-            <h3 className="text-xs font-bold uppercase tracking-widest text-zinc-500">Shipping Information</h3>
-            <div className="grid grid-cols-2 gap-6">
-              <div className="group">
+            <div className="flex items-center gap-2 border-b border-zinc-100 dark:border-zinc-800 pb-2">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-zinc-500">Shipping Information</h3>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-widest mb-2">
+                  FIRST NAME <span className="text-red-500">*</span>
+                </label>
                 <input
                   type="text"
                   name="firstName"
                   value={formData.firstName}
                   onChange={handleInputChange}
-                  className="w-full border-b border-zinc-200 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:border-zinc-900 focus:outline-none transition-colors bg-transparent rounded-none"
+                  className="w-full border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm focus:border-black dark:focus:border-white focus:outline-none focus:ring-0 transition-colors !rounded-none appearance-none shadow-none"
                   placeholder="First Name"
                 />
               </div>
               <div>
+                <label className="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-widest mb-2">
+                  LAST NAME <span className="text-red-500">*</span>
+                </label>
                 <input
                   type="text"
                   name="lastName"
                   value={formData.lastName}
                   onChange={handleInputChange}
-                  className="w-full border-b border-zinc-200 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:border-zinc-900 focus:outline-none transition-colors bg-transparent rounded-none"
+                  className="w-full border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm focus:border-black dark:focus:border-white focus:outline-none focus:ring-0 transition-colors !rounded-none appearance-none shadow-none"
                   placeholder="Last Name"
                 />
               </div>
             </div>
-            <div>
-              <input
-                type="email"
-                name="email"
-                value={formData.email}
-                onChange={handleInputChange}
-                className="w-full border-b border-zinc-200 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:border-zinc-900 focus:outline-none transition-colors bg-transparent rounded-none"
-                placeholder="Email Address"
-              />
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-widest mb-2">
+                  EMAIL <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="email"
+                  name="email"
+                  value={formData.email}
+                  onChange={handleInputChange}
+                  className="w-full border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm focus:border-black dark:focus:border-white focus:outline-none focus:ring-0 transition-colors !rounded-none appearance-none shadow-none"
+                  placeholder="Email Address"
+                />
+              </div>
+              <div>
+                <label className="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-widest mb-2">
+                  PHONE <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  name="phone"
+                  value={formData.phone}
+                  onChange={handleInputChange}
+                  className="w-full border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm focus:border-black dark:focus:border-white focus:outline-none focus:ring-0 transition-colors !rounded-none appearance-none shadow-none"
+                  placeholder="Phone Number"
+                />
+              </div>
             </div>
             <div>
+              <label className="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-widest mb-2">
+                DETAILED ADDRESS <span className="text-red-500">*</span>
+              </label>
               <input
                 type="text"
                 name="address"
                 value={formData.address}
                 onChange={handleInputChange}
-                className="w-full border-b border-zinc-200 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:border-zinc-900 focus:outline-none transition-colors bg-transparent rounded-none"
-                placeholder="Shipping Address (Line 1)"
+                className="w-full border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm focus:border-black dark:focus:border-white focus:outline-none focus:ring-0 transition-colors !rounded-none appearance-none shadow-none"
+                placeholder="House, Road, Area"
               />
             </div>
 
-            <div className="grid grid-cols-2 gap-6">
+            <div className="grid grid-cols-2 gap-4">
               <div>
+                <label className="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-widest mb-2">
+                  CITY <span className="text-red-500">*</span>
+                </label>
                 <input
                   type="text"
                   name="city"
                   value={formData.city}
                   onChange={handleInputChange}
-                  className="w-full border-b border-zinc-200 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:border-zinc-900 focus:outline-none transition-colors bg-transparent rounded-none"
+                  className="w-full border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm focus:border-black dark:focus:border-white focus:outline-none focus:ring-0 transition-colors !rounded-none appearance-none shadow-none"
                   placeholder="City"
                 />
               </div>
               <div>
+                <label className="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-widest mb-2">
+                  STATE <span className="text-red-500">*</span>
+                </label>
                 <input
                   type="text"
                   name="state"
                   value={formData.state}
                   onChange={handleInputChange}
-                  className="w-full border-b border-zinc-200 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:border-zinc-900 focus:outline-none transition-colors bg-transparent rounded-none"
+                  className="w-full border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm focus:border-black dark:focus:border-white focus:outline-none focus:ring-0 transition-colors !rounded-none appearance-none shadow-none"
                   placeholder="State (e.g. NY)"
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-6">
+            <div className="grid grid-cols-2 gap-4">
               <div>
+                <label className="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-widest mb-2">
+                  ZIP CODE <span className="text-red-500">*</span>
+                </label>
                 <input
                   type="text"
                   name="zip"
                   value={formData.zip}
                   onChange={handleInputChange}
-                  className="w-full border-b border-zinc-200 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:border-zinc-900 focus:outline-none transition-colors bg-transparent rounded-none"
+                  className="w-full border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm focus:border-black dark:focus:border-white focus:outline-none focus:ring-0 transition-colors !rounded-none appearance-none shadow-none"
                   placeholder="Zip Code"
                 />
               </div>
               <div>
+                <label className="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-widest mb-2">
+                  COUNTRY <span className="text-red-500">*</span>
+                </label>
                 <input
                   type="text"
                   name="country"
                   value={formData.country}
                   onChange={handleInputChange}
-                  className="w-full border-b border-zinc-200 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:border-zinc-900 focus:outline-none transition-colors bg-transparent rounded-none"
+                  className="w-full border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm focus:border-black dark:focus:border-white focus:outline-none focus:ring-0 transition-colors !rounded-none appearance-none shadow-none"
                   placeholder="Country (e.g. US)"
                 />
               </div>
             </div>
           </div>
 
+          {/* Payment Method Selection */}
+          <div className="space-y-4">
+            <div className="flex items-center gap-2 border-b border-zinc-100 dark:border-zinc-800 pb-2">
+              <h3 className="text-xs font-bold uppercase tracking-widest text-zinc-500">Payment Option</h3>
+            </div>
+            <div>
+              <label className="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-widest mb-2">
+                SELECT METHOD <span className="text-red-500">*</span>
+              </label>
+              <div className="relative">
+                <select
+                  value={paymentMethod}
+                  onChange={(e) => setPaymentMethod(e.target.value)}
+                  className="w-full border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-3 text-sm focus:border-black dark:focus:border-white focus:outline-none focus:ring-0 transition-colors !rounded-none appearance-none shadow-none bg-white dark:bg-zinc-950 font-bold"
+                >
+                  <option value="card" className="font-sans">Card Payment (Stripe)</option>
+                  <option value="paypal" className="font-sans">PayPal Payment</option>
+                </select>
+                <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-4 text-zinc-500">
+                  <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                  </svg>
+                </div>
+              </div>
+            </div>
+          </div>
+
           {/* Payment Details */}
           {paymentMethod === "card" && (
-            <div className="space-y-6 animate-in fade-in slide-in-from-top-4 duration-300">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-zinc-500">Card Details</h3>
-              <div className="border-b border-zinc-200 pb-2">
+            <div className="space-y-4 animate-in fade-in slide-in-from-top-4 duration-300">
+              <label className="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-widest mb-2">
+                CARD DETAILS <span className="text-red-500">*</span>
+              </label>
+              <div className="border border-zinc-300 dark:border-zinc-700 p-3 bg-zinc-50 dark:bg-zinc-800/50">
                 <CardElement
                   options={{
                     style: {
@@ -316,9 +374,12 @@ function CheckoutForm({ onClose }: { onClose: () => void }) {
           )}
 
           {paymentMethod === "paypal" && (
-            <div className="space-y-6 animate-in fade-in slide-in-from-top-4 duration-300">
-              <h3 className="text-xs font-bold uppercase tracking-widest text-zinc-500">PayPal Info</h3>
-              <div className="p-4 bg-zinc-50 text-zinc-600 text-sm border-l-2 border-[#0070BA]">
+            <div className="space-y-4 animate-in fade-in slide-in-from-top-4 duration-300">
+              <label className="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-widest mb-2">
+                PAYPAL SECURE CHECKOUT
+              </label>
+              <div className="p-4 bg-blue-50/50 dark:bg-zinc-800 border border-[#0070BA] text-zinc-600 dark:text-zinc-300 text-sm flex gap-3 items-center">
+                <Smartphone className="w-5 h-5 text-[#0070BA]" />
                 You will be redirected to PayPal to securely complete your payment.
               </div>
             </div>
@@ -327,19 +388,19 @@ function CheckoutForm({ onClose }: { onClose: () => void }) {
       </div>
 
       {/* Footer / Total */}
-      <div className="border-t border-zinc-100 px-6 py-8 bg-zinc-50/50">
+      <div className="border-t border-zinc-100 dark:border-zinc-800 px-6 py-6 bg-zinc-50 dark:bg-zinc-900 border-t-solid">
         <div className="flex justify-between items-end mb-2">
-          <p className="text-sm font-medium text-zinc-500">Total</p>
-          <p className="text-2xl font-serif text-zinc-900">${orderTotal.toFixed(2)}</p>
+          <p className="text-sm font-bold uppercase tracking-widest text-zinc-500">Total</p>
+          <p className="text-2xl font-bold tracking-tight">${orderTotal.toFixed(2)}</p>
         </div>
-        <p className="text-xs text-zinc-400 mb-6">
+        <p className="text-[10px] text-zinc-400 mb-6 uppercase tracking-wider">
           Shipping and taxes calculated at checkout.
         </p>
 
         <button
           onClick={handlePlaceOrder}
           disabled={isCreatingOrder || isPayPalLoading || isStripeLoading}
-          className="w-full bg-zinc-900 text-white py-4 text-xs font-bold uppercase tracking-widest hover:bg-black disabled:bg-zinc-400 transition-colors rounded-none"
+          className="w-full bg-black dark:bg-white text-white dark:text-black py-4 text-xs font-bold uppercase tracking-widest hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors !rounded-none flex justify-center items-center gap-2"
         >
           {isCreatingOrder
             ? "Creating Order..."
@@ -348,17 +409,17 @@ function CheckoutForm({ onClose }: { onClose: () => void }) {
               : "Complete Purchase"}
         </button>
 
-        <div className="mt-6 text-center">
+        <div className="mt-4 text-center">
           <button
             type="button"
-            className="text-xs font-bold uppercase tracking-widest text-zinc-400 hover:text-zinc-900 transition-colors"
+            className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 hover:text-black dark:hover:text-white transition-colors underline underline-offset-4"
             onClick={onClose}
           >
             Continue Shopping
           </button>
         </div>
       </div>
-    </div >
+    </div>
   );
 }
 
@@ -383,7 +444,7 @@ export default function CheckoutSidebar({ isOpen, onClose }: CheckoutSidebarProp
 
         <div className="fixed inset-0 overflow-hidden">
           <div className="absolute inset-0 overflow-hidden">
-            <div className="pointer-events-none fixed inset-y-0 right-0 flex max-w-full pl-0 md:pl-10">
+            <div className="pointer-events-none fixed inset-y-0 right-0 flex max-w-full">
               <Transition.Child
                 as={Fragment}
                 enter="transform transition ease-in-out duration-500"
@@ -393,7 +454,7 @@ export default function CheckoutSidebar({ isOpen, onClose }: CheckoutSidebarProp
                 leaveFrom="translate-x-0"
                 leaveTo="translate-x-full"
               >
-                <div className="pointer-events-auto w-screen max-w-md">
+                <div className="pointer-events-auto w-screen max-w-sm">
                   {/* Stripe Elements Provider Wrapper */}
                   <Elements stripe={stripePromise}>
                     <CheckoutForm onClose={onClose} />

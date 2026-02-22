@@ -5,7 +5,7 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { Sheet, SheetContent, SheetTrigger, SheetTitle } from "@/components/ui/sheet";
 import { Menu, ChevronDown, X } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "@/lib/redux/hooks";
 import { logoutUser } from "@/lib/redux/slices/authSlice";
@@ -74,6 +74,7 @@ export default function MobileMenu() {
           side="left"
           className="w-[280px] p-0 border-r-0 bg-white dark:bg-gray-950 [&>button]:hidden"
         >
+          <SheetTitle className="sr-only">Mobile Menu Navigation</SheetTitle>
           {/* Header */}
           <div className="flex items-start justify-between px-6 pt-6 pb-4 border-b border-gray-200 dark:border-gray-800">
             <Link href="/" onClick={handleLinkClick}>

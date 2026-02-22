@@ -23,6 +23,19 @@ export const paymentApi = baseApi.injectEndpoints({
         method: "GET",
       }),
     }),
+    getMyOrders: build.query({
+      query: (params) => ({
+        url: "/payment/my-orders",
+        method: "GET",
+        params,
+      }),
+    }),
+    getMyOrderById: build.query({
+      query: (orderId) => ({
+        url: "/payment/my-orders/" + orderId,
+        method: "GET",
+      }),
+    }),
     
     // Payment Processing
     createStripePayment: build.mutation({
@@ -45,6 +58,8 @@ export const paymentApi = baseApi.injectEndpoints({
 export const {
   useCreateOrderMutation,
   useGetUserOrdersQuery,
+  useGetMyOrdersQuery,
+  useGetMyOrderByIdQuery,
   useGetOrderByIdQuery,
   useCreateStripePaymentMutation,
   useCreatePayPalOrderMutation,

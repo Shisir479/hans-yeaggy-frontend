@@ -174,9 +174,9 @@ const NavbarClient = () => {
             className={`flex flex-col items-center justify-center gap-[2px] transition hover:text-black dark:hover:text-white`}
           >
             {theme === "light" ? (
-              <Moon strokeWidth={1.5} className="w-[22px] h-[22px]" />
+              <Moon strokeWidth={1.5} className="w-[24px] h-[24px]" />
             ) : (
-              <Sun strokeWidth={1.5} className="w-[22px] h-[22px]" />
+              <Sun strokeWidth={1.5} className="w-[24px] h-[24px]" />
             )}
             <span className="hidden md:block text-[11px] font-medium capitalize">Theme</span>
           </button>
@@ -186,7 +186,7 @@ const NavbarClient = () => {
               className={`relative flex flex-col items-center justify-center gap-[2px] transition hover:text-black dark:hover:text-white group group-hover:text-black dark:group-hover:text-white`}
             >
               <div className="relative">
-                <Heart strokeWidth={1.5} className="w-[22px] h-[22px]" />
+                <Heart strokeWidth={1.5} className="w-[24px] h-[24px]" />
                 {(Array.isArray(wishlistData?.data) && wishlistData.data.length > 0) ? (
                   <span className="absolute -top-1.5 -right-2.5 bg-black dark:bg-white text-white dark:text-black text-[9px] min-w-[14px] px-0.5 h-[14px] rounded-none flex items-center justify-center font-bold">
                     {wishlistData.data.length}
@@ -210,7 +210,7 @@ const NavbarClient = () => {
                   {user.lastName?.charAt(0).toUpperCase()}
                 </div>
               ) : (
-                <User strokeWidth={1.5} className="w-[22px] h-[22px]" />
+                <User strokeWidth={1.5} className="w-[24px] h-[24px]" />
               )}
               <span className="hidden md:block text-[11px] font-medium capitalize text-[#2d323c] dark:text-gray-300 group-hover:text-black dark:group-hover:text-white">Profile</span>
             </button>

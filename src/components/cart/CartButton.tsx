@@ -15,7 +15,7 @@ export default function CartButton() {
       className={`relative flex flex-col items-center justify-center gap-[2px] transition hover:text-black dark:hover:text-white group group-hover:text-black dark:group-hover:text-white`}
     >
       <div className="relative">
-        <ShoppingCart strokeWidth={1.5} className="w-[22px] h-[22px]" />
+        <ShoppingCart strokeWidth={1.5} className="w-[24px] h-[24px]" />
         {totalItems > 0 && (
           <span className="absolute -top-1.5 -right-2.5 bg-black dark:bg-white text-white dark:text-black text-[9px] min-w-[14px] px-0.5 h-[14px] rounded-none flex items-center justify-center font-bold">
             {totalItems}

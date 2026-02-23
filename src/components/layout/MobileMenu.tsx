@@ -44,7 +44,7 @@ export default function MobileMenu() {
   const mainMenuItems = [
     { href: "/", label: "HOME" },
     { href: "/gallery", label: "GALLERY" },
-    { href: "/artsy-products", label: "ARTSY PRODUCTS" },
+    { href: "/artsy-products", label: "ARTIST PRODUCTS" },
     { href: "/about", label: "ABOUT" },
     { href: "/contact", label: "CONTACT" },
     { href: "/faq", label: "FAQ" },

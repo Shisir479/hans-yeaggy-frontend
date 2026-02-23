@@ -81,7 +81,7 @@ export default function AboutSection() {
               <div className="absolute md:-bottom-6 -bottom-12 md:-right-6 -right-2 bg-neutral-900 dark:bg-white text-white dark:text-black p-4 md:p-8">
                 <div className="text-3xl md:text-5xl font-light mb-1">Artist</div>
                 <div className="text-[10px] tracking-[0.3em] uppercase opacity-90">
-                 Hansy Yaeggy
+                  Hans Yaeggy
                 </div>
               </div>
             </div>
@@ -129,16 +129,6 @@ export default function AboutSection() {
                   collections worldwide and featured in select private
                   exhibitions as distinctive, one-of-a-kind pieces.
                 </p>
-              </div>
-
-              <div className="pt-4">
-                <a
-                  href="#"
-                  className="group inline-flex items-center gap-3 text-sm tracking-[0.3em] uppercase font-light hover: translate-x-2 transition-transform duration-300"
-                >
-                  View Portfolio
-                  <ArrowUpRight className="h-5 w-5 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-                </a>
               </div>
             </div>
           </div>

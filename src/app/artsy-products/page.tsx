@@ -375,7 +375,7 @@ export default function ArtsyProductsPage() {
           <div className="flex items-center gap-2 text-sm text-zinc-500">
             <Link href="/" className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">Home</Link>
             <span>/</span>
-            <span className="text-zinc-900 dark:text-zinc-100 font-bold">Artsy Products</span>
+            <span className="text-zinc-900 dark:text-zinc-100 font-bold">Artist Products</span>
           </div>
 
           {/* Toolbar */}

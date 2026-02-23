@@ -73,7 +73,7 @@ export default function AboutSection() {
                 <img
                   src="/hans-about-ThArMNlV.jpg"
                   alt="Artist Portrait"
-                  className="w-full h-full object-cover grayscale-[30%] hover:grayscale-0 transition-all duration-700"
+                  className="w-full h-full object-cover transition-all duration-700"
                 />
               </div>
 
@@ -91,7 +91,7 @@ export default function AboutSection() {
               <div>
                 {/* MODIFIED:  Reduced text-4xl to text-3xl for mobile */}
                 <h2 className="text-3xl md:text-4xl font-extralight mb-4 md:mb-6 leading-tight">
-                  Capturing Serenity and Awe from 30,000 Feet
+                  Collecting the World in Watercolor — Moments That Speak to the Soul
                 </h2>
                 <div className="w-16 md:w-24 h-px bg-neutral-900 dark:bg-white mb-6 md:mb-6"></div>
               </div>

@@ -208,7 +208,7 @@ export default function MobileMenu() {
           {/* Footer */}
           <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950">
             <p className="text-center text-xs" style={{ color: "#9CA3AF" }}>
-              © 2024 Hans Yeaggy. All rights reserved.
+              © Will be reserve to: MEDIA LEGACY GROUP LLC
             </p>
           </div>
         </SheetContent>

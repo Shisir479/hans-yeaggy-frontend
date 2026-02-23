@@ -12,7 +12,7 @@ const images = [
   },
   {
     id: 2,
-    src: "https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=1600&h=600&fit=crop",
+    src: "https://images.unsplash.com/photo-1588260540782-445cfdd2dad7?q=80&w=1173&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
     alt: "Image 2",
   },
   {
@@ -101,14 +101,14 @@ const ArtCarousel: React.FC = () => {
         <>
           <button
             onClick={goToPrevious}
-            className="absolute left-4 top-1/2 -translate-y-1/2 z-20 p-3 bg-white/20 hover:bg-white/40 backdrop-blur-sm text-white transition-all duration-300 opacity-0 group-hover:opacity-100 transform -translate-x-4 group-hover:translate-x-0 shadow-lg"
+            className="absolute left-4 top-1/2 -translate-y-1/2 z-20 p-1 md:p-3 bg-white/20 hover:bg-white/40 backdrop-blur-sm text-white transition-all duration-300 opacity-0 group-hover:opacity-100 transform -translate-x-4 group-hover:translate-x-0 shadow-lg"
             aria-label="Previous slide"
           >
             <ChevronLeft className="w-6 h-6" />
           </button>
           <button
             onClick={goToNext}
-            className="absolute right-4 top-1/2 -translate-y-1/2 z-20 p-3 bg-white/20 hover:bg-white/40 backdrop-blur-sm text-white  transition-all duration-300 opacity-0 group-hover:opacity-100 transform translate-x-4 group-hover:translate-x-0 shadow-lg"
+            className="absolute right-4 top-1/2 -translate-y-1/2 z-20 p-1 md:p-3 bg-white/20 hover:bg-white/40 backdrop-blur-sm text-white  transition-all duration-300 opacity-0 group-hover:opacity-100 transform translate-x-4 group-hover:translate-x-0 shadow-lg"
             aria-label="Next slide"
           >
             <ChevronRight className="w-6 h-6" />
@@ -119,7 +119,7 @@ const ArtCarousel: React.FC = () => {
       {/* Auto-play Toggle */}
       <button
         onClick={() => setIsAutoPlaying(!isAutoPlaying)}
-        className="absolute top-4 right-4 z-20 p-3 bg-white/20 hover:bg-white/40 backdrop-blur-sm text-white  transition-all duration-300 opacity-0 group-hover:opacity-100 shadow-lg"
+        className="absolute top-4 right-4 z-20 p-1 md:p-3 bg-white/20 hover:bg-white/40 backdrop-blur-sm text-white  transition-all duration-300 opacity-0 group-hover:opacity-100 shadow-lg"
         aria-label={isAutoPlaying ? "Pause autoplay" : "Start autoplay"}
       >
         {isAutoPlaying ? (

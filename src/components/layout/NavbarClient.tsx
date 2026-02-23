@@ -205,7 +205,7 @@ const NavbarClient = () => {
               className={`transition hover:text-black dark:hover:text-white flex flex-col items-center justify-center gap-[2px] py-1 h-full`}
             >
               {user ? (
-                <div className="h-6 w-6 rounded-full bg-black dark:bg-white text-white dark:text-black flex items-center justify-center font-bold text-[10px] border border-gray-200 dark:border-gray-800 shadow-sm animate-in fade-in zoom-in duration-300">
+                <div className="w-[24px] h-[24px] rounded-full bg-black dark:bg-white text-white dark:text-black flex items-center justify-center font-bold text-[10px] border border-gray-200 dark:border-gray-800 shadow-sm animate-in fade-in zoom-in duration-300">
                   {user.firstName?.charAt(0).toUpperCase()}
                   {user.lastName?.charAt(0).toUpperCase()}
                 </div>

@@ -105,11 +105,11 @@ const NavbarClient = () => {
 
         {/* Desktop Menu */}
         <NavigationMenu className="hidden lg:flex">
-          <NavigationMenuList className="space-x-8">
+          <NavigationMenuList className="space-x-3 xl:space-x-8">
 
             <NavigationMenuItem>
               <NavigationMenuTrigger
-                className={`text-[15px] font-normal italic bg-transparent data-[state=open]:bg-transparent hover:bg-transparent focus:bg-transparent
+                className={`text-[15px] font-normal italic bg-transparent data-[state=open]:bg-transparent hover:bg-transparent focus:bg-transparent whitespace-nowrap
                   ${isShopArtActive
                     ? "text-black dark:text-white font-bold underline decoration-2 decoration-black dark:decoration-white"
                     : "text-gray-800 dark:text-gray-200"
@@ -150,7 +150,7 @@ const NavbarClient = () => {
                 <NavigationMenuItem key={item.label}>
                   <Link href={item.href} legacyBehavior passHref>
                     <span
-                      className={`text-[15px] italic cursor-pointer transition 
+                      className={`text-[15px] italic cursor-pointer transition whitespace-nowrap
                         ${active
                           ? "text-black dark:text-white font-bold underline decoration-2 decoration-black dark:decoration-white"
                           : "text-gray-800 dark:text-gray-200 hover:text-primary dark:hover:text-primary"
@@ -167,7 +167,7 @@ const NavbarClient = () => {
         </NavigationMenu>
 
         {/* Right Icons */}
-        <div className="flex items-center gap-5 md:gap-7 text-gray-700 dark:text-gray-300 h-full">
+        <div className="flex items-center gap-4 md:gap-5 xl:gap-7 text-gray-700 dark:text-gray-300 h-full">
           {/* Theme Toggle */}
           <button
             onClick={() => dispatch(toggleTheme())}
@@ -178,7 +178,7 @@ const NavbarClient = () => {
             ) : (
               <Sun strokeWidth={1.5} className="w-[24px] h-[24px]" />
             )}
-            <span className="hidden md:block text-[11px] font-medium capitalize">Theme</span>
+            <span className="hidden xl:block text-[11px] font-medium capitalize">Theme</span>
           </button>
           {/* Favorites */}
           <Link href="/dashboard?tab=wishlist" legacyBehavior passHref>
@@ -193,13 +193,13 @@ const NavbarClient = () => {
                   </span>
                 ) : null}
               </div>
-              <span className="hidden md:block text-[11px] font-medium capitalize text-[#2d323c] dark:text-gray-300 group-hover:text-black dark:group-hover:text-white">Wishlist</span>
+              <span className="hidden xl:block text-[11px] font-medium capitalize text-[#2d323c] dark:text-gray-300 group-hover:text-black dark:group-hover:text-white">Wishlist</span>
             </button>
           </Link>
 
           {/* Cart */}
           <CartButton />
-                    {/* Profile */}
+          {/* Profile */}
           <div className="relative group flex items-center h-full">
             <button
               className={`transition hover:text-black dark:hover:text-white flex flex-col items-center justify-center gap-[2px] py-1 h-full`}
@@ -212,7 +212,7 @@ const NavbarClient = () => {
               ) : (
                 <User strokeWidth={1.5} className="w-[24px] h-[24px]" />
               )}
-              <span className="hidden md:block text-[11px] font-medium capitalize text-[#2d323c] dark:text-gray-300 group-hover:text-black dark:group-hover:text-white">Profile</span>
+              <span className="hidden xl:block text-[11px] font-medium capitalize text-[#2d323c] dark:text-gray-300 group-hover:text-black dark:group-hover:text-white">Profile</span>
             </button>
             <div className="absolute right-0 top-[100%] pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 w-48 shadow-lg z-50">
               <div className={`border ${borderColor} bg-white dark:bg-black p-2 block`}>

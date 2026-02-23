@@ -22,7 +22,7 @@ export default function CartButton() {
           </span>
         )}
       </div>
-      <span className="hidden md:block text-[11px] font-medium capitalize text-[#2d323c] dark:text-gray-300 group-hover:text-black dark:group-hover:text-white">Bag</span>
+      <span className="hidden xl:block text-[11px] font-medium capitalize text-[#2d323c] dark:text-gray-300 group-hover:text-black dark:group-hover:text-white">Bag</span>
     </button>
   );
 }

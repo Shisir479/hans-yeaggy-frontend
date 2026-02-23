@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { format } from "date-fns";
 import {
   User,
@@ -184,7 +185,7 @@ export default function DashboardPage() {
             </Link>
 
             <p className="text-xs text-gray-500 dark:text-gray-400 flex gap-1">
-              Don't have an account?{" "}
+              Don&apos;t have an account?{" "}
               <Link href="/register" className="text-[#ef4444] hover:underline transition-colors outline-none  rounded-sm">
                 Register here
               </Link>
@@ -536,10 +537,11 @@ export default function DashboardPage() {
                       >
                         <Link href={href} className="aspect-square bg-gray-100 dark:bg-zinc-900 relative overflow-hidden flex items-center justify-center">
                           {item.productImage ? (
-                            <img
+                            <Image
                               src={item.productImage}
-                              alt={item.productName}
-                              className="h-full w-full object-cover"
+                              alt={item.productName || "Product image"}
+                              fill
+                              className="object-cover"
                             />
                           ) : (
                             <div className="flex h-full items-center justify-center text-muted-foreground dark:text-zinc-600">

@@ -23,6 +23,7 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
+import { WishlistLoginModal } from "@/components/shared/WishlistLoginModal";
 
 // --- Colors changed to Black/White ---
 const THEME_GREEN = "bg-zinc-900 dark:bg-zinc-50"; // Black for buttons/badges (inverted in dark)
@@ -288,12 +289,14 @@ export default function ArtsyProductsPage() {
   const [addToWishlist] = useAddToWishlistMutation();
   const [removeFromWishlist] = useRemoveFromWishlistMutation();
 
+  const [isWishlistModalOpen, setIsWishlistModalOpen] = useState(false);
+
   const handleWishlistToggle = async (e: React.MouseEvent, product: any) => {
     e.preventDefault();
     e.stopPropagation();
 
     if (!user) {
-      toast.error("Please log in to add to wishlist.");
+      setIsWishlistModalOpen(true);
       return;
     }
 
@@ -304,7 +307,6 @@ export default function ArtsyProductsPage() {
     try {
       if (wishlistItem) {
         await removeFromWishlist(wishlistItem._id).unwrap();
-        toast.success("Removed from wishlist");
       } else {
         await addToWishlist({
           productId: product._id,
@@ -313,10 +315,9 @@ export default function ArtsyProductsPage() {
           productImage: product.image,
           productPrice: product.sellingPrice,
         }).unwrap();
-        toast.success("Added to wishlist");
       }
     } catch (error: any) {
-      toast.error(error?.data?.message || "Failed to update wishlist");
+      // Intentionally suppressed error toast
     }
   };
 
@@ -354,6 +355,11 @@ export default function ArtsyProductsPage() {
 
   return (
     <div className="min-h-screen bg-white dark:bg-black text-zinc-900 dark:text-zinc-100 font-sans py-10 transition-colors">
+
+      <WishlistLoginModal
+        isOpen={isWishlistModalOpen}
+        onClose={() => setIsWishlistModalOpen(false)}
+      />
 
       <QuickViewModal
         isOpen={isQuickViewOpen}
@@ -495,15 +501,15 @@ export default function ArtsyProductsPage() {
                         <button
                           onClick={(e) => handleWishlistToggle(e, product)}
                           className={`p-2.5 transition-colors ${wishlistData?.data?.some((item: any) => String(item.productId) === String(product._id))
-                              ? "text-red-500 hover:bg-red-50"
-                              : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
+                            ? "text-red-500 hover:bg-red-50"
+                            : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
                             }`}
                           title="Wishlist"
                         >
                           <Heart
                             className={`w-4 h-4 ${wishlistData?.data?.some((item: any) => String(item.productId) === String(product._id))
-                                ? "fill-current"
-                                : ""
+                              ? "fill-current"
+                              : ""
                               }`}
                           />
                         </button>

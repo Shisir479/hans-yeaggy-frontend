@@ -48,6 +48,7 @@ import OrderForm from "@/components/features/OrderForm";
 import LivePreviewARModal from "@/components/preview/LivePreviewARModal";
 import WallPreviewTool from "@/components/preview/RoomPreview";
 import GlassMagnifier from "@/components/ui/glass-magnifier";
+import { WishlistLoginModal } from "@/components/shared/WishlistLoginModal";
 
 // --- Types ---
 interface LabelType {
@@ -150,6 +151,7 @@ export default function ProductDetailPage() {
   console.log(user, token);
   const [sendEmailToFriend, { isLoading: isSendingEmail }] = useSendEmailToFriendMutation();
   const [isEmailModalOpen, setIsEmailModalOpen] = useState(false);
+  const [isWishlistModalOpen, setIsWishlistModalOpen] = useState(false);
   const [emailForm, setEmailForm] = useState({
     senderName: "",
     friendEmail: "",
@@ -1030,7 +1032,7 @@ export default function ProductDetailPage() {
 
   const handleWishlistToggle = async () => {
     if (!user) {
-      toast.error("Please log in to add to wishlist.");
+      setIsWishlistModalOpen(true);
       return;
     }
 
@@ -1043,7 +1045,6 @@ export default function ProductDetailPage() {
           return;
         }
         await removeFromWishlist(wishlistItem._id).unwrap();
-        toast.success("Removed from wishlist");
       } else {
         const payload = {
           productId: targetProductId,
@@ -1056,11 +1057,10 @@ export default function ProductDetailPage() {
         };
         console.log("Adding to wishlist:", payload);
         await addToWishlist(payload).unwrap();
-        toast.success("Added to wishlist");
+
       }
     } catch (error: any) {
       console.error("Wishlist error:", error);
-      toast.error(error?.data?.message || "Failed to update wishlist");
     }
   };
 
@@ -1178,7 +1178,6 @@ export default function ProductDetailPage() {
     };
 
     dispatch(addToCart(cartProduct));
-    toast.success("Added to cart!");
     openSidebar();
   };
 
@@ -1189,6 +1188,10 @@ export default function ProductDetailPage() {
     <div className="min-h-screen bg-gray-50 dark:bg-black text-gray-900 dark:text-white py-12 px-4 md:px-8 transition-colors duration-300">
 
       {/* Modals */}
+      <WishlistLoginModal
+        isOpen={isWishlistModalOpen}
+        onClose={() => setIsWishlistModalOpen(false)}
+      />
       <LivePreviewARModal isOpen={isAROpen} onClose={() => setIsAROpen(false)} imageSrc={selectedImage} />
       <WallPreviewTool isOpen={isWallViewOpen} onClose={() => setIsWallViewOpen(false)} productImage={selectedImage} />
       {isZoomOpen && (

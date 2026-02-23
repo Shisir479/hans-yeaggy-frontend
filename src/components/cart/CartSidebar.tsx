@@ -31,7 +31,6 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
 
   const handleRemove = (id: string) => {
     dispatch(removeFromCart(id));
-    toast.success("Removed");
   };
 
   const handleQuantityChange = (id: string, delta: number) => {

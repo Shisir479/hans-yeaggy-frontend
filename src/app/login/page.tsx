@@ -85,7 +85,7 @@ export default function LoginPage() {
                 const time = match ? match[1] : "a few minutes";
                 message = `Too many attempts. For your security, please wait ${time} before trying again.`;
             } else if (status === 401 || status === 403 || status === 400 || originalStatus === 401 || originalStatus === 403 || originalStatus === 400) {
-                message = "Incorrect email or password.";
+                message = "Invalid email or password. Please check your credentials and try again.";
             } else if (error?.data?.message) {
                 message = error.data.message;
             }
@@ -103,6 +103,11 @@ export default function LoginPage() {
                 </div>
 
                 <form onSubmit={handleLogin} className="space-y-6">
+                    {loginError && (
+                        <div className="bg-red-50 dark:bg-red-950/30 text-red-800 dark:text-red-400 p-4  text-sm border border-red-100 dark:border-red-900/30">
+                            {loginError}
+                        </div>
+                    )}
                     <div>
                         <label className="block text-xs font-bold uppercase tracking-widest mb-2 text-zinc-500">Email Address</label>
                         <input
@@ -136,14 +141,11 @@ export default function LoginPage() {
                                 {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                             </button>
                         </div>
-                        {loginError && (
-                            <div className="mt-2 text-xs text-red-500 flex items-center gap-1">
-                                <span>{loginError}</span>
-                                <Link href="/forgot-password" className="font-semibold underline hover:text-red-600">
-                                    Forgot Password?
-                                </Link>
-                            </div>
-                        )}
+                        <div className="mt-3">
+                            <Link href="/forgot-password" className="text-xs text-zinc-500 hover:text-black dark:hover:text-white transition-colors underline hover:no-underline">
+                                Forgot password?
+                            </Link>
+                        </div>
                     </div>
 
                     <button

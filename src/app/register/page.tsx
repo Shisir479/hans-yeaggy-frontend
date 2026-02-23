@@ -205,7 +205,7 @@ export default function RegisterPage() {
                         disabled={isLoading}
                         className="w-full bg-black dark:bg-white text-white dark:text-black py-4 text-xs font-bold uppercase tracking-[0.2em] hover:opacity-90 transition-opacity disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                     >
-                        {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Register"}
+                        {isLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : "Create Account"}
                     </button>
                 </form>
 

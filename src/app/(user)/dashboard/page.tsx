@@ -136,7 +136,6 @@ export default function DashboardPage() {
   const handleRemoveFromWishlist = async (id: string) => {
     try {
       await removeFromWishlist(id).unwrap();
-      toast.success("Removed from wishlist");
     } catch (error) {
       toast.error("Failed to remove item");
     }
@@ -149,6 +148,52 @@ export default function DashboardPage() {
   };
 
   if (!user) {
+    if (activeTab === "wishlist") {
+      return (
+        <div className="container mx-auto py-12 px-4 min-h-screen bg-white dark:bg-black font-sans flex flex-col pt-16">
+
+          <div className="text-center mb-6">
+            <h1 className="text-[22px] font-semibold mb-1 flex items-center justify-center gap-2 text-gray-800 dark:text-white">
+              <Heart className="h-5 w-5 fill-current text-gray-800 dark:text-white" />
+              My Wishlist
+            </h1>
+            <p className="text-sm text-gray-500 dark:text-gray-400">Please log in to access your wishlist</p>
+          </div>
+
+          <div className="max-w-4xl mx-auto w-full mb-16">
+            <Separator className="bg-gray-100 dark:bg-zinc-800" />
+          </div>
+
+          <div className="max-w-md mx-auto text-center flex flex-col items-center">
+            <div className="w-24 h-24 bg-gray-50 dark:bg-zinc-900 border-4 border-gray-200 dark:border-zinc-800 rounded-full flex items-center justify-center overflow-hidden mb-6">
+              <User
+                className="h-20 w-20 text-gray-300 dark:text-zinc-600 mt-6"
+                strokeWidth={1.5}
+              />
+            </div>
+
+            <h2 className="text-lg font-medium text-gray-800 dark:text-white mb-2">Login Required</h2>
+            <p className="text-[13px] text-gray-500 dark:text-gray-400 mb-8 leading-relaxed max-w-[320px]">
+              Please log in to view and manage your wishlist. Your favorites will be saved to your account.
+            </p>
+
+            <Link href="/login" className="mb-6">
+              <Button className="bg-[#ef4444] hover:bg-[#dc2626] text-white px-8 py-2 h-10 min-w-[120px] font-medium transition-colors">
+                Log In
+              </Button>
+            </Link>
+
+            <p className="text-xs text-gray-500 dark:text-gray-400 flex gap-1">
+              Don't have an account?{" "}
+              <Link href="/register" className="text-[#ef4444] hover:underline transition-colors outline-none  rounded-sm">
+                Register here
+              </Link>
+            </p>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="container mx-auto py-20 px-4 text-center bg-white dark:bg-black min-h-screen">
         <h1 className="text-2xl font-bold mb-4 dark:text-white">Access Denied</h1>
@@ -446,7 +491,9 @@ export default function DashboardPage() {
         <TabsContent value="wishlist">
           <Card className="rounded-none dark:bg-zinc-900 dark:border-zinc-800">
             <CardHeader>
-              <CardTitle className="dark:text-white">My Wishlist</CardTitle>
+              <CardTitle className="dark:text-white flex items-center gap-2">
+                <Heart className="h-5 w-5 fill-current text-gray-800 dark:text-white" />
+                My Wishlist</CardTitle>
               <CardDescription className="dark:text-zinc-400">
                 Items you&apos;ve saved for later.
               </CardDescription>

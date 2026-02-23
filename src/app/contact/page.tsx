@@ -300,7 +300,7 @@ export default function ContactPage() {
                   >
                     Subject
                   </Label>
-                  <span className="text-xs text-neutral-500 font-light">
+                  <span className={`text-xs font-light ${formData.subject.length > 0 && formData.subject.length < 12 ? "text-red-500 font-medium" : "text-neutral-500"}`}>
                     {formData.subject.length}/256
                   </span>
                 </div>
@@ -327,7 +327,7 @@ export default function ContactPage() {
                   >
                     Your Message
                   </Label>
-                  <span className="text-xs text-neutral-500 font-light">
+                  <span className={`text-xs font-light ${formData.message.length > 0 && formData.message.length < 24 ? "text-red-500 font-medium" : "text-neutral-500"}`}>
                     {formData.message.length}/1000
                   </span>
                 </div>

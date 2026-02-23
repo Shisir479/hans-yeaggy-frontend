@@ -109,7 +109,7 @@ const NavbarClient = () => {
 
             <NavigationMenuItem>
               <NavigationMenuTrigger
-                className={`text-base font-normal italic bg-transparent data-[state=open]:bg-transparent hover:bg-transparent focus:bg-transparent
+                className={`text-[15px] font-normal italic bg-transparent data-[state=open]:bg-transparent hover:bg-transparent focus:bg-transparent
                   ${isShopArtActive
                     ? "text-black dark:text-white font-bold underline decoration-2 decoration-black dark:decoration-white"
                     : "text-gray-800 dark:text-gray-200"
@@ -127,11 +127,11 @@ const NavbarClient = () => {
                       <li key={route}>
                         <Link href={route} legacyBehavior passHref>
                           <NavigationMenuLink
-                            className={`block select-none space-y-1 p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground rounded-md
+                            className={`block select-none space-y-1 p-3 leading-none no-underline outline-none transition-colors hover:bg-accent hover:text-accent-foreground rounded-none
                               ${currentPath === route ? "bg-accent/50" : ""}
                             `}
                           >
-                            <div className="text-sm font-semibold leading-none">
+                            <div className="text-[15px] italic leading-none">
                               {titles[index]}
                             </div>
                           </NavigationMenuLink>
@@ -150,7 +150,7 @@ const NavbarClient = () => {
                 <NavigationMenuItem key={item.label}>
                   <Link href={item.href} legacyBehavior passHref>
                     <span
-                      className={`text-base italic cursor-pointer transition 
+                      className={`text-[15px] italic cursor-pointer transition 
                         ${active
                           ? "text-black dark:text-white font-bold underline decoration-2 decoration-black dark:decoration-white"
                           : "text-gray-800 dark:text-gray-200 hover:text-primary dark:hover:text-primary"
@@ -167,86 +167,82 @@ const NavbarClient = () => {
         </NavigationMenu>
 
         {/* Right Icons */}
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-5 md:gap-7 text-gray-700 dark:text-gray-300 h-full">
           {/* Theme Toggle */}
           <button
             onClick={() => dispatch(toggleTheme())}
-            className={`transition ${iconColor} hover:text-foreground/90`}
+            className={`flex flex-col items-center justify-center gap-[2px] transition hover:text-black dark:hover:text-white`}
           >
             {theme === "light" ? (
-              <Moon className="w-6 h-6" />
+              <Moon strokeWidth={1.5} className="w-[22px] h-[22px]" />
             ) : (
-              <Sun className="w-6 h-6" />
+              <Sun strokeWidth={1.5} className="w-[22px] h-[22px]" />
             )}
+            <span className="hidden md:block text-[11px] font-medium capitalize">Theme</span>
           </button>
-
           {/* Favorites */}
           <Link href="/dashboard?tab=wishlist" legacyBehavior passHref>
             <button
-              className={`relative inline-flex items-center transition ${iconColor} hover:text-foreground/90`}
+              className={`relative flex flex-col items-center justify-center gap-[2px] transition hover:text-black dark:hover:text-white group group-hover:text-black dark:group-hover:text-white`}
             >
-              <Heart className="w-6 h-6" />
-              <span className="absolute -top-1 -right-3 text-[10px] leading-none px-[4px] py-[2px] bg-background text-foreground/80 border rounded-[2px]">
-                {Array.isArray(wishlistData?.data) ? wishlistData.data.length : 0}
-              </span>
+              <div className="relative">
+                <Heart strokeWidth={1.5} className="w-[22px] h-[22px]" />
+                {(Array.isArray(wishlistData?.data) && wishlistData.data.length > 0) ? (
+                  <span className="absolute -top-1.5 -right-2.5 bg-black dark:bg-white text-white dark:text-black text-[9px] min-w-[14px] px-0.5 h-[14px] rounded-none flex items-center justify-center font-bold">
+                    {wishlistData.data.length}
+                  </span>
+                ) : null}
+              </div>
+              <span className="hidden md:block text-[11px] font-medium capitalize text-[#2d323c] dark:text-gray-300 group-hover:text-black dark:group-hover:text-white">Wishlist</span>
             </button>
           </Link>
 
           {/* Cart */}
           <CartButton />
-
-          {/* Profile */}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                className={`transition ${iconColor} hover:text-foreground/90 inline-flex items-center justify-center`}
-              >
-                {user ? (
-                  <div className="h-8 w-8 rounded-full bg-black dark:bg-white text-white dark:text-black flex items-center justify-center font-bold text-xs border border-gray-200 dark:border-gray-800 shadow-sm animate-in fade-in zoom-in duration-300">
-                    {user.firstName?.charAt(0).toUpperCase()}
-                    {user.lastName?.charAt(0).toUpperCase()}
-                  </div>
-                ) : (
-                  <User className="w-6 h-6" />
-                )}
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              className={`w-48 border ${borderColor} rounded-none bg-white dark:bg-black p-2`}
-              align="end"
+                    {/* Profile */}
+          <div className="relative group flex items-center h-full">
+            <button
+              className={`transition hover:text-black dark:hover:text-white flex flex-col items-center justify-center gap-[2px] py-1 h-full`}
             >
               {user ? (
-                <>
-                  <DropdownMenuItem className="font-bold pointer-events-none opacity-50 px-2 py-1.5 text-sm">
-                    Hello, {user.firstName || "User"}
-                  </DropdownMenuItem>
-                  {user.role === 'customer' && (
-                    <DropdownMenuItem asChild>
-                      <Link href="/dashboard" className="w-full cursor-pointer px-2 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-900 block rounded-sm">
+                <div className="h-6 w-6 rounded-full bg-black dark:bg-white text-white dark:text-black flex items-center justify-center font-bold text-[10px] border border-gray-200 dark:border-gray-800 shadow-sm animate-in fade-in zoom-in duration-300">
+                  {user.firstName?.charAt(0).toUpperCase()}
+                  {user.lastName?.charAt(0).toUpperCase()}
+                </div>
+              ) : (
+                <User strokeWidth={1.5} className="w-[22px] h-[22px]" />
+              )}
+              <span className="hidden md:block text-[11px] font-medium capitalize text-[#2d323c] dark:text-gray-300 group-hover:text-black dark:group-hover:text-white">Profile</span>
+            </button>
+            <div className="absolute right-0 top-[100%] pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 w-48 shadow-lg z-50">
+              <div className={`border ${borderColor} bg-white dark:bg-black p-2 block`}>
+                {user ? (
+                  <>
+                    <div className="font-bold opacity-50 px-2 py-1.5 text-sm">
+                      Hello, {user.firstName || "User"}
+                    </div>
+                    {user.role === 'customer' && (
+                      <Link href="/dashboard" className="w-full cursor-pointer px-2 py-1.5 text-sm text-gray-800 dark:text-gray-200 hover:text-black dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-900 block transition-colors">
                         Dashboard
                       </Link>
-                    </DropdownMenuItem>
-                  )}
-                  <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-red-500 hover:text-red-600 px-2 py-1.5 text-sm hover:bg-red-50 dark:hover:bg-red-900/10 block rounded-sm">
-                    Logout
-                  </DropdownMenuItem>
-                </>
-              ) : (
-                <>
-                  <DropdownMenuItem asChild>
-                    <Link href="/login" className="w-full cursor-pointer px-2 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-900 block rounded-sm">
+                    )}
+                    <button onClick={handleLogout} className="w-full text-left cursor-pointer text-red-500 hover:text-red-600 px-2 py-1.5 text-sm hover:bg-red-50 dark:hover:bg-red-900/10 block  transition-colors">
+                      Logout
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link href="/login" className="w-full cursor-pointer px-2 py-1.5 text-sm text-gray-800 dark:text-gray-200 hover:text-black dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-900 block  transition-colors">
                       Login
                     </Link>
-                  </DropdownMenuItem>
-                  <DropdownMenuItem asChild>
-                    <Link href="/register" className="w-full cursor-pointer px-2 py-1.5 text-sm hover:bg-zinc-100 dark:hover:bg-zinc-900 block rounded-sm">
+                    <Link href="/register" className="w-full cursor-pointer px-2 py-1.5 text-sm text-gray-800 dark:text-gray-200 hover:text-black dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-900 block  transition-colors">
                       Create Account
                     </Link>
-                  </DropdownMenuItem>
-                </>
-              )}
-            </DropdownMenuContent>
-          </DropdownMenu>
+                  </>
+                )}
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </div>

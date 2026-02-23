@@ -12,14 +12,17 @@ export default function CartButton() {
   return (
     <button
       onClick={openSidebar}
-      className="relative p-2 text-gray-600 dark:text-gray-300 hover:text-gray-900 dark:hover:text-white transition-colors rounded-lg hover:bg-gray-100 dark:hover:bg-gray-700"
+      className={`relative flex flex-col items-center justify-center gap-[2px] transition hover:text-black dark:hover:text-white group group-hover:text-black dark:group-hover:text-white`}
     >
-      <ShoppingCart className="w-6 h-6" />
-      {totalItems > 0 && (
-        <span className="absolute -top-1 -right-1 bg-black dark:bg-white text-white dark:text-black text-xs w-5 h-5 rounded-full flex items-center justify-center font-medium">
-          {totalItems}
-        </span>
-      )}
+      <div className="relative">
+        <ShoppingCart strokeWidth={1.5} className="w-[22px] h-[22px]" />
+        {totalItems > 0 && (
+          <span className="absolute -top-1.5 -right-2.5 bg-black dark:bg-white text-white dark:text-black text-[9px] min-w-[14px] px-0.5 h-[14px] rounded-none flex items-center justify-center font-bold">
+            {totalItems}
+          </span>
+        )}
+      </div>
+      <span className="hidden md:block text-[11px] font-medium capitalize text-[#2d323c] dark:text-gray-300 group-hover:text-black dark:group-hover:text-white">Bag</span>
     </button>
   );
 }

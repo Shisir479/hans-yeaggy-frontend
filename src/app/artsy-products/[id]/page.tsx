@@ -18,6 +18,7 @@ import Link from "next/link";
 import { useCartSidebar } from "@/hooks/use-cart-sidebar";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { WishlistLoginModal } from "@/components/shared/WishlistLoginModal";
 
 // --- Colors to match Listing Page ---
 // --- Colors to match Listing Page ---
@@ -54,9 +55,11 @@ export default function ArtsyProductDetailPage() {
 
     const isWithlisted = !!wishlistItem;
 
+    const [isWishlistModalOpen, setIsWishlistModalOpen] = useState(false);
+
     const handleWishlistToggle = async () => {
         if (!user) {
-            toast.error("Please log in to add to wishlist.");
+            setIsWishlistModalOpen(true);
             return;
         }
 
@@ -69,7 +72,6 @@ export default function ArtsyProductDetailPage() {
                     return;
                 }
                 await removeFromWishlist(wishlistItem._id).unwrap();
-                toast.success("Removed from wishlist");
             } else {
                 await addToWishlist({
                     productId: product._id,
@@ -78,10 +80,9 @@ export default function ArtsyProductDetailPage() {
                     productImage: product.image,
                     productPrice: product.sellingPrice,
                 }).unwrap();
-                toast.success("Added to wishlist");
             }
         } catch (error: any) {
-            toast.error(error?.data?.message || "Failed to update wishlist");
+            // Error suppressed
         }
     };
 
@@ -137,6 +138,11 @@ export default function ArtsyProductDetailPage() {
 
     return (
         <div className="min-h-screen bg-white dark:bg-black text-zinc-900 dark:text-zinc-100 font-sans pt-24 pb-20 transition-colors">
+
+            <WishlistLoginModal
+                isOpen={isWishlistModalOpen}
+                onClose={() => setIsWishlistModalOpen(false)}
+            />
 
             {/* Header / Breadcrumb */}
             <div className="container mx-auto px-4 lg:px-8 mb-8 border-b border-zinc-100 dark:border-zinc-800 pb-4">

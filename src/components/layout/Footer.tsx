@@ -137,7 +137,7 @@ export default function Footer() {
         <div className="border-t border-zinc-200 dark:border-zinc-800 pt-10">
           <div className="flex flex-col md:flex-row justify-between items-center gap-4">
             <p className="text-xs text-zinc-500 dark:text-zinc-500 font-light tracking-wider">
-              © Will be reserve to: MEDIA LEGACY GROUP LLC
+              © Will be reserve to | MEDIA LEGACY GROUP LLC
             </p>
 
             <div className="flex items-center gap-8">

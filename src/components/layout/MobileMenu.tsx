@@ -162,55 +162,7 @@ export default function MobileMenu() {
                   {item.label}
                 </Link>
               ))}
-
-            {/* AUTH LINKS */}
-            <div className="mt-6 pt-4 border-t border-gray-100 dark:border-gray-800">
-              {user ? (
-                <>
-                  <Link
-                    href="/checkout/success"
-                    onClick={handleLinkClick}
-                    className="block py-3 px-2 text-gray-700 dark:text-gray-300 font-medium"
-                  >
-                    MY ACCOUNT
-                  </Link>
-                  <button
-                    onClick={() => {
-                      handleLinkClick();
-                      handleLogout();
-                    }}
-                    className="block w-full text-left py-3 px-2 text-red-500 font-medium"
-                  >
-                    LOGOUT
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link
-                    href="/login"
-                    onClick={handleLinkClick}
-                    className="block py-3 px-2 text-gray-700 dark:text-gray-300 font-medium"
-                  >
-                    LOGIN
-                  </Link>
-                  <Link
-                    href="/register"
-                    onClick={handleLinkClick}
-                    className="block py-3 px-2 text-gray-700 dark:text-gray-300 font-medium"
-                  >
-                    REGISTER
-                  </Link>
-                </>
-              )}
-            </div>
           </nav>
-
-          {/* Footer */}
-          <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950">
-            <p className="text-center text-xs" style={{ color: "#9CA3AF" }}>
-              © Will be reserve to: MEDIA LEGACY GROUP LLC
-            </p>
-          </div>
         </SheetContent>
       </Sheet>
 

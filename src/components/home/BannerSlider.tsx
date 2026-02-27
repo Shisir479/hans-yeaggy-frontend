@@ -3,6 +3,7 @@ import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import banner1 from "/public/Hansy-Banner.jpg";
+import { useGetSliderImagesQuery } from "@/lib/redux/api/settingsApi";
 
 const images = [
   {
@@ -28,21 +29,27 @@ const showControls = true;
 const height = "h-[250px] md:h-[650px]";
 
 const ArtCarousel: React.FC = () => {
+  const { data, isLoading } = useGetSliderImagesQuery();
+  const sliderImages = data?.data?.sliderImages || [];
+  const displayImages = sliderImages.length > 0
+    ? sliderImages.map((src, index) => ({ id: index + 1, src, alt: `Slide ${index + 1}` }))
+    : images;
+
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const [isHovered, setIsHovered] = useState(false);
 
   const goToPrevious = useCallback(() => {
     setCurrentIndex((prevIndex) =>
-      prevIndex === 0 ? images.length - 1 : prevIndex - 1
+      prevIndex === 0 ? displayImages.length - 1 : prevIndex - 1
     );
-  }, []);
+  }, [displayImages.length]);
 
   const goToNext = useCallback(() => {
     setCurrentIndex((prevIndex) =>
-      prevIndex === images.length - 1 ? 0 : prevIndex + 1
+      prevIndex === displayImages.length - 1 ? 0 : prevIndex + 1
     );
-  }, []);
+  }, [displayImages.length]);
 
   const goToSlide = (index: number) => {
     setCurrentIndex(index);
@@ -75,14 +82,13 @@ const ArtCarousel: React.FC = () => {
     >
       {/* Slides Container */}
       <div className="relative w-full h-full">
-        {images.map((image, index) => (
+        {displayImages.map((image, index) => (
           <div
             key={image.id}
-            className={`absolute inset-0 transition-all duration-700 ease-in-out ${
-              index === currentIndex
+            className={`absolute inset-0 transition-all duration-700 ease-in-out ${index === currentIndex
                 ? "opacity-100 scale-100 z-10"
                 : "opacity-0 scale-105 z-0"
-            }`}
+              }`}
           >
             <Image
               src={image.src}

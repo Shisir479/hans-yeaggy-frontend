@@ -378,7 +378,7 @@ export default function ContactPage() {
             {/* MODIFIED: Reduced gap-12 to gap-6 for mobile social links */}
             <div className="flex gap-6 md:gap-12">
               <a
-                href="https://www.instagram.com/@hansyaeggyart"
+                href="https://www.instagram.com/hansyaeggyart"
                 target="_blank"
                 className="group flex items-center gap-2 text-sm tracking-wider hover:text-neutral-600 transition-colors"
               >

@@ -26,7 +26,7 @@ const images = [
 const autoPlayInterval = 5000;
 const showIndicators = true;
 const showControls = true;
-const height = "h-[250px] md:h-[650px]";
+const height = "h-[250px] md:h-screen";
 
 const ArtCarousel: React.FC = () => {
   const { data, isLoading } = useGetSliderImagesQuery();
@@ -94,7 +94,7 @@ const ArtCarousel: React.FC = () => {
               src={image.src}
               alt={image.alt}
               fill
-              className="object-cover"
+              className=""
               draggable={false}
               priority={index === 0}
             />

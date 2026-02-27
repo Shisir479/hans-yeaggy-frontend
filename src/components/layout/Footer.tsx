@@ -2,19 +2,26 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { Mail, Phone, MapPin, ArrowUpRight, Send } from 'lucide-react';
+import { useGetContactAndSocialQuery } from '@/lib/redux/api/settingsApi';
 
 export default function Footer() {
   const [email, setEmail] = useState('');
   const [isHovered, setIsHovered] = useState<string | null>(null);
   const currentYear = new Date().getFullYear();
 
-  const socialLinks = [
-    { name: 'Instagram', url: 'https://www.instagram.com/hansyaeggyart', handle: '@Hansyaeggyart' },
-    { name: 'Facebook', url: 'https://www.facebook.com/HansYaeggy', handle: '/HansyYaeggy' },
-    { name: 'Tiktok', url: 'https://www.tiktok.com/@hansyaeggyart ', handle: '@HansyaeggyArt' },
-    { name: 'Youtube', url: 'https://www.youtube.com/@HansYaeggyArt', handle: '@HansyaeggyArt' },
+  const { data: contactData } = useGetContactAndSocialQuery();
+  const contact = contactData?.data?.contactAndSocial;
 
-  ];
+  // Build social links purely from API data — no fallbacks
+  const socialLinks = [
+    contact?.instagramUrl ? { name: 'Instagram', url: contact.instagramUrl, handle: '@Hansyaeggyart' } : null,
+    contact?.facebookUrl ? { name: 'Facebook', url: contact.facebookUrl, handle: '/HansyYaeggy' } : null,
+    contact?.tiktokUrl ? { name: 'TikTok', url: contact.tiktokUrl, handle: '@HansyaeggyArt' } : null,
+    contact?.youtubeUrl ? { name: 'Youtube', url: contact.youtubeUrl, handle: '@HansyaeggyArt' } : null,
+  ].filter(Boolean) as { name: string; url: string; handle: string }[];
+
+  const contactEmail = contact?.email ?? null;
+  const contactPhone = contact?.phone ?? null;
 
   const navSections = [
     {
@@ -99,13 +106,24 @@ export default function Footer() {
 
             {/* Contact Info */}
             <div className="space-y-4 mb-10">
-              <a
-                href="mailto:contact@hansyaeggy.com"
-                className="flex items-start gap-3 text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition-colors group"
-              >
-                <Mail className="h-4 w-4 mt-0.5 flex-shrink-0" strokeWidth={1.5} />
-                <span className="text-sm font-light">Contact@hansyaeggy.com</span>
-              </a>
+              {contactEmail && (
+                <a
+                  href={`mailto:${contactEmail}`}
+                  className="flex items-start gap-3 text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition-colors group"
+                >
+                  <Mail className="h-4 w-4 mt-0.5 flex-shrink-0" strokeWidth={1.5} />
+                  <span className="text-sm font-light">{contactEmail}</span>
+                </a>
+              )}
+              {contactPhone && (
+                <a
+                  href={`tel:${contactPhone}`}
+                  className="flex items-start gap-3 text-zinc-700 dark:text-zinc-300 hover:text-black dark:hover:text-white transition-colors group"
+                >
+                  <Phone className="h-4 w-4 mt-0.5 flex-shrink-0" strokeWidth={1.5} />
+                  <span className="text-sm font-light">{contactPhone}</span>
+                </a>
+              )}
             </div>
 
             {/* Social Links */}
@@ -116,6 +134,7 @@ export default function Footer() {
                     key={idx}
                     href={social.url}
                     target="_blank"
+                    rel="noopener noreferrer"
                     onMouseEnter={() => setIsHovered(social.name)}
                     onMouseLeave={() => setIsHovered(null)}
                     className="flex items-center justify-between py-2 border-b border-zinc-200 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-600 transition-colors group"

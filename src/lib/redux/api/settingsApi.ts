@@ -1,5 +1,17 @@
 import { baseApi } from './baseApi';
 
+export interface IContactAndSocial {
+  address?: string;
+  email?: string;
+  phone?: string;
+  facebookUrl?: string;
+  instagramUrl?: string;
+  tiktokUrl?: string;
+  linkedinUrl?: string;
+  youtubeUrl?: string;
+  whatsappLink?: string;
+}
+
 export interface ISettings {
   _id: string;
   enableHomepagePopup: boolean;
@@ -11,7 +23,7 @@ export interface ISettings {
   siteName: string;
   footerDescription: string;
   sliderImages: string[];
-  // ... other fields as needed
+  contactAndSocial?: IContactAndSocial;
 }
 
 export const settingsApi = baseApi.injectEndpoints({
@@ -30,8 +42,15 @@ export const settingsApi = baseApi.injectEndpoints({
       }),
       providesTags: ['Settings'] as any,
     }),
+    getContactAndSocial: builder.query<{ success: boolean; data: { contactAndSocial: IContactAndSocial } }, void>({
+      query: () => ({
+        url: '/settings/contact-and-social',
+        method: 'GET',
+      }),
+      providesTags: ['Settings'] as any,
+    }),
   }),
   overrideExisting: false,
 });
 
-export const { useGetSettingsQuery, useGetSliderImagesQuery } = settingsApi;
+export const { useGetSettingsQuery, useGetSliderImagesQuery, useGetContactAndSocialQuery } = settingsApi;

@@ -1419,11 +1419,13 @@ export default function ProductDetailPage() {
                             className="w-full h-10 px-3 py-2 bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-white dark:text-white"
                           >
                             <option value="" disabled>Select Category</option>
-                            {printfulCategories?.data?.result?.categories?.map((c: any) => (
-                              <option key={c.id} value={String(c.id)}>
-                                {c.title}
-                              </option>
-                            ))}
+                            {printfulCategories?.data?.result?.categories
+                              ?.filter((c: any) => [21, 57, 55, 56, 24, 28, 48, 112, 190].includes(c.id))
+                              .map((c: any) => (
+                                <option key={c.id} value={String(c.id)}>
+                                  {c.title}
+                                </option>
+                              ))}
                           </select>
                         </div>
 

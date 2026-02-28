@@ -67,9 +67,11 @@ export default function DashboardPage() {
   const [changePassword, { isLoading: isChangingPassword }] = useChangePasswordMutation();
   const [isPasswordDialogOpen, setIsPasswordDialogOpen] = React.useState(false);
   const [passwordData, setPasswordData] = React.useState({
+    currentPassword: "",
     newPassword: "",
     confirmNewPassword: ""
   });
+  const [showCurrentPassword, setShowCurrentPassword] = React.useState(false);
   const [showNewPassword, setShowNewPassword] = React.useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = React.useState(false);
 
@@ -83,19 +85,31 @@ export default function DashboardPage() {
 
   const submitPasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!passwordData.currentPassword) {
+      toast.error("Please enter your current password");
+      return;
+    }
     if (passwordData.newPassword !== passwordData.confirmNewPassword) {
       toast.error("New passwords do not match");
+      return;
+    }
+    if (passwordData.newPassword.length < 6) {
+      toast.error("New password must be at least 6 characters");
       return;
     }
 
     try {
       await changePassword({
+        currentPassword: passwordData.currentPassword,
         newPassword: passwordData.newPassword
       }).unwrap();
 
       toast.success("Password changed successfully");
       setIsPasswordDialogOpen(false);
-      setPasswordData({ newPassword: "", confirmNewPassword: "" });
+      setPasswordData({ currentPassword: "", newPassword: "", confirmNewPassword: "" });
+      setShowCurrentPassword(false);
+      setShowNewPassword(false);
+      setShowConfirmPassword(false);
     } catch (err: any) {
       toast.error(err?.data?.message || "Failed to change password");
     }
@@ -637,6 +651,31 @@ export default function DashboardPage() {
                       <form onSubmit={submitPasswordChange} className="grid gap-4 py-4">
 
                         <div className="grid grid-cols-4 items-center gap-4">
+                          <Label htmlFor="currentPassword" className="text-right dark:text-zinc-300">
+                            Current Password
+                          </Label>
+                          <div className="col-span-3 relative">
+                            <Input
+                              id="currentPassword"
+                              name="currentPassword"
+                              type={showCurrentPassword ? "text" : "password"}
+                              value={passwordData.currentPassword}
+                              onChange={handlePasswordChange}
+                              className="pr-10 rounded-none dark:bg-black dark:border-zinc-700 dark:text-white"
+                              placeholder="Enter current password"
+                              required
+                            />
+                            <button
+                              type="button"
+                              onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                              className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground dark:text-zinc-500 dark:hover:text-zinc-300"
+                            >
+                              {showCurrentPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                            </button>
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-4 items-center gap-4">
                           <Label htmlFor="newPassword" className="text-right dark:text-zinc-300">
                             New Password
                           </Label>
@@ -648,6 +687,7 @@ export default function DashboardPage() {
                               value={passwordData.newPassword}
                               onChange={handlePasswordChange}
                               className="pr-10 rounded-none dark:bg-black dark:border-zinc-700 dark:text-white"
+                              placeholder="Enter new password"
                               required
                             />
                             <button

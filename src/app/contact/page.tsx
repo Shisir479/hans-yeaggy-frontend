@@ -1,19 +1,191 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { Mail, Phone, MapPin, ArrowUpRight, Circle } from "lucide-react";
+import { Mail, Phone, MapPin, ArrowUpRight, Circle, Loader2 } from "lucide-react";
 import { toast } from "react-hot-toast";
 import { useCreateContactMutation } from "@/lib/redux/api/contactApi";
 import { useAppSelector } from "@/lib/redux/hooks";
 
+// ─── Nominatim suggestion type ───────────────────────────────────────────────
+interface NominatimResult {
+  place_id: number;
+  display_name: string;
+  address: {
+    road?: string;
+    city?: string;
+    state?: string;
+    country?: string;
+    postcode?: string;
+  };
+}
+
+// ─── Address Autocomplete Component ──────────────────────────────────────────
+function AddressAutocomplete({
+  value,
+  onChange,
+  error,
+}: {
+  value: string;
+  onChange: (val: string) => void;
+  error?: string;
+}) {
+  const [suggestions, setSuggestions] = useState<NominatimResult[]>([]);
+  const [isLoading, setIsLoading] = useState(false);
+  const [showDropdown, setShowDropdown] = useState(false);
+  const [inputValue, setInputValue] = useState(value);
+  const debounceTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  // Close dropdown on outside click
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setShowDropdown(false);
+      }
+    };
+    document.addEventListener("mousedown", handler);
+    return () => document.removeEventListener("mousedown", handler);
+  }, []);
+
+  // Sync external clear (e.g. form reset)
+  useEffect(() => {
+    setInputValue(value);
+  }, [value]);
+
+  const fetchSuggestions = useCallback(async (query: string) => {
+    if (query.trim().length < 3) {
+      setSuggestions([]);
+      setShowDropdown(false);
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const res = await fetch(
+        `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(query)}&format=json&addressdetails=1&limit=6`,
+        { headers: { "Accept-Language": "en" } }
+      );
+      const data: NominatimResult[] = await res.json();
+      setSuggestions(data);
+      setShowDropdown(data.length > 0);
+    } catch {
+      setSuggestions([]);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const val = e.target.value;
+    setInputValue(val);
+    onChange(val);
+
+    if (debounceTimer.current) clearTimeout(debounceTimer.current);
+    debounceTimer.current = setTimeout(() => fetchSuggestions(val), 450);
+  };
+
+  const handleSelect = (result: NominatimResult) => {
+    const selected = result.display_name;
+    setInputValue(selected);
+    onChange(selected);
+    setSuggestions([]);
+    setShowDropdown(false);
+  };
+
+  return (
+    <div ref={containerRef} className="relative group">
+      <Label
+        htmlFor="address"
+        className="text-xs tracking-[0.3em] font-light uppercase text-neutral-500 mb-2 md:mb-4 block"
+      >
+        Your Address
+      </Label>
+
+      {/* Input wrapper */}
+      <div className="relative">
+        <Input
+          id="address"
+          name="address"
+          type="text"
+          autoComplete="off"
+          value={inputValue}
+          onChange={handleInputChange}
+          onFocus={() => suggestions.length > 0 && setShowDropdown(true)}
+          className="bg-transparent border-0 border-b-2 border-neutral-900/20 dark:border-white/20 rounded-none h-12 md:h-14 text-sm md:text-xl font-light focus:border-neutral-900 dark:focus:border-white focus:ring-0 transition-all px-0 dark:placeholder:text-gray-500 pr-8"
+          placeholder="Start typing your address..."
+        />
+        {isLoading && (
+          <div className="absolute right-0 top-1/2 -translate-y-1/2">
+            <Loader2 className="h-4 w-4 animate-spin text-neutral-400" />
+          </div>
+        )}
+      </div>
+
+      {/* Focus underline animation */}
+      <div className="absolute bottom-0 left-0 w-full h-px bg-neutral-900 dark:bg-white scale-x-0 group-focus-within:scale-x-100 transition-transform duration-500 origin-left" />
+
+      {/* Error */}
+      {error && (
+        <p className="text-red-500 text-xs mt-1 absolute top-full left-0">{error}</p>
+      )}
+
+      {/* Suggestions Dropdown */}
+      {showDropdown && suggestions.length > 0 && (
+        <div className="absolute top-full left-0 right-0 z-50 mt-1 overflow-hidden shadow-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900">
+          {/* Dropdown header */}
+          <div className="px-4 py-2 border-b border-neutral-100 dark:border-neutral-800 flex items-center gap-2">
+            <MapPin className="h-3 w-3 text-neutral-400" />
+            <span className="text-[10px] tracking-[0.25em] uppercase text-neutral-400 font-light">
+              Suggestions
+            </span>
+          </div>
+
+          {suggestions.map((s, i) => {
+            // Split display name into primary + secondary parts
+            const parts = s.display_name.split(", ");
+            const primary = parts.slice(0, 2).join(", ");
+            const secondary = parts.slice(2).join(", ");
+
+            return (
+              <button
+                key={s.place_id}
+                type="button"
+                onClick={() => handleSelect(s)}
+                className="w-full text-left px-4 py-3 flex items-start gap-3 hover:bg-neutral-50 dark:hover:bg-neutral-800 transition-colors duration-150 border-b border-neutral-100/50 dark:border-neutral-800/50 last:border-0 group/item"
+              >
+                {/* Index number — editorial style */}
+                <span className="text-[10px] tracking-widest text-neutral-300 dark:text-neutral-600 font-light mt-1 min-w-[1.5rem]">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-light text-neutral-800 dark:text-neutral-100 truncate group-hover/item:translate-x-1 transition-transform duration-200">
+                    {primary}
+                  </p>
+                  {secondary && (
+                    <p className="text-xs text-neutral-400 dark:text-neutral-500 font-light truncate mt-0.5">
+                      {secondary}
+                    </p>
+                  )}
+                </div>
+                <ArrowUpRight className="h-3.5 w-3.5 text-neutral-300 dark:text-neutral-600 mt-0.5 opacity-0 group-hover/item:opacity-100 transition-opacity flex-shrink-0" />
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Main Contact Page ────────────────────────────────────────────────────────
 export default function ContactPage() {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
+    address: "",
     subject: "",
     message: "",
   });
@@ -63,13 +235,14 @@ export default function ContactPage() {
       const payload = {
         fullName: formData.name,
         email: formData.email,
+        address: formData.address,
         subject: formData.subject,
         message: formData.message,
       };
 
       const res = await createContact(payload).unwrap();
       toast.success(res.message || "Thank you for reaching out! I will get back to you soon.");
-      setFormData({ name: "", email: "", subject: "", message: "" });
+      setFormData({ name: "", email: "", address: "", subject: "", message: "" });
     } catch (err: any) {
       if (err?.data?.errorSources && Array.isArray(err.data.errorSources)) {
         const backendErrors: Record<string, string> = {};
@@ -99,9 +272,6 @@ export default function ContactPage() {
 
   return (
     <div className="min-h-screen bg-white dark:bg-black text-neutral-900 dark:text-neutral-100 relative overflow-hidden transition-colors duration-300">
-      {/* Animated decorative elements */}
-      {/* <div className="absolute top-20 right-20 w-px h-40 bg-neutral-900 opacity-10 animate-pulse"></div> */}
-      {/* <div className="absolute bottom-40 left-40 w-px h-60 bg-neutral-900 opacity-10 animate-pulse delay-500"></div> */}
       <div className="absolute top-1/2 right-1/3 w-2 h-2 bg-neutral-900 dark:bg-white rounded-full opacity-20 animate-ping"></div>
 
       {/* Grid pattern */}
@@ -120,11 +290,9 @@ export default function ContactPage() {
         }}
       />
 
-      {/* MODIFIED: Reduced py for mobile and ensured horizontal padding */}
       <div className="container mx-auto py-12 px-4 sm:px-6 md:py-24 relative z-10">
         <div className=" max-w-7xl mx-auto">
           {/* Header */}
-          {/* MODIFIED: Reduced mb and text sizes for mobile */}
           <div className="mb-16 md:mb-24 relative">
             <div className="flex items-center gap-4 mb-4 md:mb-8">
               <div className="w-10 md:w-16 h-px bg-neutral-900 dark:bg-white"></div>
@@ -132,22 +300,18 @@ export default function ContactPage() {
                 Contact
               </span>
             </div>
-            {/* MODIFIED: Changed text-6xl to text-4xl for mobile, 6xl for md screens */}
             <h1 className="text-3xl md:text-5xl font-extralight tracking-tight mb-4 md:mb-8 leading-tight italic">
               Get In Touch
             </h1>
-            {/* MODIFIED: Changed text-2xl to text-xl for mobile */}
             <p className="text-xl md:text-2xl text-neutral-400 max-w-2xl font-light leading-relaxed">
               Let&#39;s collaborate on something exceptional
             </p>
           </div>
 
-          {/* Three Column Layout */}
-          {/* MODIFIED: Changed grid-cols-3 to grid-cols-1 for mobile, 3 for md screens. Reduced mb. */}
+          {/* Two Column Info Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-px bg-neutral-900/10 dark:bg-neutral-100/10 mb-16 md:mb-24">
             {/* Email Card */}
             <div
-              // MODIFIED: Reduced p-12 to p-8 for mobile
               className="relative bg-white dark:bg-black p-8 md:p-12 group cursor-pointer overflow-hidden"
               onMouseEnter={() => setHoveredCard("email")}
               onMouseLeave={() => setHoveredCard(null)}
@@ -159,7 +323,6 @@ export default function ContactPage() {
                   }`}
               ></div>
               <div className="relative z-10">
-                {/* MODIFIED: Reduced mb-12 to mb-8 for mobile */}
                 <div className="mb-8 md:mb-12">
                   <div className="w-10 h-10 md:w-12 md:h-12 border-2 border-neutral-900 dark:border-white rounded-full flex items-center justify-center mb-4 md:mb-6 group-hover:rotate-90 transition-transform duration-500">
                     <Mail className="h-4 w-4 md:h-5 md:w-5" />
@@ -169,7 +332,6 @@ export default function ContactPage() {
                   <div className="text-xs tracking-[0.3em] font-light uppercase text-neutral-500">
                     Email
                   </div>
-                  {/* MODIFIED: Changed text-xl to text-lg for mobile */}
                   <a
                     href="mailto:Contact@hansyaeggy.com"
                     className="text-lg md:text-xl font-light block hover:translate-x-2 transition-transform duration-300"
@@ -189,7 +351,6 @@ export default function ContactPage() {
 
             {/* Location Card */}
             <div
-              // MODIFIED: Reduced p-12 to p-8 for mobile
               className="relative bg-white dark:bg-black p-8 md:p-12 group cursor-pointer overflow-hidden"
               onMouseEnter={() => setHoveredCard("location")}
               onMouseLeave={() => setHoveredCard(null)}
@@ -201,7 +362,6 @@ export default function ContactPage() {
                   }`}
               ></div>
               <div className="relative z-10">
-                {/* MODIFIED: Reduced mb-12 to mb-8 for mobile */}
                 <div className="mb-8 md:mb-12">
                   <div className="w-10 h-10 md:w-12 md:h-12 border-2 border-neutral-900 dark:border-white rounded-full flex items-center justify-center mb-4 md:mb-6 group-hover:rotate-90 transition-transform duration-500">
                     <MapPin className="h-4 w-4 md:h-5 md:w-5" />
@@ -211,7 +371,6 @@ export default function ContactPage() {
                   <div className="text-xs tracking-[0.3em] font-light uppercase text-neutral-500">
                     Studio
                   </div>
-                  {/* MODIFIED: Changed text-xl to text-lg for mobile */}
                   <p className="text-lg md:text-xl font-light leading-relaxed">
                     Online Based Studio
                     <br />
@@ -230,13 +389,10 @@ export default function ContactPage() {
           </div>
 
           {/* Contact Form */}
-          {/* MODIFIED: Changed p-20 to p-5 for mobile. Changed bg-neutral-50 to bg-white for better contrast on mobile if bg is subtle. Reverting back to original as per user request to not lose code/style. */}
           <div className="relative border-2 border-neutral-900/20 dark:border-white/20 p-5 md:p-20 bg-neutral-50 dark:bg-neutral-900">
-            {/* MODIFIED: Reduced corner border size for mobile */}
             <div className="absolute top-0 left-0 w-10 h-10 md:w-20 md:h-20 border-t-2 border-l-2 md:border-t-4 md:border-l-4 border-neutral-900 dark:border-white"></div>
             <div className="absolute bottom-0 right-0 w-10 h-10 md:w-20 md:h-20 border-b-2 border-r-2 md:border-b-4 md:border-r-4 border-neutral-900 dark:border-white"></div>
 
-            {/* MODIFIED: Reduced mb-16 to mb-10 and text-5xl to text-3xl for mobile */}
             <div className="mb-10 md:mb-16">
               <h2 className="text-3xl md:text-5xl font-extralight mb-4 md:mb-6 tracking-tight">
                 Send Message
@@ -244,9 +400,8 @@ export default function ContactPage() {
               <div className="w-24 md:w-32 h-px bg-neutral-900 dark:bg-white"></div>
             </div>
 
-            {/* MODIFIED: Reduced space-y-12 to space-y-8 for mobile */}
             <div className="space-y-8 md:space-y-12">
-              {/* MODIFIED: Reduced gap-12 to gap-8 for mobile */}
+              {/* Row 1: Name + Email */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12">
                 <div className="relative group">
                   <Label
@@ -261,7 +416,6 @@ export default function ContactPage() {
                     value={formData.name}
                     onChange={handleChange}
                     required
-                    // MODIFIED: Reduced h-14 to h-12 and text-xl to text-lg for mobile
                     className="bg-transparent border-0 border-b-2 border-neutral-900/20 dark:border-white/20 rounded-none h-12 md:h-14 text-sm md:text-xl font-light focus:border-neutral-900 dark:focus:border-white focus:ring-0 transition-all px-0 dark:placeholder:text-gray-500"
                     placeholder="Enter your name"
                   />
@@ -283,15 +437,25 @@ export default function ContactPage() {
                     value={formData.email}
                     onChange={handleChange}
                     required
-                    // MODIFIED: Reduced h-14 to h-12 and text-xl to text-lg for mobile
-                    className="bg-transparent border-0 border-b-2 border-white/20 rounded-none h-12 md:h-14 text-sm md:text-xl font-light focus:border-white focus:ring-0 transition-all px-0"
+                    className="bg-transparent border-0 border-b-2 border-neutral-900/20 dark:border-white/20 rounded-none h-12 md:h-14 text-sm md:text-xl font-light focus:border-neutral-900 dark:focus:border-white focus:ring-0 transition-all px-0 dark:placeholder:text-gray-500"
                     placeholder="Enter your email"
                   />
-                  <div className="absolute bottom-0 left-0 w-full h-px bg-white scale-x-0 group-focus-within:scale-x-100 transition-transform duration-500 origin-left"></div>
+                  <div className="absolute bottom-0 left-0 w-full h-px bg-neutral-900 dark:bg-white scale-x-0 group-focus-within:scale-x-100 transition-transform duration-500 origin-left"></div>
                   {errors.email && <p className="text-red-500 text-xs mt-1 absolute top-full left-0">{errors.email}</p>}
                 </div>
               </div>
 
+              {/* Row 2: Address Autocomplete (full width) */}
+              <AddressAutocomplete
+                value={formData.address}
+                onChange={(val) => {
+                  setErrors({ ...errors, address: "" });
+                  setFormData({ ...formData, address: val });
+                }}
+                error={errors.address}
+              />
+
+              {/* Row 3: Subject */}
               <div className="relative group">
                 <div className="flex justify-between items-end mb-2 md:mb-4">
                   <Label
@@ -310,15 +474,15 @@ export default function ContactPage() {
                   value={formData.subject}
                   onChange={handleChange}
                   required
-                  // MODIFIED: Reduced h-14 to h-12 and text-xl to text-lg for mobile
-                  className="bg-transparent border-0 border-b-2 border-white/20 rounded-none h-12 md:h-14 text-sm md:text-xl font-light focus:border-white focus:ring-0 transition-all px-0"
+                  className="bg-transparent border-0 border-b-2 border-neutral-900/20 dark:border-white/20 rounded-none h-12 md:h-14 text-sm md:text-xl font-light focus:border-neutral-900 dark:focus:border-white focus:ring-0 transition-all px-0 dark:placeholder:text-gray-500"
                   placeholder="Enter the subject"
                   maxLength={256}
                 />
-                <div className="absolute bottom-0 left-0 w-full h-px bg-white scale-x-0 group-focus-within:scale-x-100 transition-transform duration-500 origin-left"></div>
+                <div className="absolute bottom-0 left-0 w-full h-px bg-neutral-900 dark:bg-white scale-x-0 group-focus-within:scale-x-100 transition-transform duration-500 origin-left"></div>
                 {errors.subject && <p className="text-red-500 text-xs mt-1 absolute top-full left-0">{errors.subject}</p>}
               </div>
 
+              {/* Row 4: Message */}
               <div className="relative group">
                 <div className="flex justify-between items-end mb-2 md:mb-4">
                   <Label
@@ -338,29 +502,25 @@ export default function ContactPage() {
                   onChange={handleChange}
                   rows={6}
                   required
-                  // MODIFIED: Changed text-xl to text-lg for mobile
                   className="bg-transparent border-0 border-b-2 border-neutral-900/20 dark:border-white/20 rounded-none text-sm md:text-xl font-light focus:border-neutral-900 dark:focus:border-white focus:ring-0 transition-all resize-none px-0 dark:placeholder:text-gray-500"
                   placeholder="Enter your message"
                   maxLength={1000}
                 />
-                <div className="absolute bottom-0 left-0 w-full h-px bg-white scale-x-0 group-focus-within:scale-x-100 transition-transform duration-500 origin-left"></div>
+                <div className="absolute bottom-0 left-0 w-full h-px bg-neutral-900 dark:bg-white scale-x-0 group-focus-within:scale-x-100 transition-transform duration-500 origin-left"></div>
                 {errors.message && <p className="text-red-500 text-xs mt-1 absolute top-full left-0">{errors.message}</p>}
               </div>
+
+              {/* Submit Button */}
               <div className="pt-4 md:pt-8">
                 <Button
                   type="submit"
                   size="lg"
                   disabled={isSubmitting}
                   onClick={handleSubmit}
-                  // h-10 (small size) -> md:h-16 (desktop size)
-                  // px-6 (small padding) -> md:px-16 (desktop padding)
-                  // text-xxs (smaller text) -> md:text-xs (desktop text)
                   className="group relative bg-neutral-900 dark:bg-white text-white dark:text-black h-10 px-6 text-[0.6rem] tracking-[0.3em] font-light uppercase rounded-none border-0 hover:bg-neutral-800 dark:hover:bg-neutral-200 transition-all duration-300 overflow-hidden md:h-16 md:px-16 md:text-xs"
                 >
                   <span className="relative z-10 flex items-center gap-2 md:gap-4">
-                    {/* Reduced mobile gap to gap-2, kept md:gap-4 */}
                     {isSubmitting ? "SENDING..." : "SUBMIT"}
-                    {/* Reduced icon size to h-3 w-3 for mobile, kept md:h-5 md:w-5 */}
                     <ArrowUpRight className="h-3 w-3 group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform md:h-5 md:w-5" />
                   </span>
                   <div className="absolute inset-0 border-2 border-white scale-0 group-hover:scale-100 transition-transform duration-500"></div>
@@ -370,12 +530,10 @@ export default function ContactPage() {
           </div>
 
           {/* Footer Social */}
-          {/* MODIFIED: Reduced mt and pt, changed to flex-col for mobile, and reduced gap-12 to gap-6 */}
           <div className="mt-16 md:mt-24 flex flex-col md:flex-row justify-between items-center gap-6 md:gap-8 border-t border-neutral-900/10 dark:border-neutral-100/10 pt-8 md:pt-12">
             <p className="text-sm text-neutral-500 tracking-wider">
               FOLLOW THE JOURNEY
             </p>
-            {/* MODIFIED: Reduced gap-12 to gap-6 for mobile social links */}
             <div className="flex gap-6 md:gap-12">
               <a
                 href="https://www.instagram.com/hansyaeggyart"
@@ -408,6 +566,6 @@ export default function ContactPage() {
           </div>
         </div>
       </div>
-    </div >
+    </div>
   );
 }

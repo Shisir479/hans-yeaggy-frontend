@@ -21,12 +21,8 @@ const PortraitCarousel: React.FC = () => {
   useEffect(() => {
     // Static images from public/potrait-image folder
     const staticData: Art[] = [
-      { _id: "1", image: "/potrait-image/bpafiiuzuix9em3lypig.jpg", category: "portrait", title: "Custom Portrait 1" },
-      { _id: "2", image: "/potrait-image/ylxo2f5orqi8hssveytc.jpg", category: "portrait", title: "Custom Portrait 2" },
-      { _id: "3", image: "/potrait-image/tgipwvvlwblrrd7rrnuv.jpg", category: "portrait", title: "Custom Portrait 3" },
-      { _id: "4", image: "/potrait-image/x2oxypbzh6hgjd2datxn.jpg", category: "portrait", title: "Custom Portrait 4" },
-      { _id: "5", image: "/potrait-image/ygetzk6y1hgqlseonmed.jpg", category: "portrait", title: "Custom Portrait 5" },
-      { _id: "6", image: "/potrait-image/sunglassboy.jpg", category: "portrait", title: "Custom Portrait 6" },
+      { _id: "1", image: "/potrait-image/20141111_114146-1.jpeg", category: "portrait", title: "Custom Portrait 1" },
+
     ];
     setArts(staticData);
     setIsLoading(false);

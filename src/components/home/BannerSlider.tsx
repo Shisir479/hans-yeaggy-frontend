@@ -26,7 +26,7 @@ const images = [
 const autoPlayInterval = 5000;
 const showIndicators = true;
 const showControls = true;
-const height = "h-[250px] md:h-screen";
+const height = "h-[250px] md:h-[700px]";
 
 const ArtCarousel: React.FC = () => {
   const { data, isLoading } = useGetSliderImagesQuery();
@@ -86,15 +86,15 @@ const ArtCarousel: React.FC = () => {
           <div
             key={image.id}
             className={`absolute inset-0 transition-all duration-700 ease-in-out ${index === currentIndex
-                ? "opacity-100 scale-100 z-10"
-                : "opacity-0 scale-105 z-0"
+              ? "opacity-100 scale-100 z-10"
+              : "opacity-0 scale-105 z-0"
               }`}
           >
             <Image
               src={image.src}
               alt={image.alt}
               fill
-              className=""
+              className=" object-cover"  // এটা যোগ করুন
               draggable={false}
               priority={index === 0}
             />

@@ -144,7 +144,7 @@ export default function FAQSection() {
                   I&apos;m here to help! Reach out and I&apos;ll get back to you within 24 hours.
                 </p>
                 <a
-                  href="#"
+                  href="/contact"
                   className="inline-block bg-white text-zinc-900 md:px-10 md:py-5 py-3 px-6 text-sm font-bold tracking-widest hover:bg-zinc-100 transition-all duration-300 transform hover:scale-105"
                 >
                   CONTACT ME

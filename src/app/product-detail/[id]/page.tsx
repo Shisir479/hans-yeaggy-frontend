@@ -1622,7 +1622,7 @@ export default function ProductDetailPage() {
                   )}
                 </div>
 
-                <div className="grid grid-cols-3 gap-2 mt-8 py-6 border-t border-gray-100 dark:border-zinc-800 text-center">
+                <div className="grid grid-cols-2 gap-2 mt-8 py-6 border-t border-gray-100 dark:border-zinc-800 text-center">
                   <div className="flex flex-col items-center gap-2">
                     <Box className="w-6 h-6 text-gray-400 dark:text-gray-600" />
                     <span className="text-[10px] font-semibold text-gray-600 dark:text-gray-400 uppercase">Fast Shipping</span>
@@ -1630,10 +1630,6 @@ export default function ProductDetailPage() {
                   <div className="flex flex-col items-center gap-2">
                     <ShieldCheck className="w-6 h-6 text-gray-400 dark:text-gray-600" />
                     <span className="text-[10px] font-semibold text-gray-600 dark:text-gray-400 uppercase">Premium Quality</span>
-                  </div>
-                  <div className="flex flex-col items-center gap-2">
-                    <RotateCcw className="w-6 h-6 text-gray-400 dark:text-gray-600" />
-                    <span className="text-[10px] font-semibold text-gray-600 dark:text-gray-400 uppercase">Easy Returns</span>
                   </div>
                 </div>
 

@@ -36,7 +36,7 @@ const PortraitCarousel: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center h-screen bg-gray-50">
+      <div className="flex items-center justify-center min-h-[500px] bg-gray-50 dark:bg-zinc-950">
         <div className="w-12 h-12 border-4 border-gray-900 border-t-transparent rounded-full animate-spin"></div>
       </div>
     );
@@ -44,9 +44,9 @@ const PortraitCarousel: React.FC = () => {
 
   if (error || portraitImages.length === 0) {
     return (
-      <div className="flex items-center justify-center h-screen bg-gray-50">
+      <div className="flex items-center justify-center min-h-[500px] bg-gray-50 dark:bg-zinc-950">
         <div className="text-center">
-          <p className="text-gray-700 text-xl">No portraits available</p>
+          <p className="text-gray-700 dark:text-zinc-300 text-xl">No portraits available</p>
           {error && <p className="text-gray-500 text-sm mt-2">{error.message}</p>}
         </div>
       </div>
@@ -55,14 +55,14 @@ const PortraitCarousel: React.FC = () => {
 
   return (
     <>
-      <div className="py-5 px-4 bg-gray-50 dark:bg-black min-h-screen transition-colors duration-300">
-        <div className="max-w-5xl mx-auto">
+      <div className="py-10 px-6 lg:py-12 lg:px-10 bg-[#f8f9fa] dark:bg-zinc-950 transition-colors duration-300 h-full flex flex-col">
+        <div className="max-w-5xl mx-auto w-full flex-1 flex flex-col">
           {/* Header */}
-          <div className="text-center mb-5">
-            <h2 className="text-3xl md:text-4xl font-light tracking-widest text-gray-900 dark:text-white uppercase transition-colors">
+          <div className="text-center mb-8">
+            <h2 className="text-3xl md:text-[32px] font-[300] tracking-[0.2em] text-[#1c2b4b] dark:text-white uppercase transition-colors">
               Portrait Gallery
             </h2>
-            <div className="w-20 h-px bg-gray-800 dark:bg-white mx-auto mt-3 transition-colors"></div>
+            <div className="w-16 h-[1px] bg-gray-400 dark:bg-white mx-auto mt-4 transition-colors"></div>
           </div>
 
           {/* Main Image */}

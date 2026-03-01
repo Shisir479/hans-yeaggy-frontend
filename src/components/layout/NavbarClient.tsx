@@ -77,6 +77,7 @@ const NavbarClient = () => {
 
   const menuItems = [
     { label: "GALLERY", href: "/gallery" },
+    { label: "Merch", href: "/merch" },
     { label: "ARTIST PRODUCTS", href: "/artsy-products" },
     { label: "ABOUT", href: "/about" },
     { label: "CONTACT", href: "/contact" },

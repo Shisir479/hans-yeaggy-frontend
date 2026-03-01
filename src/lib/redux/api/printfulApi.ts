@@ -18,6 +18,15 @@ export const printfulApi = createApi({
     getPrintfulCategories: builder.query({
       query: () => "/printful/catalog/categories",
     }),
+    getPrintfulStoreProducts: builder.query({
+      query: (params) => ({
+        url: "/printful/store-products/products",
+        params: params || {},
+      }),
+    }),
+    getPrintfulStoreProduct: builder.query({
+      query: (productId) => `/printful/store-products/products/${productId}`,
+    }),
     getPrintfulLayoutTemplates: builder.query({
       query: (productId) => `/printful/mockup-generator/templates/${productId}`,
     }),
@@ -48,6 +57,8 @@ export const {
   useGetPrintfulProductsQuery,
   useGetPrintfulProductQuery,
   useGetPrintfulCategoriesQuery,
+  useGetPrintfulStoreProductsQuery,
+  useGetPrintfulStoreProductQuery,
   useGetPrintfulLayoutTemplatesQuery,
   useCreatePrintfulMockupTaskMutation,
   useGetPrintfulMockupTaskResultQuery,

@@ -61,6 +61,15 @@ const ProductCart: React.FC = () => {
                     <p className="text-lg font-medium">
                       {item.name || item.productTitle || 'Unknown'}
                     </p>
+                    {item.variantDetails && item.variantDetails.length > 0 ? (
+                      <p className="text-sm text-gray-500">
+                        {item.variantDetails.map((detail) => `${detail.label}: ${detail.value}`).join(', ')}
+                      </p>
+                    ) : (
+                      <p className="text-sm text-gray-500 uppercase tracking-wide">
+                        {item.variant || "Original Piece"}
+                      </p>
+                    )}
                     <p className="text-gray-600">
                       ${isNaN(item.price) ? '0.00' : Number(item.price).toFixed(2)}
                     </p>

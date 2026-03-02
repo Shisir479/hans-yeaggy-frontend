@@ -2,38 +2,18 @@
 import React, { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import banner1 from "/public/Hansy-Banner.jpg";
 import { useGetSliderImagesQuery } from "@/lib/redux/api/settingsApi";
-
-const images = [
-  {
-    id: 1,
-    src: banner1,
-    alt: "Image 1",
-  },
-  {
-    id: 2,
-    src: "https://images.unsplash.com/photo-1588260540782-445cfdd2dad7?q=80&w=1173&auto=format&fit=crop&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D",
-    alt: "Image 2",
-  },
-  {
-    id: 3,
-    src: "https://images.unsplash.com/photo-1547891654-e66ed7ebb968?w=1600&h=600&fit=crop",
-    alt: "Image 3",
-  },
-];
-
 const autoPlayInterval = 5000;
 const showIndicators = true;
 const showControls = true;
-const height = "h-[250px] md:h-[700px]";
+const height = "h-[250px] md:h-[750px]";
 
 const ArtCarousel: React.FC = () => {
   const { data, isLoading } = useGetSliderImagesQuery();
   const sliderImages = data?.data?.sliderImages || [];
   const displayImages = sliderImages.length > 0
     ? sliderImages.map((src, index) => ({ id: index + 1, src, alt: `Slide ${index + 1}` }))
-    : images;
+    : [];
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);

@@ -96,38 +96,22 @@ export default function AboutSection() {
                 <div className="w-16 md:w-24 h-px bg-neutral-900 dark:bg-white mb-6 md:mb-6"></div>
               </div>
 
-              {/* NEW SHORTENED BIOGRAPHY CONTENT */}
-              <div className="space-y-5 text-base md:text-lg font-light leading-relaxed text-neutral-600 dark:text-neutral-400">
+              {/* SHORTENED BIOGRAPHY CONTENT */}
+              <div className="space-y-3 text-base md:text-lg font-light leading-relaxed text-neutral-600 dark:text-neutral-400">
                 <p>
-                  Captain Hans Yaeggy is a Guatemalan-born airline captain and
-                  watercolor artist whose work lives at the intersection of
-                  precision and wonder. Aviation taught him discipline and
-                  responsibility; watercolor allows him to preserve fleeting
-                  emotion—light, atmosphere, and the quiet details most people
-                  pass by.
+                  Captain Hans Yaeggy is a Guatemalan-born airline captain and watercolor artist whose work lives at the intersection of detail and wonder.
                 </p>
                 <p>
-                  Through years of flying and traveling, Hans has developed a
-                  signature approach: collecting moments from around the world
-                  not as souvenirs, but as stories captured in pigment—skies,
-                  coastlines, streets, and landscapes seen from unique
-                  perspectives.
+                  At sixteen, he discovered how color can hold what words often miss—emotion, atmosphere, and the quiet meaning of a moment.
                 </p>
                 <p>
-                  His journey began humbly in Guatemala City, where his father
-                  made his first flight lessons possible. As training and school
-                  expenses grew, Hans turned to watercolor—selling early
-                  paintings to help cover the next steps and keep moving toward
-                  his goal of becoming a professional.
+                  Years of flying and traveling shaped his signature approach: he collects places, as stories—streets, and landscapes translated into pigment with intention and restraint.
                 </p>
                 <p>
-                  Today, Hans continues to fly professionally while creating
-                  watercolors inspired by places around the world. Each piece
-                  captures the mood and cultural spirit of a moment—where time
-                  seems to pause and color moves with a quiet, dancing energy
-                  that speaks to the soul. His works are held in private
-                  collections worldwide and featured in select private
-                  exhibitions as distinctive, one-of-a-kind pieces.
+                  His journey began in Guatemala City, where his father made his first flight lessons possible. While learning aviation, Hans also began learning a second language—the language of watercolor—one that speaks directly to the soul and invites gratitude and awe.
+                </p>
+                <p>
+                  Today, he continues to fly professionally while creating watercolors inspired by the cultures and corners of the world. Each piece is designed to pause time for a heartbeat—capturing mood, movement, and a gentle energy that lingers. His works are held in private collections and shared through select private exhibitions as distinctive, one-of-a-kind pieces.
                 </p>
               </div>
             </div>

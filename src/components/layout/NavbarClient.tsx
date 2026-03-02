@@ -65,7 +65,7 @@ const NavbarClient = () => {
 
   // 1. Define Shop Art sub-routes to check for active state
   const shopArtRoutes = [
-    "/contemporary",
+    "/urban",
     "/abstract-designs",
     "/custom-portrait",
   ];
@@ -123,7 +123,7 @@ const NavbarClient = () => {
                 <ul className="grid gap-3 p-6 w-96 bg-white dark:bg-gray-950 border shadow-xl">
                   {shopArtRoutes.map((route, index) => {
                     // Mapping titles manually since array above is just strings
-                    const titles = ["Contemporary", "Abstract & Designs", "Custom Portraits"];
+                    const titles = ["Urban", "Abstract & Designs", "Custom Portraits"];
                     return (
                       <li key={route}>
                         <Link href={route} legacyBehavior passHref>

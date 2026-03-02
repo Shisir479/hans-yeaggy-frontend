@@ -33,7 +33,7 @@ export default function ContemporaryArtGallery() {
   // =========================================
   // 🔹 Filter: Only "Contemporary" gallery
   // =========================================
-  const GALLERY_TITLE = "Contemporary";
+  const GALLERY_TITLE = "Urban";
 
   const filteredImages = images.filter((img) =>
     (img.personal_gallery_title ?? "").trim().toLowerCase() ===
@@ -58,7 +58,7 @@ export default function ContemporaryArtGallery() {
     _id: img.guid,
     title: img.title,
     image: img.public_preview_uri || img.public_thumbnail_uri || "",
-    category: "contemporary",
+    category: "urban",
   }));
 
   if (isLoading) return <LoadingSpinner />;

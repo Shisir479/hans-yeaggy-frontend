@@ -34,7 +34,7 @@ export default function MobileMenu() {
   const isActive = (href: string) => pathname === href;
 
   const shopArtLinks = [
-    { href: "/contemporary", label: "CONTEMPORARY" },
+    { href: "/urban", label: "URBAN" },
     { href: "/abstract-designs", label: "ABSTRACT & DESIGNS" },
     { href: "/custom-portrait", label: "CUSTOM PORTRAITS" },
   ];

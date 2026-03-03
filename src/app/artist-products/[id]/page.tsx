@@ -120,7 +120,7 @@ export default function ArtsyProductDetailPage() {
             <div className="flex h-screen flex-col items-center justify-center space-y-4 bg-white dark:bg-black text-center">
                 <h2 className="text-xl text-zinc-800 dark:text-zinc-200">Product not found</h2>
                 <Link
-                    href="/artsy-products"
+                    href="/artist-products"
                     className="text-sm font-bold underline hover:text-[#1f4d25] dark:hover:text-green-400 dark:text-zinc-400"
                 >
                     Back to Collection
@@ -149,14 +149,14 @@ export default function ArtsyProductDetailPage() {
                 <div className="flex items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400">
                     <Link href="/" className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">Home</Link>
                     <span>/</span>
-                    <Link href="/artsy-products" className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">Artist Products</Link>
+                    <Link href="/artist-products" className="hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors">Artist Products</Link>
                     <span>/</span>
                     <span className="text-zinc-900 dark:text-zinc-100 font-bold truncate max-w-[200px]">{product.title}</span>
                 </div>
             </div>
 
-            <div className="container mx-auto px-4 lg:px-8">
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16">
+            <div className="max-w-5xl mx-auto px-4 md:px-8">
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-12 md:gap-20">
 
                     {/* --- Left: Image --- */}
                     <div className="relative">
@@ -205,7 +205,7 @@ export default function ArtsyProductDetailPage() {
 
                         {/* Actions */}
                         <div className="space-y-6 mb-8 border-b border-zinc-100 dark:border-zinc-800 pb-8">
-                            <div className="flex flex-wrap items-center gap-4">
+                            <div className=" gap-4">
                                 {/* Quantity */}
                                 <div className="flex items-center border border-zinc-300 dark:border-zinc-700 h-12 w-32">
                                     <button onClick={handleDecrement} className="px-4 h-full flex items-center justify-center hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-colors text-zinc-600 dark:text-zinc-300 border-r border-zinc-200 dark:border-zinc-700">
@@ -227,20 +227,19 @@ export default function ArtsyProductDetailPage() {
                                 </div>
 
                                 {/* Buttons */}
-                                <div className="flex gap-4 flex-1 min-w-[300px]">
+                                <div className="flex gap-4 flex-1  mt-4">
                                     <Button
                                         onClick={handleAddToCart}
                                         className={`${THEME_GREEN} ${HOVER_GREEN} text-white dark:text-black h-12 w-full text-sm font-bold uppercase tracking-widest   shadow-sm`}
                                     >
                                         Add to Cart
                                     </Button>
-                                    <Button
-                                        variant="outline"
+                                    <button
                                         onClick={handleWishlistToggle}
-                                        className={`h-12 w-12 flex items-center justify-center border-zinc-300 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-none ${isWithlisted ? "text-red-500 border-red-200 bg-red-50" : "text-zinc-600 dark:text-zinc-300"}`}
+                                        className={`h-12 w-14 border border-zinc-300 dark:border-zinc-700 flex items-center justify-center border-zinc-300 dark:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800 rounded-none ${isWithlisted ? "text-red-500 border-red-200 bg-red-50" : "text-zinc-600 dark:text-zinc-300"}`}
                                     >
-                                        <Heart className={`w-5 h-5 ${isWithlisted ? "fill-current" : ""}`} />
-                                    </Button>
+                                        <Heart className={`w-6 h-6 ${isWithlisted ? "fill-current" : ""}`} />
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -254,15 +253,6 @@ export default function ArtsyProductDetailPage() {
                             <div className="flex gap-2">
                                 <span className="font-bold text-zinc-800 dark:text-zinc-200">Category:</span>
                                 <span className="capitalize">{typeof product.category === "object" ? product.category?.name : product.category}</span>
-                            </div>
-                            <div className="flex gap-2 items-center mt-4">
-                                <span className="font-bold text-zinc-800 dark:text-zinc-200">Share:</span>
-                                <div className="flex gap-3 text-zinc-400 dark:text-zinc-500 ml-1">
-                                    <Facebook className="w-4 h-4 hover:text-[#1877F2] cursor-pointer transition-colors" />
-                                    <Twitter className="w-4 h-4 hover:text-[#1DA1F2] cursor-pointer transition-colors" />
-                                    <Linkedin className="w-4 h-4 hover:text-[#0A66C2] cursor-pointer transition-colors" />
-                                    <Share2 className="w-4 h-4 hover:text-zinc-800 dark:hover:text-white cursor-pointer transition-colors" />
-                                </div>
                             </div>
                         </div>
                     </div>

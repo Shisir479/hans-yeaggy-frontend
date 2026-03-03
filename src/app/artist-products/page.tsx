@@ -346,10 +346,10 @@ export default function ArtsyProductsPage() {
   // Helper to determine grid class
   const getGridClass = () => {
     switch (gridCols) {
-      case 2: return "grid-cols-1 sm:grid-cols-2";
-      case 3: return "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3";
-      case 4: return "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
-      default: return "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
+      case 2: return "grid-cols-2";
+      case 3: return "grid-cols-2 lg:grid-cols-3";
+      case 4: return "grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
+      default: return "grid-cols-2 lg:grid-cols-3 xl:grid-cols-4";
     }
   };
 
@@ -448,7 +448,7 @@ export default function ArtsyProductsPage() {
         {filteredProducts.length === 0 ? (
           <div className="text-center py-32 text-zinc-400 italic">No products found for this category.</div>
         ) : (
-          <div className={`grid gap-8 ${getGridClass()}`}>
+          <div className={`grid gap-3 sm:gap-6 lg:gap-8 ${getGridClass()}`}>
             {paginatedProducts.map((product: any) => {
               // Dynamic Discount Calculation
               const originalPrice = product.price || product.sellingPrice;
@@ -458,81 +458,85 @@ export default function ArtsyProductsPage() {
                 : 0;
 
               return (
-                <div key={product._id} className="group relative border border-zinc-100 dark:border-zinc-800 bg-white dark:bg-zinc-900 transition-all duration-300 h-full flex flex-col hover:border-zinc-200 dark:hover:border-zinc-700">
+                <div key={product._id} className="group relative border border-zinc-100 dark:border-zinc-800 bg-white dark:bg-zinc-900 transition-all duration-300 h-full flex flex-col hover:border-zinc-200 dark:hover:border-zinc-700 ">
 
-                  {/* Discount Badge - Dynamic */}
+                  {/* Discount Badge */}
                   {hasDiscount && (
-                    <div className={`absolute top-4 left-4 z-20 ${THEME_GREEN} text-white text-[11px] font-bold h-11 w-11 flex items-center justify-center shadow-md`}>
+                    <div className="absolute top-2 left-2 sm:top-3 sm:left-3 z-20 bg-[#ff3b6a] text-white text-[10px] sm:text-xs font-bold px-2 py-1 rounded-sm shadow-sm">
                       -{discountPercentage}%
                     </div>
                   )}
 
                   {/* Image Area */}
-                  <Link href={`/artsy-products/${product._id}`} className="block relative h-[280px] w-full p-6 overflow-hidden bg-white dark:bg-zinc-800/50">
-                    {product.image ? (
-                      <img
-                        src={product.image}
-                        alt={product.title}
-                        className="w-full h-full object-contain transition-transform duration-500 ease-in-out"
+                  <div className="relative h-[200px] sm:h-[280px] w-full bg-zinc-50 dark:bg-zinc-800/50">
+                    <Link href={`/artist-products/${product._id}`} className="block w-full h-full p-6 overflow-hidden">
+                      {product.image ? (
+                        <img
+                          src={product.image}
+                          alt={product.title}
+                          className="w-full h-full object-contain"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-zinc-300 dark:text-zinc-600 italic">No Image</div>
+                      )}
+                    </Link>
+
+                    {/* Wishlist Button (Bottom Right over Image) */}
+                    <button
+                      onClick={(e) => handleWishlistToggle(e, product)}
+                      className={`hover:text-[#ff3b6a]  absolute bottom-2 right-2 sm:bottom-3 sm:right-3 z-30 w-9 h-9 md:w-10 md:h-10 bg-white dark:bg-zinc-800 shadow-md rounded-full flex items-center justify-center transition-colors hover:scale-105 ${wishlistData?.data?.some((item: any) => String(item.productId) === String(product._id)) ? 'text-[#ff3b6a]' : 'text-zinc-500'}`}
+                      title="Wishlist"
+                    >
+                      <Heart
+                        className={`w-[20px] h-[20px]  ${wishlistData?.data?.some((item: any) => String(item.productId) === String(product._id)) ? 'fill-current' : ''}`}
                       />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center bg-zinc-50 dark:bg-zinc-800 text-zinc-300 dark:text-zinc-600 italic">No Image</div>
-                    )}
+                    </button>
 
-                    {/* Hover Icons Strip */}
-                    <div className="absolute bottom-4 left-0 right-0 flex justify-center gap-3 opacity-100 translate-y-0 lg:opacity-0 lg:translate-y-4 lg:group-hover:opacity-100 lg:group-hover:translate-y-0 transition-all duration-500 z-30">
-                      <div className="bg-white p-1.5  shadow-lg border border-zinc-100 flex gap-2">
-                        <button
-                          onClick={(e) => handleAddToCartClick(e, product)}
-                          className="p-2.5 hover:bg-zinc-100 text-zinc-600 hover:text-zinc-900 transition-colors"
-                          title="Add to Cart"
-                        >
-                          <ShoppingCart className="w-4 h-4" />
-                        </button>
-                        <div className="w-[1px] bg-zinc-200 h-6 get-centered self-center"></div>
-                        <button
-                          onClick={(e) => handleQuickView(e, product)}
-                          className="p-2.5  hover:bg-zinc-100 text-zinc-600 hover:text-zinc-900 transition-colors"
-                          title="Quick View"
-                        >
-                          <Search className="w-4 h-4" />
-                        </button>
-                        <div className="w-[1px] bg-zinc-200 h-6 get-centered self-center"></div>
-                        <button
-                          onClick={(e) => handleWishlistToggle(e, product)}
-                          className={`p-2.5 transition-colors ${wishlistData?.data?.some((item: any) => String(item.productId) === String(product._id))
-                            ? "text-red-500 hover:bg-red-50"
-                            : "text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900"
-                            }`}
-                          title="Wishlist"
-                        >
-                          <Heart
-                            className={`w-4 h-4 ${wishlistData?.data?.some((item: any) => String(item.productId) === String(product._id))
-                              ? "fill-current"
-                              : ""
-                              }`}
-                          />
-                        </button>
-                      </div>
-                    </div>
-                  </Link>
+                    {/* Quick View Button for Desktop */}
+                    <button
+                      onClick={(e) => handleQuickView(e, product)}
+                      className="absolute top-3 right-3 z-30 w-9 h-9 md:w-10 md:h-10 bg-white/50 backdrop-blur-sm shadow-md rounded-full flex items-center justify-center transition-colors opacity-0 group-hover:opacity-100 hidden sm:flex text-zinc-600 hover:text-black"
+                      title="Quick View"
+                    >
+                      <Search className="w-[18px] h-[18px]" />
+                    </button>
+                  </div>
 
-                  {/* Content */}
-                  <div className="px-4 pb-6 pt-2 text-center flex-1 flex flex-col justify-end">
-                    <h3 className="text-[15px] font-medium text-zinc-800 dark:text-zinc-200 mb-1.5 line-clamp-2 min-h-[44px] leading-snug group-hover:text-[#1f4d25] dark:group-hover:text-green-400 transition-colors">
+                  {/* Content Area */}
+                  <div className="p-3 sm:p-5 text-left flex-1 flex flex-col relative pb-4 sm:pb-6">
+                    <h3 className="text-[12px] sm:text-[15px] font-medium text-zinc-800 dark:text-zinc-200 mb-1 lg:mb-1.5 line-clamp-2 leading-snug pr-8 sm:pr-12 group-hover:text-[#1f4d25] dark:group-hover:text-green-400 transition-colors">
                       <Link href={`/artsy-products/${product._id}`}>
                         {product.title}
                       </Link>
                     </h3>
-                    <p className="text-xs text-zinc-400 mb-3 uppercase tracking-wide">
+
+                    {/* Added small Save text matching design if has discount */}
+                    {hasDiscount && (
+                      <div className="flex bg-[#1ba458] text-white text-[9px] sm:text-[10px] w-fit px-1.5 py-0.5 rounded-sm font-semibold mb-2 items-center gap-1">
+                        <span>Save</span>
+                        <span>${(originalPrice - product.sellingPrice).toFixed(0)}</span>
+                      </div>
+                    )}
+
+                    <p className="text-[10px] sm:text-xs text-zinc-400 mb-4 sm:mb-6 uppercase tracking-wide truncate pr-12">
                       {typeof product.category === "object" ? product.category?.name : product.category || "Art Material"}
                     </p>
-                    <div className="flex items-center justify-center gap-3">
+
+                    <div className="flex items-center gap-2 mt-auto">
+                      <span className={`${TEXT_GREEN} font-bold text-sm sm:text-xl`}>${product.sellingPrice}</span>
                       {hasDiscount && (
-                        <span className="text-sm text-zinc-400 dark:text-zinc-500 line-through font-light">${originalPrice}</span>
+                        <span className="text-[10px] sm:text-[13px] text-zinc-400 dark:text-zinc-500 line-through font-light">${originalPrice}</span>
                       )}
-                      <span className={`${TEXT_GREEN} font-bold text-lg`}>${product.sellingPrice}</span>
                     </div>
+
+                    {/* Dark Cart Button (Bottom Right) */}
+                    <button
+                      onClick={(e) => handleAddToCartClick(e, product)}
+                      className="absolute bottom-2 right-2 sm:bottom-4 sm:right-4 w-9 h-9 md:w-12 md:h-12 bg-[#222222] hover:bg-black text-white rounded-full flex items-center justify-center transition-transform hover:scale-105 focus:scale-95 shadow-lg"
+                      title="Add to Cart"
+                    >
+                      <ShoppingCart className="w-4 h-4 md:w-[22px] md:h-[22px]" />
+                    </button>
                   </div>
                 </div>
               );

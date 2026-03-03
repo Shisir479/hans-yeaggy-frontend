@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useEffect } from "react";
 import Image from "next/image";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Loader2, ArrowLeft, ShoppingBag, Heart } from "lucide-react";
 import { useGetPrintfulStoreProductQuery } from "@/lib/redux/api/printfulApi";
 import { useAppDispatch, useAppSelector } from "@/lib/redux/hooks";
@@ -20,6 +20,7 @@ export default function ProductDetailPage() {
     const params = useParams();
     const id = params.id as string;
     const router = useRouter();
+    const searchParams = useSearchParams();
     const dispatch = useAppDispatch();
     const { openSidebar } = useCartSidebar();
 
@@ -45,10 +46,14 @@ export default function ProductDetailPage() {
 
     const wishlistItem = useMemo(() => {
         if (!wishlistData?.data || !Array.isArray(wishlistData.data)) return null;
+
+        // Find if this specific variant is in wishlist
+        const expectedProductId = selectedVariantId ? `${targetProductId}_${selectedVariantId}` : targetProductId;
+
         return wishlistData.data.find(
-            (item: any) => String(item.productId) === String(targetProductId)
+            (item: any) => String(item.productId) === String(expectedProductId)
         );
-    }, [wishlistData, targetProductId]);
+    }, [wishlistData, targetProductId, selectedVariantId]);
 
     const isWithlisted = !!wishlistItem;
 
@@ -67,9 +72,9 @@ export default function ProductDetailPage() {
                 toast.success("Removed from wishlist");
             } else {
                 const payload = {
-                    productId: targetProductId,
+                    productId: `${targetProductId}_${selectedVariant.id}`,
                     productType: "printful",
-                    productName: syncProduct.name,
+                    productName: selectedVariant.name || syncProduct.name,
                     productImage: displayImage || "",
                     productPrice: parseFloat(selectedVariant.retail_price) || 0,
                 };
@@ -82,9 +87,18 @@ export default function ProductDetailPage() {
         }
     };
 
-    // Set default selected variant to the cheapest option
+    // Set default selected variant: try URL param first, then cheapest option
     useEffect(() => {
         if (syncVariants.length > 0 && selectedVariantId === null) {
+            const variantParam = searchParams.get("variant");
+            if (variantParam) {
+                const matchedVariant = syncVariants.find((v: any) => String(v.id) === variantParam);
+                if (matchedVariant) {
+                    setSelectedVariantId(matchedVariant.id);
+                    return;
+                }
+            }
+
             const minPriceVariant = [...syncVariants].sort((a: any, b: any) => {
                 const priceA = parseFloat(a.retail_price) || 0;
                 const priceB = parseFloat(b.retail_price) || 0;
@@ -92,7 +106,7 @@ export default function ProductDetailPage() {
             })[0];
             setSelectedVariantId(minPriceVariant.id);
         }
-    }, [syncVariants, selectedVariantId]);
+    }, [syncVariants, selectedVariantId, searchParams]);
 
     const selectedVariant = useMemo(() => {
         return syncVariants.find((v: any) => v.id === selectedVariantId) || syncVariants[0];
@@ -283,12 +297,12 @@ export default function ProductDetailPage() {
                                 </button>
                                 <button
                                     onClick={handleWishlistToggle}
-                                    className={`w-12 h-12 flex items-center justify-center border-2 transition-colors duration-300 shadow-sm ${isWithlisted
+                                    className={`md:w-12 w-10 md:h-12 h-10 flex items-center justify-center border-2 transition-colors duration-300 shadow-sm ${isWithlisted
                                         ? "border-red-500 text-red-500 bg-red-50 dark:bg-red-500/10"
                                         : "border-black dark:border-white text-black dark:text-white hover:bg-black hover:text-white dark:hover:bg-white dark:hover:text-black"
                                         }`}
                                 >
-                                    <Heart className="w-5 h-5" fill={isWithlisted ? "currentColor" : "none"} />
+                                    <Heart className="md:w-5 w-4 md:h-5 h-4" fill={isWithlisted ? "currentColor" : "none"} />
                                 </button>
                             </div>
 

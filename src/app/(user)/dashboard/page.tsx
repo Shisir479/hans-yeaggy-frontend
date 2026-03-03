@@ -538,6 +538,13 @@ export default function DashboardPage() {
 
                     if (item.productType === 'artsy') {
                       href = `/artsy-products/${item.productId}`;
+                    } else if (item.productType === 'printful') {
+                      if (item.productId && item.productId.includes('_')) {
+                        const [pid, variantId] = item.productId.split('_');
+                        href = `/products/${pid}?variant=${variantId}`;
+                      } else {
+                        href = `/products/${item.productId}`;
+                      }
                     } else {
                       const [guid, ...rest] = item.productId.split('_');
                       const sku = rest.join('_');

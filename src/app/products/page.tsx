@@ -87,7 +87,7 @@ export default function ProductsPage() {
                         <p className="text-neutral-500 dark:text-neutral-400 font-light">No products found matching your search.</p>
                     </div>
                 ) : (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
+                    <div className="grid grid-cols-2 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-8">
                         {filteredProducts.map((product: any) => (
                             <Link key={product.id} href={`/products/${product.id}`} className="group block">
                                 <div className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-none shadow-sm transition-all duration-300 hover:shadow-xl hover:-translate-y-1 overflow-hidden h-full flex flex-col">
@@ -97,7 +97,7 @@ export default function ProductsPage() {
                                                 src={product.thumbnail_url}
                                                 alt={product.name}
                                                 fill
-                                                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                                                sizes="(max-width: 768px) 50vw, (max-width: 1200px) 33vw, 25vw"
                                                 className="object-cover group-hover:scale-105 transition-transform duration-500"
                                             />
                                         ) : (
@@ -106,21 +106,21 @@ export default function ProductsPage() {
                                             </div>
                                         )}
                                     </div>
-                                    <div className="p-5 flex-1 flex flex-col justify-between">
+                                    <div className="p-2.5 sm:p-5 flex-1 flex flex-col justify-between">
                                         <div>
-                                            <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 mb-2 line-clamp-2 uppercase tracking-wide group-hover:text-black dark:group-hover:text-white transition-colors">
+                                            <h3 className="text-[11px] sm:text-sm font-bold text-zinc-900 dark:text-zinc-100 mb-1 sm:mb-2 line-clamp-2 uppercase tracking-wide group-hover:text-black dark:group-hover:text-white transition-colors">
                                                 {product.name}
                                             </h3>
                                         </div>
-                                        <div className="mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800 flex justify-between items-end">
-                                            <div className="flex flex-col gap-1.5">
-                                                <span className="text-xs text-zinc-500 font-medium">
+                                        <div className="mt-2 sm:mt-4 pt-2 sm:pt-4 border-t border-zinc-100 dark:border-zinc-800">
+                                            <div className="flex flex-col gap-0.5 sm:gap-1.5">
+                                                <span className="text-[10px] sm:text-xs text-zinc-500 font-medium">
                                                     {product.variants} Variants
                                                 </span>
                                                 <ProductPrice productId={product.id} />
                                             </div>
-                                            <span className="text-xs font-bold uppercase tracking-wider text-black dark:text-white group-hover:underline underline-offset-4 mb-4">
-                                                View Product
+                                            <span className="mt-2 block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-black dark:text-white group-hover:underline underline-offset-4">
+                                                View Product →
                                             </span>
                                         </div>
                                     </div>

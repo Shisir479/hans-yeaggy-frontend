@@ -95,7 +95,7 @@ const NavbarClient = () => {
             src="/hansyeaggy-logo.png"
             alt="Hans Yeaggy"
             width={140}
-            height={140}
+            height={45}
             className="object-contain dark:invert"
           />
         </Link>

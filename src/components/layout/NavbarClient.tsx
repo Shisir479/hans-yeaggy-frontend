@@ -35,7 +35,6 @@ import {
 import MobileMenu from "@/components/layout/MobileMenu";
 
 const borderColor = "border-gray-200 dark:border-gray-800";
-const iconColor = "text-gray-600 dark:text-gray-300";
 
 const NavbarClient = () => {
   const dispatch = useAppDispatch();
@@ -65,7 +64,7 @@ const NavbarClient = () => {
 
   // 1. Define Shop Art sub-routes to check for active state
   const shopArtRoutes = [
-    "/urban",
+    "/contemporary",
     "/abstract-designs",
     "/custom-portrait",
   ];
@@ -86,7 +85,7 @@ const NavbarClient = () => {
 
   return (
     <div
-      className={`sticky top-0 z-50 bg-background/80 backdrop-blur-md border-b ${borderColor} shadow-sm`}
+      className={`sticky top-0 z-50 bg-white/80 dark:bg-black/80 backdrop-blur-md border-b ${borderColor} shadow-sm`}
     >
       <div className="container mx-auto py-2 md:px-4 px-2 flex items-center justify-between">
 
@@ -123,7 +122,7 @@ const NavbarClient = () => {
                 <ul className="grid gap-3 p-6 w-96 bg-white dark:bg-gray-950 border shadow-xl">
                   {shopArtRoutes.map((route, index) => {
                     // Mapping titles manually since array above is just strings
-                    const titles = ["Urban", "Abstract & Designs", "Custom Portraits"];
+                    const titles = ["Contemporary", "Abstract & Designs", "Custom Portraits"];
                     return (
                       <li key={route}>
                         <Link href={route} legacyBehavior passHref>

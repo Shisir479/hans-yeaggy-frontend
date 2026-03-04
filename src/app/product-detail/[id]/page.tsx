@@ -893,14 +893,14 @@ export default function ProductDetailPage() {
                   </div>
                 </div>
 
-                <div className="pt-6 mt-4 space-y-4">
+                <div className=" space-y-6">
 
                   {/* Quantity Selector */}
-                  <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-4 mb-4">
                     <span className="text-sm font-bold uppercase text-gray-500 dark:text-gray-400">
                       Quantity
                     </span>
-                    <div className="flex items-center border border-gray-300 dark:border-zinc-700 h-10 w-32 bg-white dark:bg-zinc-800 rounded-sm">
+                    <div className="flex items-center border border-gray-300 dark:border-zinc-700 h-11 w-32 bg-white dark:bg-zinc-800 ">
                       <button
                         onClick={handleDecrement}
                         className="px-3 h-full flex items-center justify-center hover:bg-gray-100 dark:hover:bg-zinc-700 transition-colors text-gray-600 dark:text-gray-300 border-r border-gray-200 dark:border-zinc-700"
@@ -928,12 +928,12 @@ export default function ProductDetailPage() {
                   </div>
 
                   <button
-                    className="w-full md:h-14 h-12 md:text-lg font-bold uppercase tracking-wide bg-black dark:bg-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                    className="w-full  h-12 md:text-lg font-bold uppercase tracking-wide bg-black dark:bg-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                     disabled={!finalProduct}
                     onClick={handleAddToCart}
                   >
                     {finalProduct
-                      ? `Add to Cart - $${finalProduct.total_price.toFixed(2)}`
+                      ? `Add to Cart `
                       : "Select Options"}
                   </button>
 

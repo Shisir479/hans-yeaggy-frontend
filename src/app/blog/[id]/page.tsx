@@ -1,6 +1,6 @@
 "use client";
 
-import { useGetBlogByIdQuery, useGetBlogsQuery } from "@/lib/redux/api/blogApi";
+import { useGetBlogByIdQuery, useGetPublishedBlogsQuery } from "@/lib/redux/api/blogApi";
 import { ArrowLeft, Share2, Facebook, Twitter, Linkedin } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -16,7 +16,7 @@ export default function BlogDetailPage() {
     });
 
     // Fetch suggested blogs for the bottom section
-    const { data: suggestedBlogs } = useGetBlogsQuery({ limit: 4, status: 'published' });
+    const { data: suggestedBlogs } = useGetPublishedBlogsQuery({ limit: 4 });
 
     const { scrollYProgress } = useScroll();
     const scaleX = useSpring(scrollYProgress, {

@@ -1,0 +1,62 @@
+commit 1dc2729f238f0c5f3d69eca9bff7d39fe9c86729
+Author: Shisir479 <mamun-35-479@diu.edu.bd>
+Date:   Tue Mar 3 19:54:16 2026 +0600
+
+    fix wishlist for printfull and change some design on single product page
+
+diff --git a/src/lib/redux/api/baseApi.ts b/src/lib/redux/api/baseApi.ts
+index ddfb8f6..462953b 100644
+--- a/src/lib/redux/api/baseApi.ts
++++ b/src/lib/redux/api/baseApi.ts
+@@ -1,19 +1,39 @@
+-import { createApi, fetchBaseQuery } from '@reduxjs/toolkit/query/react';
++import { createApi, fetchBaseQuery, BaseQueryFn, FetchArgs, FetchBaseQueryError } from '@reduxjs/toolkit/query/react';
+ import { RootState } from '../store';
++import { logoutUser } from '../slices/authSlice';
++
++const baseQuery = fetchBaseQuery({
++  baseUrl: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api',
++  credentials: 'include',
++  prepareHeaders: (headers, { getState }) => {
++    const token = (getState() as RootState).auth.token;
++    if (token) {
++      headers.set('Authorization', `Bearer ${token}`);
++    }
++    return headers;
++  },
++});
++
++const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (
++  args,
++  api,
++  extraOptions
++) => {
++  const result = await baseQuery(args, api, extraOptions);
++  
++  if (result.error && result.error.status === 401) {
++    api.dispatch(logoutUser());
++    if (typeof window !== 'undefined') {
++      window.location.href = '/login';
++    }
++  }
++  
++  return result;
++};
+ 
+ export const baseApi = createApi({
+   reducerPath: 'api',
+-  baseQuery: fetchBaseQuery({
+-    baseUrl: process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api',
+-    credentials: 'include',
+-    prepareHeaders: (headers, { getState }) => {
+-      const token = (getState() as RootState).auth.token;
+-      if (token) {
+-        headers.set('Authorization', `Bearer ${token}`);
+-      }
+-      return headers;
+-    },
+-  }),
++  baseQuery: baseQueryWithReauth,
+   tagTypes: ['Products', 'Orders', 'Blog', 'ArtsyProduct', 'Wishlist', 'Settings'],
+   endpoints: () => ({}),
+ });

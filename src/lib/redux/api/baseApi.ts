@@ -22,9 +22,19 @@ const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQue
   const result = await baseQuery(args, api, extraOptions);
   
   if (result.error && result.error.status === 401) {
+    // Clear user session from Redux
     api.dispatch(logoutUser());
+
+    // Only redirect to login forcefully if the user is on a protected route.
+    // Otherwise, just let them browse the public page as a logged-out user.
     if (typeof window !== 'undefined') {
-      window.location.href = '/login';
+      const protectedRoutes = ['/dashboard', '/profile', '/checkout', '/orders'];
+      const currentPath = window.location.pathname;
+      
+      const isProtectedRoute = protectedRoutes.some(route => currentPath.startsWith(route));
+      if (isProtectedRoute) {
+        window.location.href = `/login?redirect=${encodeURIComponent(currentPath)}`;
+      }
     }
   }
   

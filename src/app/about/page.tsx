@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Award, Palette, Users, Globe, ArrowUpRight } from "lucide-react";
+import { Award, Palette, Users, Globe, ArrowUpRight, Eye, PenTool, Sparkles, Compass, Heart } from "lucide-react";
 
 export default function AboutSection() {
   const [hoveredStat, setHoveredStat] = useState<string | null>(null);
@@ -117,46 +117,46 @@ export default function AboutSection() {
             </div>
           </div>
 
-          {/* Stats Section */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-px bg-neutral-900/10 dark:bg-neutral-100/10 mb-16 md:mb-32">
-            {stats.map((stat) => (
-              <div
-                key={stat.id}
-                // MODIFIED: Reduced p-12 to p-6 for mobile
-                className="relative bg-white dark:bg-black p-6 md:p-12 group cursor-pointer overflow-hidden"
-                onMouseEnter={() => setHoveredStat(stat.id)}
-                onMouseLeave={() => setHoveredStat(null)}
-              >
-                <div
-                  className={`absolute inset-0 border-2 border-neutral-900 dark:border-white transition-all duration-500 ${hoveredStat === stat.id
-                    ? "scale-100 opacity-100"
-                    : "scale-95 opacity-0"
-                    }`}
-                ></div>
-                <div className="relative z-10 text-center">
-                  <div className="flex justify-center mb-4 md:mb-6">
-                    {/* MODIFIED: Reduced icon container size */}
-                    <div className="w-10 h-10 md:w-12 md:h-12 border-2 border-neutral-900 dark:border-white rounded-full flex items-center justify-center group-hover:rotate-180 transition-transform duration-500">
-                      <stat.icon className="h-4 w-4 md:h-5 md:w-5" />
-                    </div>
-                  </div>
-                  {/* MODIFIED: Reduced text-5xl to text-3xl for mobile */}
-                  <div className="text-3xl md:text-5xl font-extralight mb-2 md:mb-3">
-                    {stat.number}
-                  </div>
-                  <div className="text-xs tracking-[0.3em] uppercase text-neutral-500">
-                    {stat.label}
-                  </div>
-                </div>
-                <div
-                  className="absolute bottom-0 left-0 w-full h-px bg-neutral-900 dark:bg-white origin-left transition-all duration-500"
-                  style={{
-                    transform:
-                      hoveredStat === stat.id ? "scaleX(1)" : "scaleX(0)",
-                  }}
-                ></div>
+          {/* Redesigned Vision, Creation, Connection Section - Compact Version */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 mb-16 md:mb-32">
+            {/* Vision Card */}
+            <div className="group relative bg-white dark:bg-black p-8 md:p-10 transition-all duration-500 hover:bg-neutral-50 dark:hover:bg-neutral-900/40 border border-neutral-100 dark:border-neutral-900 shadow-sm hover:shadow-md">
+              <div className="absolute top-6 right-6 text-neutral-400 dark:text-neutral-800 group-hover:text-neutral-500 dark:group-hover:text-neutral-700 group-hover:scale-110 transition-all duration-700 opacity-60">
+                <Eye size={64} strokeWidth={0.5} />
               </div>
-            ))}
+              <span className="text-[9px] tracking-[0.4em] uppercase text-neutral-400 mb-6 block font-medium">01 — Purpose</span>
+              <h3 className="text-2xl font-extralight mb-6 tracking-widest uppercase">Vision</h3>
+              <div className="w-8 h-[1px] bg-neutral-900 dark:bg-white mb-8 group-hover:w-16 transition-all duration-700 ease-in-out"></div>
+              <p className="text-sm md:text-base font-light leading-relaxed text-neutral-600 dark:text-neutral-400 italic relative z-10">
+                “Every painting begins in reverence — an echo of God, the Great Creator, expressed through light, color, and meaning.”
+              </p>
+            </div>
+
+            {/* Creation Card */}
+            <div className="group relative bg-white dark:bg-black p-8 md:p-10 transition-all duration-500 hover:bg-neutral-50 dark:hover:bg-neutral-900/40 border border-neutral-100 dark:border-neutral-900 shadow-sm hover:shadow-md">
+              <div className="absolute top-6 right-6 text-neutral-400 dark:text-neutral-800 group-hover:text-neutral-500 dark:group-hover:text-neutral-700 group-hover:scale-110 transition-all duration-700 opacity-60">
+                <Palette size={64} strokeWidth={0.5} />
+              </div>
+              <span className="text-[9px] tracking-[0.4em] uppercase text-neutral-400 mb-6 block font-medium">02 — Process</span>
+              <h3 className="text-2xl font-extralight mb-6 tracking-widest uppercase">Creation</h3>
+              <div className="w-8 h-[1px] bg-neutral-900 dark:bg-white mb-8 group-hover:w-16 transition-all duration-700 ease-in-out"></div>
+              <p className="text-sm md:text-base font-light leading-relaxed text-neutral-600 dark:text-neutral-400 italic relative z-10">
+                “Captures the mood of a moment and carries its emotion through color — so the painting speaks directly to your soul.”
+              </p>
+            </div>
+
+            {/* Connection Card */}
+            <div className="group relative bg-white dark:bg-black p-8 md:p-10 transition-all duration-500 hover:bg-neutral-50 dark:hover:bg-neutral-900/40 border border-neutral-100 dark:border-neutral-900 shadow-sm hover:shadow-md">
+              <div className="absolute top-6 right-6 text-neutral-400 dark:text-neutral-800 group-hover:text-neutral-500 dark:group-hover:text-neutral-700 group-hover:scale-110 transition-all duration-700 opacity-60">
+                <Heart size={64} strokeWidth={0.5} />
+              </div>
+              <span className="text-[9px] tracking-[0.4em] uppercase text-neutral-400 mb-6 block font-medium">03 — Impact</span>
+              <h3 className="text-2xl font-extralight mb-6 tracking-widest uppercase">Connection</h3>
+              <div className="w-8 h-[1px] bg-neutral-900 dark:bg-white mb-8 group-hover:w-16 transition-all duration-700 ease-in-out"></div>
+              <p className="text-sm md:text-base font-light leading-relaxed text-neutral-600 dark:text-neutral-400 italic relative z-10">
+                “Art becomes real when color slips past the eyes and finds the spirit — when light and shadow whisper in a language without words.”
+              </p>
+            </div>
           </div>
 
           {/* Philosophy Section */}
@@ -181,48 +181,11 @@ export default function AboutSection() {
             </div>
           </div>
 
-          {/* Approach Section */}
-          <div className="mt-16 md:mt-32 grid grid-cols-1 md:grid-cols-3 gap-8 md:gap-12">
-            <div className="space-y-6">
-              {/* MODIFIED: Reduced size of circle and text for mobile */}
-              <div className="w-12 h-12 md:w-16 md:h-16 border-2 border-neutral-900 dark:border-white rounded-full flex items-center justify-center text-xl md:text-2xl font-extralight">
-                01
-              </div>
-              {/* MODIFIED: Reduced text-2xl to text-xl for mobile */}
-              <h3 className="text-xl md:text-2xl font-extralight">Vision</h3>
-              <p className="text-neutral-600 dark:text-neutral-400 font-light leading-relaxed text-sm md:text-base">
-                Every project begins with understanding the deeper meaning and
-                emotion we want to convey through the artwork.
-              </p>
-            </div>
-
-            <div className="space-y-6">
-              {/* MODIFIED: Reduced size of circle and text for mobile */}
-              <div className="w-12 h-12 md:w-16 md:h-16 border-2 border-neutral-900 dark:border-white rounded-full flex items-center justify-center text-xl md:text-2xl font-extralight">
-                02
-              </div>
-              {/* MODIFIED: Reduced text-2xl to text-xl for mobile */}
-              <h3 className="text-xl md:text-2xl font-extralight">Creation</h3>
-              <p className="text-neutral-600 dark:text-neutral-400 font-light leading-relaxed text-sm md:text-base">
-                Through meticulous technique and intuitive expression, I bring
-                concepts to life with authenticity and precision.
-              </p>
-            </div>
-
-            <div className="space-y-6">
-              {/* MODIFIED: Reduced size of circle and text for mobile */}
-              <div className="w-12 h-12 md:w-16 md:h-16 border-2 border-neutral-900 dark:border-white rounded-full flex items-center justify-center text-xl md:text-2xl font-extralight">
-                03
-              </div>
-              {/* MODIFIED: Reduced text-2xl to text-xl for mobile */}
-              <h3 className="text-xl md:text-2xl font-extralight">
-                Connection
-              </h3>
-              <p className="text-neutral-600 dark:text-neutral-400 font-light leading-relaxed text-sm md:text-base">
-                The true completion of art happens when it resonates with the
-                viewer, creating a lasting emotional impact.
-              </p>
-            </div>
+          {/* Final Connection Quote */}
+          <div className="mt-16 md:mt-32 max-w-4xl mx-auto text-center border-t border-neutral-200 dark:border-neutral-800 pt-16">
+            <p className="text-xl md:text-2xl font-extralight leading-relaxed text-neutral-700 dark:text-neutral-300 italic px-4">
+              "Connection happens when light and shadow whisper in a language without words, and something inside the viewer is gently, permanently moved."
+            </p>
           </div>
         </div>
       </div>

@@ -152,6 +152,7 @@ export default function ProductDetailPage() {
     media: "",
     style: "",
     collection: "",
+    frameSize: "",
     frame: "",
     baseMat: "",
     glazing: "",
@@ -175,6 +176,7 @@ export default function ProductDetailPage() {
           media: getVal("media") || "",
           style: getVal("style") || "",
           collection: getVal("collection") || "",
+          frameSize: getVal("frame size") || "",
           frame: getVal("frame") || "",
           baseMat: getVal("base mat") || "",
           glazing: getVal("glazing") || "",
@@ -194,6 +196,7 @@ export default function ProductDetailPage() {
           media: getVal("media") || "",
           style: getVal("style") || "",
           collection: getVal("collection") || "",
+          frameSize: getVal("frame size") || "",
           frame: getVal("frame") || "",
           baseMat: getVal("base mat") || "",
           glazing: getVal("glazing") || "",
@@ -217,7 +220,7 @@ export default function ProductDetailPage() {
     return sourceProducts.filter((product) => {
       return Object.entries(criteria).every(([key, value]) => {
         if (!value) return true;
-        const labelKey = key === "baseMat" ? "base mat" : key;
+        const labelKey = key === "baseMat" ? "base mat" : key === "frameSize" ? "frame size" : key;
         return product.labels.some(
           (label) => label.key === labelKey && label.value === value
         );
@@ -225,97 +228,71 @@ export default function ProductDetailPage() {
     });
   };
 
-  // --- Cascading Product Pools ---
+  // --- Cascading Product Pools & Dynamic Options ---
   const allProducts = useMemo(() => image?.products || [], [image]);
 
-  const productsAfterType = useMemo(
-    () =>
-      selections.type ? getFilteredProducts(allProducts, { type: selections.type }) : [],
-    [allProducts, selections.type]
-  );
+  const allTypes = useMemo(() => getUniqueValues("type", allProducts), [allProducts]);
+  const productsAfterType = useMemo(() => {
+    if (allTypes.length === 0) return allProducts;
+    return selections.type ? getFilteredProducts(allProducts, { type: selections.type }) : [];
+  }, [allProducts, selections.type, allTypes]);
 
-  const productsAfterMedia = useMemo(
-    () =>
-      selections.media
-        ? getFilteredProducts(productsAfterType, { media: selections.media })
-        : [],
-    [productsAfterType, selections.media]
-  );
+  const allMedia = useMemo(() => getUniqueValues("media", productsAfterType), [productsAfterType]);
+  const productsAfterMedia = useMemo(() => {
+    if (allMedia.length === 0) return productsAfterType;
+    return selections.media ? getFilteredProducts(productsAfterType, { media: selections.media }) : [];
+  }, [productsAfterType, selections.media, allMedia]);
 
-  const productsAfterStyle = useMemo(
-    () =>
-      selections.style
-        ? getFilteredProducts(productsAfterMedia, { style: selections.style })
-        : [],
-    [productsAfterMedia, selections.style]
-  );
+  const allStyles = useMemo(() => getUniqueValues("style", productsAfterMedia), [productsAfterMedia]);
+  const productsAfterStyle = useMemo(() => {
+    if (allStyles.length === 0) return productsAfterMedia;
+    return selections.style ? getFilteredProducts(productsAfterMedia, { style: selections.style }) : [];
+  }, [productsAfterMedia, selections.style, allStyles]);
 
-  const productsAfterCollection = useMemo(
-    () =>
-      selections.collection
-        ? getFilteredProducts(productsAfterStyle, { collection: selections.collection })
-        : [],
-    [productsAfterStyle, selections.collection]
-  );
+  const allCollections = useMemo(() => getUniqueValues("collection", productsAfterStyle), [productsAfterStyle]);
+  const productsAfterCollection = useMemo(() => {
+    if (allCollections.length === 0) return productsAfterStyle;
+    return selections.collection ? getFilteredProducts(productsAfterStyle, { collection: selections.collection }) : [];
+  }, [productsAfterStyle, selections.collection, allCollections]);
 
-  const productsAfterFrame = useMemo(
-    () =>
-      selections.frame
-        ? getFilteredProducts(productsAfterCollection, { frame: selections.frame })
-        : [],
-    [productsAfterCollection, selections.frame]
-  );
+  const allFrameSizes = useMemo(() => getUniqueValues("frame size", productsAfterCollection), [productsAfterCollection]);
+  const productsAfterFrameSize = useMemo(() => {
+    if (allFrameSizes.length === 0) return productsAfterCollection;
+    return selections.frameSize ? getFilteredProducts(productsAfterCollection, { frameSize: selections.frameSize }) : [];
+  }, [productsAfterCollection, selections.frameSize, allFrameSizes]);
 
-  const productsAfterBaseMat = useMemo(
-    () =>
-      selections.baseMat
-        ? getFilteredProducts(productsAfterFrame, { baseMat: selections.baseMat })
-        : [],
-    [productsAfterFrame, selections.baseMat]
-  );
+  const allFrames = useMemo(() => getUniqueValues("frame", productsAfterFrameSize), [productsAfterFrameSize]);
+  const productsAfterFrame = useMemo(() => {
+    if (allFrames.length === 0) return productsAfterFrameSize;
+    return selections.frame ? getFilteredProducts(productsAfterFrameSize, { frame: selections.frame }) : [];
+  }, [productsAfterFrameSize, selections.frame, allFrames]);
+
+  const allBaseMats = useMemo(() => getUniqueValues("base mat", productsAfterFrame), [productsAfterFrame]);
+  const productsAfterBaseMat = useMemo(() => {
+    if (allBaseMats.length === 0) return productsAfterFrame;
+    return selections.baseMat ? getFilteredProducts(productsAfterFrame, { baseMat: selections.baseMat }) : [];
+  }, [productsAfterFrame, selections.baseMat, allBaseMats]);
+  console.log("productsAfterBaseMat", productsAfterBaseMat);
+
+  const allGlazings = useMemo(() => getUniqueValues("glazing", productsAfterBaseMat), [productsAfterBaseMat]);
 
   const filteredProducts = useMemo(() => {
     if (!image?.products) return [];
     return getFilteredProducts(image.products, selections);
   }, [image, selections]);
 
-  // --- Dynamic Options ---
-  const allTypes = useMemo(() => getUniqueValues("type", allProducts), [allProducts]);
-  const allMedia = useMemo(
-    () => getUniqueValues("media", productsAfterType),
-    [productsAfterType]
-  );
-  const allStyles = useMemo(
-    () => getUniqueValues("style", productsAfterMedia),
-    [productsAfterMedia]
-  );
-  const allCollections = useMemo(
-    () => getUniqueValues("collection", productsAfterStyle),
-    [productsAfterStyle]
-  );
-  const allFrames = useMemo(
-    () => getUniqueValues("frame", productsAfterCollection),
-    [productsAfterCollection]
-  );
-  const allBaseMats = useMemo(
-    () => getUniqueValues("base mat", productsAfterFrame),
-    [productsAfterFrame]
-  );
-  const allGlazings = useMemo(
-    () => getUniqueValues("glazing", productsAfterBaseMat),
-    [productsAfterBaseMat]
-  );
-
   const handleDropdownChange = useCallback((field: string, value: string) => {
     setSelections((prev) => {
       const newSelections = { ...prev, [field]: value };
       if (field === "type")
-        return { ...newSelections, media: "", style: "", collection: "", frame: "", baseMat: "", glazing: "" };
+        return { ...newSelections, media: "", style: "", collection: "", frameSize: "", frame: "", baseMat: "", glazing: "" };
       if (field === "media")
-        return { ...newSelections, style: "", collection: "", frame: "", baseMat: "", glazing: "" };
+        return { ...newSelections, style: "", collection: "", frameSize: "", frame: "", baseMat: "", glazing: "" };
       if (field === "style")
-        return { ...newSelections, collection: "", frame: "", baseMat: "", glazing: "" };
+        return { ...newSelections, collection: "", frameSize: "", frame: "", baseMat: "", glazing: "" };
       if (field === "collection")
+        return { ...newSelections, frameSize: "", frame: "", baseMat: "", glazing: "" };
+      if (field === "frameSize")
         return { ...newSelections, frame: "", baseMat: "", glazing: "" };
       if (field === "frame") return { ...newSelections, baseMat: "", glazing: "" };
       if (field === "baseMat") return { ...newSelections, glazing: "" };
@@ -457,8 +434,8 @@ export default function ProductDetailPage() {
         value: finalProduct.product_size
           ? `${finalProduct.product_size.width}x${finalProduct.product_size.height}`
           : finalProduct.labels.find((l) => l.key === "collection")?.value ||
-            selections.collection ||
-            "Standard",
+          selections.collection ||
+          "Standard",
       },
       {
         label: "Finishing",
@@ -593,11 +570,10 @@ export default function ProductDetailPage() {
                 className={`flex flex-col md:p-2 items-center gap-3 group ${!finalProduct ? "opacity-30 cursor-not-allowed pointer-events-none" : ""}`}
               >
                 <div
-                  className={`p-2 border-2 ${
-                    isWithlisted
-                      ? "bg-red-50 border-red-500 text-red-500"
-                      : "border-gray-900 dark:border-zinc-100 text-gray-900 dark:text-zinc-100 group-hover:bg-gray-900 dark:group-hover:bg-zinc-100 group-hover:text-white dark:group-hover:text-black"
-                  } transition-all duration-300 shadow-sm`}
+                  className={`p-2 border-2 ${isWithlisted
+                    ? "bg-red-50 border-red-500 text-red-500"
+                    : "border-gray-900 dark:border-zinc-100 text-gray-900 dark:text-zinc-100 group-hover:bg-gray-900 dark:group-hover:bg-zinc-100 group-hover:text-white dark:group-hover:text-black"
+                    } transition-all duration-300 shadow-sm`}
                 >
                   <Heart
                     size={24}
@@ -606,9 +582,8 @@ export default function ProductDetailPage() {
                   />
                 </div>
                 <span
-                  className={`text-xs uppercase tracking-wide font-bold ${
-                    isWithlisted ? "text-red-500" : "text-gray-900 dark:text-zinc-100"
-                  } group-hover:underline transition-colors duration-300`}
+                  className={`text-xs uppercase tracking-wide font-bold ${isWithlisted ? "text-red-500" : "text-gray-900 dark:text-zinc-100"
+                    } group-hover:underline transition-colors duration-300`}
                 >
                   {isWithlisted ? "Saved" : "Favorites"}
                 </span>
@@ -836,6 +811,24 @@ export default function ProductDetailPage() {
 
                   {/* Framing Options */}
                   <div className="space-y-4">
+                    {allFrameSizes.length > 0 && (
+                      <div className="space-y-1.5">
+                        <Label className="text-xs uppercase font-bold text-gray-500 dark:text-gray-400">
+                          Frame Size
+                        </Label>
+                        <select
+                          value={selections.frameSize}
+                          onChange={(e) => handleDropdownChange("frameSize", e.target.value)}
+                          className="w-full h-10 px-3 py-2 bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700  text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-white dark:text-white"
+                        >
+                          <option value="" disabled>Select Size</option>
+                          {allFrameSizes.map((o) => (
+                            <option key={o} value={o}>{o}</option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+
                     {allFrames.length > 0 && (
                       <div className="space-y-1.5">
                         <Label className="text-xs uppercase font-bold text-gray-500 dark:text-gray-400">
@@ -844,7 +837,7 @@ export default function ProductDetailPage() {
                         <select
                           value={selections.frame}
                           onChange={(e) => handleDropdownChange("frame", e.target.value)}
-                          className="w-full h-12 px-3 py-2 bg-white dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-white dark:text-white"
+                          className="w-full h-12 px-3 py-2 bg-white dark:bg-zinc-900 border border-gray-300 dark:border-zinc-700  text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-white dark:text-white"
                         >
                           <option value="" disabled>Choose Frame</option>
                           {allFrames.map((o) => (
@@ -863,7 +856,7 @@ export default function ProductDetailPage() {
                           <select
                             value={selections.baseMat}
                             onChange={(e) => handleDropdownChange("baseMat", e.target.value)}
-                            className="w-full h-10 px-3 py-2 bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-white dark:text-white"
+                            className="w-full h-10 px-3 py-2 bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700  text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-white dark:text-white"
                           >
                             <option value="" disabled>None</option>
                             {allBaseMats.map((o) => (
@@ -880,7 +873,7 @@ export default function ProductDetailPage() {
                           <select
                             value={selections.glazing}
                             onChange={(e) => handleDropdownChange("glazing", e.target.value)}
-                            className="w-full h-10 px-3 py-2 bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-white dark:text-white"
+                            className="w-full h-10 px-3 py-2 bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-white dark:text-white"
                           >
                             <option value="" disabled>None</option>
                             {allGlazings.map((o) => (

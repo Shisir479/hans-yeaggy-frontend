@@ -128,7 +128,7 @@ export default function AboutSection() {
               <h3 className="text-2xl font-extralight mb-6 tracking-widest uppercase">Vision</h3>
               <div className="w-8 h-[1px] bg-neutral-900 dark:bg-white mb-8 group-hover:w-16 transition-all duration-700 ease-in-out"></div>
               <p className="text-sm md:text-base font-light leading-relaxed text-neutral-600 dark:text-neutral-400 italic relative z-10">
-                “Every painting begins in reverence — an echo of God, the Great Creator, expressed through light, color, and meaning.”
+                &ldquo;Every painting begins in reverence — an echo of God, the Great Creator, expressed through light, color, and meaning.&rdquo;
               </p>
             </div>
 
@@ -141,7 +141,7 @@ export default function AboutSection() {
               <h3 className="text-2xl font-extralight mb-6 tracking-widest uppercase">Creation</h3>
               <div className="w-8 h-[1px] bg-neutral-900 dark:bg-white mb-8 group-hover:w-16 transition-all duration-700 ease-in-out"></div>
               <p className="text-sm md:text-base font-light leading-relaxed text-neutral-600 dark:text-neutral-400 italic relative z-10">
-                “Captures the mood of a moment and carries its emotion through color — so the painting speaks directly to your soul.”
+                &ldquo;Captures the mood of a moment and carries its emotion through color — so the painting speaks directly to your soul.&rdquo;
               </p>
             </div>
 
@@ -154,7 +154,7 @@ export default function AboutSection() {
               <h3 className="text-2xl font-extralight mb-6 tracking-widest uppercase">Connection</h3>
               <div className="w-8 h-[1px] bg-neutral-900 dark:bg-white mb-8 group-hover:w-16 transition-all duration-700 ease-in-out"></div>
               <p className="text-sm md:text-base font-light leading-relaxed text-neutral-600 dark:text-neutral-400 italic relative z-10">
-                “Art becomes real when color slips past the eyes and finds the spirit — when light and shadow whisper in a language without words.”
+                &ldquo;Art becomes real when color slips past the eyes and finds the spirit — when light and shadow whisper in a language without words.&rdquo;
               </p>
             </div>
           </div>
@@ -184,7 +184,7 @@ export default function AboutSection() {
           {/* Final Connection Quote */}
           <div className="mt-16 md:mt-32 max-w-4xl mx-auto text-center border-t border-neutral-200 dark:border-neutral-800 pt-16">
             <p className="text-xl md:text-2xl font-extralight leading-relaxed text-neutral-700 dark:text-neutral-300 italic px-4">
-              "Connection happens when light and shadow whisper in a language without words, and something inside the viewer is gently, permanently moved."
+              &ldquo;Connection happens when light and shadow whisper in a language without words, and something inside the viewer is gently, permanently moved.&rdquo;
             </p>
           </div>
         </div>

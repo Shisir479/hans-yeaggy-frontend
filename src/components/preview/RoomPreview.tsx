@@ -43,7 +43,7 @@ export default function WallPreviewTool({ isOpen, onClose, productImage }: Props
   const [selectedCategory, setSelectedCategory] = useState("Living Room");
   const [selectedRoom, setSelectedRoom] = useState(ROOM_DATABASE[0]);
   const [wallColor, setWallColor] = useState("#f5f5f0");
-  const [selectedSize, setSelectedSize] = useState(FRAME_SIZES[0]);
+  const [selectedSize, setSelectedSize] = useState(FRAME_SIZES[3]);
   const [customRoom, setCustomRoom] = useState<string | null>(null);
 
   const [activeDropdown, setActiveDropdown] = useState<"color" | "size" | "room" | null>(null);

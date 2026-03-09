@@ -62,12 +62,15 @@ interface PageImage {
     products: Product[];
 }
 
-// Helper Function
 const getUniqueValues = (key: string, products: Product[]): string[] => {
     const values = new Set<string>();
+    const key_lower = key.toLowerCase();
     products.forEach((product) => {
         product.labels.forEach((label) => {
-            if (label.key === key) values.add(label.value);
+            const lk_lower = label.key.toLowerCase();
+            if (lk_lower === key_lower || lk_lower.replace(/\s/g, '') === key_lower.replace(/\s/g, '')) {
+                values.add(label.value);
+            }
         });
     });
     return Array.from(values);
@@ -152,12 +155,22 @@ export default function ProductDetailClient({ initialImage }: { initialImage: Pa
             }
         }
 
-        // Default Fallback: Select the first product
+        // Default Fallback: Select the product with the minimum price (Starting From)
         if (image.products && image.products.length > 0) {
-            const firstProduct = image.products[0];
-            if (firstProduct && !selections.type && !selections.media) {
-                const getVal = (k: string) =>
-                    firstProduct.labels.find((l: LabelType) => l.key === k)?.value || "";
+            // Find the cheapest product
+            const cheapestProduct = [...image.products].sort((a, b) => {
+                const priceA = a.total_price || a.per_item_price || (a as any).price || 0;
+                const priceB = b.total_price || b.per_item_price || (b as any).price || 0;
+                return priceA - priceB;
+            })[0];
+
+            if (cheapestProduct && !selections.type && !selections.media) {
+                const getVal = (k: string) => {
+                    const k_lower = k.toLowerCase();
+                    return cheapestProduct.labels.find((l: LabelType) =>
+                        l.key.toLowerCase() === k_lower || l.key.toLowerCase().replace(/\s/g, '') === k_lower.replace(/\s/g, '')
+                    )?.value || "";
+                };
                 setSelections({
                     type: getVal("type") || "",
                     media: getVal("media") || "",
@@ -179,7 +192,6 @@ export default function ProductDetailClient({ initialImage }: { initialImage: Pa
     const handleIncrement = () => setQuantity((prev) => prev + 1);
     const handleDecrement = () => setQuantity((prev) => (prev > 1 ? prev - 1 : 1));
 
-    // Helper to filter products
     const getFilteredProducts = (
         sourceProducts: Product[],
         criteria: Partial<typeof selections>
@@ -187,10 +199,12 @@ export default function ProductDetailClient({ initialImage }: { initialImage: Pa
         return sourceProducts.filter((product) => {
             return Object.entries(criteria).every(([key, value]) => {
                 if (!value) return true;
-                const labelKey = key === "baseMat" ? "base mat" : key === "frameSize" ? "frame size" : key;
-                return product.labels.some(
-                    (label) => label.key === labelKey && label.value === value
-                );
+                const labelKey = (key === "baseMat" ? "base mat" : key === "frameSize" ? "frame size" : key).toLowerCase();
+                return product.labels.some((label) => {
+                    const lk_lower = label.key.toLowerCase();
+                    return (lk_lower === labelKey || lk_lower.replace(/\s/g, '') === labelKey.replace(/\s/g, '')) &&
+                        label.value === value;
+                });
             });
         });
     };
@@ -642,7 +656,7 @@ export default function ProductDetailClient({ initialImage }: { initialImage: Pa
                             {finalProduct ? (
                                 <div className="flex flex-col">
                                     <span className="text-3xl font-bold text-gray-900 dark:text-white">
-                                        ${finalProduct.total_price.toFixed(2)}
+                                        ${(finalProduct.total_price || (finalProduct as any).price || 0).toFixed(2)}
                                     </span>
                                     <span className="text-xs text-green-600 dark:text-green-400 font-medium">
                                         In Stock • Ready to Ship

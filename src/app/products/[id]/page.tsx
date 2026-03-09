@@ -6,7 +6,7 @@ import ProductClient from "./ProductClient";
 async function getProductData(id: string) {
     try {
         const response = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/printful/store-products/products/${id}`, {
-            next: { revalidate: 3600 }, // Cache for 1 hour
+            cache: "no-store",
         });
 
         if (!response.ok) {

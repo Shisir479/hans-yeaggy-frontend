@@ -50,7 +50,7 @@ export const finerworksApi = createApi({
         body: {
           library,
           page_number: page,
-          per_page: 10,
+          per_page: 100, // Increased to 100 for better coverage
           // 3. Pass the flag to the API
           list_products: list_products, 
         },

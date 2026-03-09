@@ -19,10 +19,10 @@ async function getFinerworksImage(id: string) {
       body: JSON.stringify({
         library,
         page_number: 1,
-        per_page: 20, // Fetch first 20 images
+        per_page: 100, // Increased to find the GUID across more items
         list_products: true,
       }),
-      next: { revalidate: 3600 }, // Cache for 1 hour
+      cache: "no-store", // Disable caching to show newly added Finerworks products immediately
     });
 
     if (!response.ok) return null;

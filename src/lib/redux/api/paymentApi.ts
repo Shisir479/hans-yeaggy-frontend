@@ -52,6 +52,13 @@ export const paymentApi = baseApi.injectEndpoints({
         body: { body: data, ...data },
       }),
     }),
+    calculateShipping: build.mutation({
+      query: (data) => ({
+        url: "/payment/orders/calculate-shipping",
+        method: "POST",
+        body: data,
+      }),
+    }),
   }),
 });
 
@@ -63,4 +70,5 @@ export const {
   useGetOrderByIdQuery,
   useCreateStripePaymentMutation,
   useCreatePayPalOrderMutation,
+  useCalculateShippingMutation,
 } = paymentApi;

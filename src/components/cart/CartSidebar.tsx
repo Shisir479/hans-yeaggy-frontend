@@ -195,12 +195,6 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                         <div className="flex flex-col gap-3">
                           <button
                             onClick={() => {
-                              if (!user) {
-                                toast.error("Please login first to place order");
-                                onClose();
-                                router.push("/login");
-                                return;
-                              }
                               onClose();
                               openCheckout();
                             }}
@@ -216,12 +210,6 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
 
                           <button
                             onClick={() => {
-                              if (!user) {
-                                toast.error("Please login first to place order");
-                                onClose();
-                                router.push("/login");
-                                return;
-                              }
                               onClose();
                               router.push("/checkout");
                             }}

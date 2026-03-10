@@ -24,8 +24,9 @@ import {
     Mail,
     Heart,
     X,
+    Zap,
+    ArrowRight,
 } from "lucide-react";
-import OrderForm from "@/components/features/OrderForm";
 import LivePreviewARModal from "@/components/preview/LivePreviewARModal";
 import WallPreviewTool from "@/components/preview/RoomPreview";
 import GlassMagnifier from "@/components/ui/glass-magnifier";
@@ -51,6 +52,9 @@ interface Product {
     image_url_1?: string;
     total_price: number;
     per_item_price: number;
+    product_guid?: string;
+    variant_id?: string;
+    external_variant_id?: string;
 }
 
 interface PageImage {
@@ -439,6 +443,9 @@ export default function ProductDetailClient({ initialImage }: { initialImage: Pa
             productType: "finerworks",
             quantity: quantity,
             variantDetails: variantDetails,
+            product_guid: finalProduct.product_guid,
+            variant_id: finalProduct.variant_id,
+            external_variant_id: finalProduct.external_variant_id,
         };
 
         dispatch(addToCart(cartProduct));
@@ -682,12 +689,7 @@ export default function ProductDetailClient({ initialImage }: { initialImage: Pa
                                         Back
                                     </Button>
                                 </div>
-                                <OrderForm
-                                    productSKU={finalProduct.sku}
-                                    Price={finalProduct.total_price}
-                                    productTitle={finalProduct.name}
-                                    onCancel={() => setOrderForm(false)}
-                                />
+                                
                             </div>
                         ) : (
                             <div className="space-y-6 flex-grow">
@@ -886,7 +888,7 @@ export default function ProductDetailClient({ initialImage }: { initialImage: Pa
                                     </div>
 
                                     <button
-                                        className="w-full  h-12 md:text-lg font-bold uppercase tracking-wide bg-black dark:bg-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                        className="w-full h-12 md:text-lg font-bold uppercase tracking-wide bg-black dark:bg-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                                         disabled={!finalProduct}
                                         onClick={handleAddToCart}
                                     >

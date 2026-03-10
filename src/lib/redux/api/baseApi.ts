@@ -28,7 +28,7 @@ const baseQueryWithReauth: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQue
     // Only redirect to login forcefully if the user is on a protected route.
     // Otherwise, just let them browse the public page as a logged-out user.
     if (typeof window !== 'undefined') {
-      const protectedRoutes = ['/dashboard', '/profile', '/checkout', '/orders'];
+      const protectedRoutes = ['/dashboard', '/profile', '/orders'];
       const currentPath = window.location.pathname;
       
       const isProtectedRoute = protectedRoutes.some(route => currentPath.startsWith(route));

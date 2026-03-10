@@ -2,16 +2,17 @@
 
 import { useState, Fragment, useEffect } from "react";
 import { Dialog, Transition } from "@headlessui/react";
-import { X, CreditCard, Smartphone } from "lucide-react";
-import { useAppSelector, useAppDispatch } from "@/lib/redux/hooks";
-import { clearCart } from "@/lib/redux/slices/cartSlice";
-import { useCreateOrderMutation, useCreatePayPalOrderMutation, useCreateStripePaymentMutation } from "@/lib/redux/api/paymentApi";
+import { useCreateOrderMutation, useCreatePayPalOrderMutation, useCreateStripePaymentMutation, useCalculateShippingMutation } from "@/lib/redux/api/paymentApi";
 import { toast } from "react-hot-toast";
+import { Loader2, X, CreditCard, Smartphone } from "lucide-react";
+import { Country, State } from "country-state-city";
 
 // Stripe Imports
 import { loadStripe } from "@stripe/stripe-js";
 import { Elements, CardElement, useStripe, useElements } from "@stripe/react-stripe-js";
 import { useRouter } from "next/navigation";
+import { useAppSelector, useAppDispatch } from "@/lib/redux/hooks";
+import { clearCart } from "@/lib/redux/slices/cartSlice";
 
 // Initialize Stripe (Replace with your Publishable Key)
 const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY || "pk_test_TYooMQauvdEDq54NiTphI7jx");
@@ -43,9 +44,11 @@ function CheckoutForm({ onClose }: { onClose: () => void }) {
     city: "",
     state: "",
     zip: "",
-    country: "",
+    country: "US",
     email: "",
   });
+  const [phoneError, setPhoneError] = useState("");
+  const [zipError, setZipError] = useState("");
 
   useEffect(() => {
     if (user) {
@@ -61,15 +64,100 @@ function CheckoutForm({ onClose }: { onClose: () => void }) {
   const [createOrder, { isLoading: isCreatingOrder }] = useCreateOrderMutation();
   const [createPayPalOrder, { isLoading: isPayPalLoading }] = useCreatePayPalOrderMutation();
   const [createStripePayment, { isLoading: isStripeLoading }] = useCreateStripePaymentMutation();
+  const [calculateShipping, { isLoading: isCalculatingShipping }] = useCalculateShippingMutation();
+  const [shippingResult, setShippingResult] = useState<any>(null);
 
-  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+  useEffect(() => {
+    const triggerShippingCalc = async () => {
+      if (formData.country && formData.zip && formData.address && cart.length > 0) {
+        try {
+          const orderItems = cart.map((item: any) => ({
+            productType: item.productType || "artsy",
+            quantity: item.quantity,
+            specifications: {
+              sku: item.sku,
+              product_guid: item.product_guid || item.id || item._id,
+              variant_id: item.variant_id || item.selectedOptions?.variant_id,
+              external_variant_id: item.external_variant_id || item.selectedOptions?.external_variant_id,
+            }
+          }));
+
+          console.log("Triggering shipping calculation", {
+            items: orderItems,
+            shippingAddress: {
+              addressLine1: formData.address,
+              city: formData.city,
+              state: formData.state,
+              postalCode: formData.zip,
+              country: formData.country,
+            }
+          });
+
+          const res = await calculateShipping({
+            items: orderItems,
+            shippingAddress: {
+              addressLine1: formData.address,
+              city: formData.city,
+              state: formData.state,
+              postalCode: formData.zip,
+              country: formData.country,
+            }
+          }).unwrap();
+
+          console.log("Shipping calculation response:", res);
+
+          if (res.success) {
+            setShippingResult(res.data);
+          }
+        } catch (err) {
+          console.error("Shipping calc error", err);
+        }
+      }
+    };
+
+    const debounce = setTimeout(triggerShippingCalc, 1000);
+    return () => clearTimeout(debounce);
+  }, [formData.country, formData.state, formData.city, formData.zip, formData.address, cart, calculateShipping]);
+
+  const totalShipping = shippingResult?.totalShipping || 0;
+  const finalTotal = orderTotal + totalShipping;
+
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
+    const { name, value } = e.target;
+
+    if (name === "phone") {
+      const cleaned = value.replace(/\D/g, "");
+      if (cleaned.length > 0 && cleaned.length < 10) {
+        setPhoneError("Phone must be 10 digits");
+      } else if (cleaned.length > 11) {
+        setPhoneError("Phone is too long");
+      } else {
+        setPhoneError("");
+      }
+    }
+
+    if (name === "zip") {
+      const cleaned = value.replace(/\s/g, "");
+      const isZip = /^\d{5}(-\d{4})?$/.test(cleaned);
+      if (cleaned.length > 0 && !isZip) {
+        setZipError("Enter valid 5-digit Zip");
+      } else {
+        setZipError("");
+      }
+    }
+
+    setFormData({ ...formData, [name]: value });
   };
 
   const handlePlaceOrder = async () => {
     // Basic validation
     if (!formData.firstName || !formData.lastName || !formData.email || !formData.phone || !formData.address || !formData.city || !formData.state || !formData.zip || !formData.country) {
       toast.error("Please fill in all required fields");
+      return;
+    }
+
+    if (phoneError || zipError) {
+      toast.error(phoneError || zipError);
       return;
     }
 
@@ -242,14 +330,30 @@ function CheckoutForm({ onClose }: { onClose: () => void }) {
                   name="phone"
                   value={formData.phone}
                   onChange={handleInputChange}
-                  className="w-full border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm focus:border-black dark:focus:border-white focus:outline-none focus:ring-0 transition-colors !rounded-none appearance-none shadow-none"
-                  placeholder="Phone Number"
+                  className={`w-full border ${phoneError ? 'border-red-500' : 'border-zinc-300 dark:border-zinc-700'} bg-transparent px-3 py-2 text-sm focus:border-black dark:focus:border-white focus:outline-none focus:ring-0 transition-colors !rounded-none appearance-none shadow-none`}
+                  placeholder="123-456-7890"
                 />
+                {phoneError && <p className="text-[9px] text-red-500 mt-1 font-bold">{phoneError}</p>}
               </div>
             </div>
             <div>
               <label className="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-widest mb-2">
-                DETAILED ADDRESS <span className="text-red-500">*</span>
+                COUNTRY <span className="text-red-500">*</span>
+              </label>
+              <select
+                name="country"
+                value={formData.country}
+                disabled
+                className="w-full border border-zinc-300 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 px-3 py-2 text-sm focus:outline-none !rounded-none appearance-none shadow-none font-medium cursor-not-allowed opacity-70"
+              >
+                <option value="US">United States (USA Only)</option>
+              </select>
+              <p className="text-[9px] text-zinc-400 mt-1 uppercase tracking-widest">We ship within USA only</p>
+            </div>
+
+            <div>
+              <label className="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-widest mb-2">
+                STREET ADDRESS <span className="text-red-500">*</span>
               </label>
               <input
                 type="text"
@@ -257,14 +361,14 @@ function CheckoutForm({ onClose }: { onClose: () => void }) {
                 value={formData.address}
                 onChange={handleInputChange}
                 className="w-full border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm focus:border-black dark:focus:border-white focus:outline-none focus:ring-0 transition-colors !rounded-none appearance-none shadow-none"
-                placeholder="House, Road, Area"
+                placeholder="House number and street name"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-widest mb-2">
-                  CITY <span className="text-red-500">*</span>
+                  TOWN / CITY <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
@@ -272,50 +376,46 @@ function CheckoutForm({ onClose }: { onClose: () => void }) {
                   value={formData.city}
                   onChange={handleInputChange}
                   className="w-full border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm focus:border-black dark:focus:border-white focus:outline-none focus:ring-0 transition-colors !rounded-none appearance-none shadow-none"
-                  placeholder="City"
+                  placeholder="Town / City"
                 />
               </div>
               <div>
                 <label className="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-widest mb-2">
                   STATE <span className="text-red-500">*</span>
                 </label>
-                <input
-                  type="text"
+                <select
                   name="state"
                   value={formData.state}
-                  onChange={handleInputChange}
-                  className="w-full border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm focus:border-black dark:focus:border-white focus:outline-none focus:ring-0 transition-colors !rounded-none appearance-none shadow-none"
-                  placeholder="State (e.g. NY)"
-                />
+                  onChange={(e) => {
+                    setFormData((prev) => ({ ...prev, state: e.target.value }));
+                  }}
+                  className="w-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 px-3 py-2 text-sm focus:border-black dark:focus:border-white focus:outline-none focus:ring-0 transition-colors !rounded-none appearance-none shadow-none font-medium"
+                >
+                  <option value="">Select State</option>
+                  {formData.country &&
+                    State.getStatesOfCountry(formData.country).map((s) => (
+                      <option key={s.isoCode} value={s.isoCode}>
+                        {s.name}
+                      </option>
+                    ))}
+                </select>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-widest mb-2">
-                  ZIP CODE <span className="text-red-500">*</span>
+                  POSTCODE / ZIP <span className="text-red-500">*</span>
                 </label>
                 <input
                   type="text"
                   name="zip"
                   value={formData.zip}
                   onChange={handleInputChange}
-                  className="w-full border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm focus:border-black dark:focus:border-white focus:outline-none focus:ring-0 transition-colors !rounded-none appearance-none shadow-none"
-                  placeholder="Zip Code"
+                  className={`w-full border ${zipError ? 'border-red-500' : 'border-zinc-300 dark:border-zinc-700'} bg-transparent px-3 py-2 text-sm focus:border-black dark:focus:border-white focus:outline-none focus:ring-0 transition-colors !rounded-none appearance-none shadow-none`}
+                  placeholder="90210"
                 />
-              </div>
-              <div>
-                <label className="block text-[10px] font-bold text-zinc-600 dark:text-zinc-400 uppercase tracking-widest mb-2">
-                  COUNTRY <span className="text-red-500">*</span>
-                </label>
-                <input
-                  type="text"
-                  name="country"
-                  value={formData.country}
-                  onChange={handleInputChange}
-                  className="w-full border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-sm focus:border-black dark:focus:border-white focus:outline-none focus:ring-0 transition-colors !rounded-none appearance-none shadow-none"
-                  placeholder="Country (e.g. US)"
-                />
+                {zipError && <p className="text-[9px] text-red-500 mt-1 font-bold">{zipError}</p>}
               </div>
             </div>
           </div>
@@ -388,36 +488,55 @@ function CheckoutForm({ onClose }: { onClose: () => void }) {
       </div>
 
       {/* Footer / Total */}
-      <div className="border-t border-zinc-100 dark:border-zinc-800 px-6 py-6 bg-zinc-50 dark:bg-zinc-900 border-t-solid">
-        <div className="flex justify-between items-end mb-2">
-          <p className="text-sm font-bold uppercase tracking-widest text-zinc-500">Total</p>
-          <p className="text-2xl font-bold tracking-tight">${orderTotal.toFixed(2)}</p>
+      <div className="border-t border-zinc-100 dark:border-zinc-800 px-6 py-4 bg-zinc-50 dark:bg-zinc-900 border-t-solid space-y-3">
+        <div className="flex justify-between items-center text-xs">
+          <span className="text-zinc-500 uppercase tracking-widest font-bold">Subtotal</span>
+          <span className="font-bold">${orderTotal.toFixed(2)}</span>
         </div>
-        <p className="text-[10px] text-zinc-400 mb-6 uppercase tracking-wider">
-          Shipping and taxes calculated at checkout.
-        </p>
+
+        <div className="flex justify-between items-center text-xs">
+          <span className="text-zinc-500 uppercase tracking-widest font-bold">Shipping</span>
+          {isCalculatingShipping ? (
+            <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
+          ) : shippingResult ? (
+            <span className={`font-bold ${totalShipping > 0 ? "text-green-600" : "text-zinc-900 dark:text-zinc-100"}`}>
+              {totalShipping > 0 ? `$${totalShipping.toFixed(2)}` : "Free"}
+            </span>
+          ) : (
+            <span className="text-zinc-400 italic font-medium">Enter address to calculate</span>
+          )}
+        </div>
+
+
+
+        <div className="flex justify-between items-end border-t border-zinc-200 dark:border-zinc-800 pt-3 mt-1">
+          <span className="text-xs font-bold uppercase tracking-[0.2em]">Total Amount</span>
+          <span className="text-2xl font-bold tracking-tight">${finalTotal.toFixed(2)}</span>
+        </div>
 
         <button
           onClick={handlePlaceOrder}
-          disabled={isCreatingOrder || isPayPalLoading || isStripeLoading}
-          className="w-full bg-black dark:bg-white text-white dark:text-black py-4 text-xs font-bold uppercase tracking-widest hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-colors !rounded-none flex justify-center items-center gap-2"
+          disabled={isCreatingOrder || isStripeLoading || isPayPalLoading || isCalculatingShipping}
+          className="w-full bg-black dark:bg-white text-white dark:text-black py-4 mt-6 text-[10px] font-bold uppercase tracking-[0.3em] hover:bg-zinc-800 dark:hover:bg-zinc-200 disabled:bg-zinc-300 dark:disabled:bg-zinc-800 disabled:cursor-not-allowed transition-all shadow-xl"
         >
-          {isCreatingOrder
-            ? "Creating Order..."
-            : isPayPalLoading || isStripeLoading
-              ? "Processing..."
-              : "Complete Purchase"}
+          {isCreatingOrder || isStripeLoading || isPayPalLoading ? (
+            <div className="flex items-center justify-center gap-2">
+              <Loader2 className="h-4 w-4 animate-spin" />
+              <span>Processing...</span>
+            </div>
+          ) : (
+            `Place Order • $${finalTotal.toFixed(2)}`
+          )}
         </button>
-
-        <div className="mt-4 text-center">
-          <button
-            type="button"
-            className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 hover:text-black dark:hover:text-white transition-colors underline underline-offset-4"
-            onClick={onClose}
-          >
-            Continue Shopping
-          </button>
-        </div>
+      </div>
+      <div className="mt-4 text-center">
+        <button
+          type="button"
+          className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 hover:text-black dark:hover:text-white transition-colors underline underline-offset-4"
+          onClick={onClose}
+        >
+          Continue Shopping
+        </button>
       </div>
     </div>
   );

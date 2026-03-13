@@ -35,7 +35,7 @@ export default function PrivacyPolicyPage() {
                     {/* Introduction */}
                     <div className="prose dark:prose-invert max-w-none">
                         <p className="text-xl text-zinc-800 dark:text-zinc-200 font-light leading-relaxed">
-                            At Hansy Fine Arts (&quot;we&quot;, &quot;us&quot;, or &quot;our&quot;), we respect your privacy and are committed to protecting it through our compliance with this policy. This policy describes the types of information we may collect from you or that you may provide when you visit the website hansyaeggy.com (our &quot;Website&quot;) and our practices for collecting, using, maintaining, protecting, and disclosing that information.
+                            At Hans Yaeggy Fine Arts (&quot;we&quot;, &quot;us&quot;, or &quot;our&quot;), we respect your privacy and are committed to protecting it through our compliance with this policy. This policy describes the types of information we may collect from you or that you may provide when you visit the website hansyaeggy.com (our &quot;Website&quot;) and our practices for collecting, using, maintaining, protecting, and disclosing that information.
                         </p>
                     </div>
 

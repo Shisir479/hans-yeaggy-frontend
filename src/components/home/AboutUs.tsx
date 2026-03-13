@@ -64,7 +64,7 @@ export default function AboutUs() {
               <div className="aspect-square bg-stone-200 overflow-hidden">
                 <img
                   src="/hans-about-ThArMNlV.jpg"
-                  alt="Master Artist Hansy"
+                  alt="Master Artist Hans Yaeggy"
                   className="w-full h-full object-cover transition-all duration-700"
                 />
               </div>

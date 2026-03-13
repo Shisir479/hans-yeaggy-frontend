@@ -180,7 +180,7 @@ export default function BlogDetailPage() {
                                 if (author && (author.firstName || author.lastName)) {
                                     return `${author.firstName || ''} ${author.lastName || ''}`.trim();
                                 }
-                                return "Hansy Fine Arts";
+                                return "Hans Yaeggy";
                             })()}
                         </p>
                     </div>

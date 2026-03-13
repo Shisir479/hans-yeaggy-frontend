@@ -9,7 +9,7 @@ import Footer from '@/components/layout/Footer';
 import CartProvider from '@/components/cart/CartProvider';
 
 export const metadata: Metadata = {
-  title: 'Hansy Fine Arts - Original Art & Custom Portraits',
+  title: 'Hans Yaeggy Fine Arts - Original Art & Custom Portraits',
   description: 'Discover unique fine art pieces, custom portraits, and 3D art previews. Shop our curated collection of contemporary and abstract art.',
   keywords: 'fine art, custom portraits, art gallery, contemporary art, abstract art, 3D art preview',
 };

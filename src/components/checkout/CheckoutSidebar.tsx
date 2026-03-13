@@ -76,7 +76,7 @@ function CheckoutForm({ onClose }: { onClose: () => void }) {
             quantity: item.quantity,
             specifications: {
               sku: item.sku,
-              product_guid: item.product_guid || item.id || item._id,
+              product_guid: (item.product_guid && typeof item.product_guid === 'string' && item.product_guid.includes('-')) ? item.product_guid : undefined,
               variant_id: item.variant_id || item.selectedOptions?.variant_id,
               external_variant_id: item.external_variant_id || item.selectedOptions?.external_variant_id,
             }
@@ -173,7 +173,7 @@ function CheckoutForm({ onClose }: { onClose: () => void }) {
         specifications: {
           ...(item.selectedOptions || {}),
           sku: item.sku,
-          product_guid: item.product_guid || item.id, // Some providers need GUID
+          product_guid: (item.product_guid && typeof item.product_guid === 'string' && item.product_guid.includes('-')) ? item.product_guid : undefined,
           image: item.image || item.imageUrl,
           template: item.template,
           files: item.files || item.selectedOptions?.files,

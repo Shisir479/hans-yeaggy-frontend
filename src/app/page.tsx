@@ -6,11 +6,58 @@ import PricingTestimonials from "@/components/features/PricingTestimonials";
 import NewsSection from "@/components/home/NewsSection";
 import DomeGallery from "@/components/gallery/DomeGallery";
 
-export default function HomePage() {
+async function getSliderImages() {
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/settings/slider-images`, {
+      next: { revalidate: 3600 } // Cache for 1 hour
+    });
+    
+    if (!res.ok) return [];
+    
+    const data = await res.json();
+    return data?.data?.sliderImages || [];
+  } catch (error) {
+    console.error("Error fetching slider images:", error);
+    return [];
+  }
+}
+
+async function getFinerworksImages() {
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/finerworks/images/list`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        library: {
+          name: "inventory",
+          session_id: "123456789",
+          account_key: "dc9e5410-0107-441a-92eb-6a4fd1c34c79",
+          site_id: 2,
+        },
+        page_number: 1,
+        per_page: 3,
+        list_products: true
+      }),
+      next: { revalidate: 3600 } // Cache for 1 hour
+    });
+
+    if (!res.ok) return [];
+    const data = await res.json();
+    return data?.data?.images || [];
+  } catch (error) {
+    console.error("Error fetching Finerworks images:", error);
+    return [];
+  }
+}
+
+export default async function HomePage() {
+  const sliderImages = await getSliderImages();
+  const finerworksImages = await getFinerworksImages();
+
   return (
     <div>
-      <BannerSlider />
-      <FileImageFormFineWork />
+      <BannerSlider images={sliderImages} />
+      <FileImageFormFineWork initialImages={finerworksImages} />
       <DomeGallery />
       <AboutUs />
       <PricingTestimonials />

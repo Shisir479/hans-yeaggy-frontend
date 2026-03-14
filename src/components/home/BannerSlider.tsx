@@ -8,9 +8,16 @@ const showIndicators = true;
 const showControls = true;
 const height = "h-[250px] md:h-[750px]";
 
-const ArtCarousel: React.FC = () => {
-  const { data, isLoading } = useGetSliderImagesQuery();
-  const sliderImages = data?.data?.sliderImages || [];
+interface BannerSliderProps {
+  images?: string[];
+}
+
+const ArtCarousel: React.FC<BannerSliderProps> = ({ images }) => {
+  const { data, isLoading } = useGetSliderImagesQuery(undefined, {
+    skip: !!images,
+  });
+  
+  const sliderImages = images || data?.data?.sliderImages || [];
   const displayImages = sliderImages.length > 0
     ? sliderImages.map((src, index) => ({ id: index + 1, src, alt: `Slide ${index + 1}` }))
     : [];

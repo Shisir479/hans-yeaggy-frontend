@@ -12,7 +12,11 @@ interface ImageType {
   products?: any[];
 }
 
-export default function FileImageFormFineWork() {
+interface FileImageFormFineWorkProps {
+  initialImages?: ImageType[];
+}
+
+export default function FileImageFormFineWork({ initialImages }: FileImageFormFineWorkProps) {
   const router = useRouter();
 
   // Library config
@@ -27,9 +31,11 @@ export default function FileImageFormFineWork() {
     library,
     page: 1,
     list_products: true,
+  }, {
+    skip: !!initialImages,
   });
 
-  const latestworks = ((data?.images as ImageType[]) || []).slice(0, 3);
+  const latestworks = initialImages || ((data?.images as ImageType[]) || []).slice(0, 3);
 
   const handleNavigate = (guid: string) => {
     router.push(`/product-detail/${guid}`);

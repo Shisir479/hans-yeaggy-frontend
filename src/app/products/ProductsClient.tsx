@@ -82,11 +82,15 @@ export default function ProductsClient({ initialProducts }: { initialProducts: a
                                             </h3>
                                         </div>
                                         <div className="mt-2 sm:mt-4 pt-2 sm:pt-4 border-t border-zinc-100 dark:border-zinc-800">
-                                            <div className="flex flex-col gap-0.5 sm:gap-1.5">
+                                            <div className="flex flex-col gap-1">
                                                 <span className="text-[10px] sm:text-xs text-zinc-500 font-medium">
                                                     {product.sync_variants_count || product.variants || 0} Variants
                                                 </span>
-                                                {/* Note: Price is handled differently in SSR or can be passed if fetched */}
+                                                <span className="text-[11px] font-bold text-gray-700 dark:text-white">
+                                                    {product.startingPrice 
+                                                        ? `Starting from $${product.startingPrice.toFixed(2)}` 
+                                                        : "Price on details"}
+                                                </span>
                                             </div>
                                             <span className="mt-2 block text-[10px] sm:text-xs font-bold uppercase tracking-wider text-black dark:text-white group-hover:underline underline-offset-4">
                                                 View Product →

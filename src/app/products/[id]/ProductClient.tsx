@@ -3,7 +3,8 @@
 import React, { useState, useMemo, useEffect } from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
-import { ArrowLeft, ShoppingBag, Heart } from "lucide-react";
+import { ArrowLeft, ShoppingBag, Heart, Zap, Copy, CheckCheck } from "lucide-react";
+import { useGetAllCouponsQuery } from "@/lib/redux/api/couponApi";
 import { useAppDispatch, useAppSelector } from "@/lib/redux/hooks";
 import { addToCart } from "@/lib/redux/slices/cartSlice";
 import { useCartSidebar } from "@/hooks/use-cart-sidebar";
@@ -20,6 +21,17 @@ export default function ProductClient({ initialData, id }: { initialData: any, i
     const searchParams = useSearchParams();
     const dispatch = useAppDispatch();
     const { openSidebar } = useCartSidebar();
+
+    const { data: couponsData } = useGetAllCouponsQuery();
+    const activeCoupons = couponsData?.data?.filter(c => new Date(c.expireDate) > new Date()) || [];
+
+    const [copiedCode, setCopiedCode] = useState<string | null>(null);
+
+    const handleCopy = (code: string) => {
+        navigator.clipboard.writeText(code);
+        setCopiedCode(code);
+        setTimeout(() => setCopiedCode(null), 2000);
+    };
 
     const productResult = initialData?.data?.result || initialData?.result;
     const syncProduct = productResult?.sync_product;
@@ -62,7 +74,6 @@ export default function ProductClient({ initialData, id }: { initialData: any, i
             if (isWithlisted) {
                 if (!wishlistItem?._id) return;
                 await removeFromWishlist(wishlistItem._id).unwrap();
-                toast.success("Removed from wishlist");
             } else {
                 const payload = {
                     productId: `${targetProductId}_${selectedVariant.id}`,
@@ -72,7 +83,6 @@ export default function ProductClient({ initialData, id }: { initialData: any, i
                     productPrice: parseFloat(selectedVariant.retail_price) || 0,
                 };
                 await addToWishlist(payload).unwrap();
-                toast.success("Added to wishlist");
             }
         } catch (error: any) {
             console.error("Wishlist error:", error);
@@ -209,6 +219,43 @@ export default function ProductClient({ initialData, id }: { initialData: any, i
                                 "Price unavailable"
                             )}
                         </div>
+
+                        {/* Active Coupons Display - Sleek Design */}
+                        {activeCoupons.length > 0 && (
+                            <div className="mb-10 space-y-3">
+                                {activeCoupons.map((coupon) => (
+                                    <div 
+                                        key={coupon._id} 
+                                        onClick={() => handleCopy(coupon.code)}
+                                        className="group cursor-pointer flex items-center gap-4 bg-zinc-50 dark:bg-zinc-900/50 p-3 border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white transition-all duration-300 rounded-none"
+                                    >
+                                        <div className="flex-shrink-0 w-8 h-8 bg-black dark:bg-white text-white dark:text-black flex items-center justify-center rounded-none transition-transform group-hover:scale-105">
+                                            <Zap className="w-4 h-4" />
+                                        </div>
+                                        <div className="flex-1">
+                                            <p className="text-[10px] font-bold text-zinc-900 dark:text-zinc-100 italic mb-1 uppercase tracking-tight">
+                                                Get {coupon.type === 'percentage' ? `${coupon.discountAmount}%` : `$${coupon.discountAmount}`} reduction on your order
+                                            </p>
+                                            <p className="text-[9px] text-zinc-500 font-medium">
+                                                {coupon.minimumPurchaseAmount > 0 
+                                                  ? `Valid on orders over $${coupon.minimumPurchaseAmount}` 
+                                                  : "No minimum purchase required"}
+                                            </p>
+                                        </div>
+                                        <div className="flex items-center gap-2 pr-1">
+                                            <span className="font-mono text-[10px] bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 px-2.5 py-1 rounded-none tracking-widest font-bold group-hover:bg-black group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-black transition-colors min-w-[70px] text-center">
+                                                {copiedCode === coupon.code ? "COPIED" : coupon.code}
+                                            </span>
+                                            {copiedCode === coupon.code ? (
+                                                <CheckCheck className="w-3 h-3 text-green-600" />
+                                            ) : (
+                                                <Copy className="w-3 h-3 text-zinc-400" />
+                                            )}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
 
                         <div className="space-y-8 flex-1">
                             {/* Variant Selection */}

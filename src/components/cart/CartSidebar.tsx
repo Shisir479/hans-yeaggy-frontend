@@ -24,7 +24,7 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
   const dispatch = useAppDispatch();
   const { openCheckout } = useCheckoutSidebar();
 
-  const totalItems = cart.reduce((t: number, i: CartItem) => t + (i.quantity || 0), 0);
+  const totalItems = cart.length;
   const totalPrice = cart
     .reduce((t: number, i: CartItem) => t + (i.quantity || 0) * (i.price || 0), 0)
     .toFixed(2);

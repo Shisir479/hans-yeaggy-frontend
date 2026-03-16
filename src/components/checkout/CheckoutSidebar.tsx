@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, Fragment, useEffect } from "react";
+import { useState, Fragment, useEffect, useMemo } from "react";
 import { Dialog, Transition } from "@headlessui/react";
 import { useCreateOrderMutation, useCreatePayPalOrderMutation, useCreateStripePaymentMutation, useCalculateShippingMutation } from "@/lib/redux/api/paymentApi";
+import { useGetAllCouponsQuery } from "@/lib/redux/api/couponApi";
 import { toast } from "react-hot-toast";
 import { Loader2, X, CreditCard, Smartphone } from "lucide-react";
 import { Country, State } from "country-state-city";
@@ -67,6 +68,52 @@ function CheckoutForm({ onClose }: { onClose: () => void }) {
   const [calculateShipping, { isLoading: isCalculatingShipping }] = useCalculateShippingMutation();
   const [shippingResult, setShippingResult] = useState<any>(null);
 
+  // Coupon Logic
+  const { data: couponsData } = useGetAllCouponsQuery();
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
+  const [couponError, setCouponError] = useState("");
+
+  const handleApplyCoupon = () => {
+    if (!couponCode) return;
+    setCouponError("");
+
+    const coupon = couponsData?.data?.find(c => c.code.toLowerCase() === couponCode.trim().toLowerCase());
+
+    if (!coupon) {
+      setCouponError("Invalid coupon code");
+      setAppliedCoupon(null);
+      return;
+    }
+
+    const now = new Date();
+    if (new Date(coupon.expireDate) < now) {
+      setCouponError("Coupon has expired");
+      setAppliedCoupon(null);
+      return;
+    }
+
+    if (orderTotal < coupon.minimumPurchaseAmount) {
+      setCouponError(`Minimum purchase of $${coupon.minimumPurchaseAmount} required`);
+      setAppliedCoupon(null);
+      return;
+    }
+
+    setAppliedCoupon(coupon);
+    toast.success("Coupon applied!");
+  };
+
+  const discountAmount = useMemo(() => {
+    if (!appliedCoupon) return 0;
+    if (appliedCoupon.type === "fixed") return appliedCoupon.discountAmount;
+    if (appliedCoupon.type === "percentage") return (orderTotal * appliedCoupon.discountAmount) / 100;
+    return 0;
+  }, [appliedCoupon, orderTotal]);
+
+  const isFreeShipping = appliedCoupon?.type === "free-shipping";
+  const adjustedShipping = isFreeShipping ? 0 : shippingResult?.totalShipping || 0;
+  const finalTotal = Math.max(0, orderTotal + adjustedShipping - discountAmount);
+
   useEffect(() => {
     const triggerShippingCalc = async () => {
       if (formData.country && formData.zip && formData.address && cart.length > 0) {
@@ -120,7 +167,7 @@ function CheckoutForm({ onClose }: { onClose: () => void }) {
   }, [formData.country, formData.state, formData.city, formData.zip, formData.address, cart, calculateShipping]);
 
   const totalShipping = shippingResult?.totalShipping || 0;
-  const finalTotal = orderTotal + totalShipping;
+  // finalTotal is now calculated above with useMemo
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -200,6 +247,7 @@ function CheckoutForm({ onClose }: { onClose: () => void }) {
           phone: formData.phone,
           email: formData.email,
         },
+        couponCode: appliedCoupon?.code,
       };
 
       const orderResponse = await createOrder(orderPayload).unwrap();
@@ -505,6 +553,41 @@ function CheckoutForm({ onClose }: { onClose: () => void }) {
           ) : (
             <span className="text-zinc-400 italic font-medium">Enter address to calculate</span>
           )}
+        </div>
+
+        {/* Applied Coupon Info */}
+        {appliedCoupon && (
+          <div className="flex justify-between items-center text-xs text-green-600 font-bold">
+            <span className="uppercase tracking-widest">Discount ({appliedCoupon.code})</span>
+            <span>-${discountAmount.toFixed(2)}</span>
+          </div>
+        )}
+
+        {isFreeShipping && (
+          <div className="flex justify-between items-center text-xs text-green-600 font-bold italic">
+            <span className="uppercase tracking-widest">Coupon Perk</span>
+            <span>Free Shipping Applied</span>
+          </div>
+        )}
+
+        {/* Coupon Input UI */}
+        <div className="pt-2">
+          <div className="flex gap-2">
+            <input
+              type="text"
+              placeholder="Coupon Code"
+              value={couponCode}
+              onChange={(e) => setCouponCode(e.target.value)}
+              className="flex-1 border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-[10px] focus:outline-none !rounded-none uppercase tracking-widest"
+            />
+            <button
+              onClick={handleApplyCoupon}
+              className="bg-black dark:bg-zinc-100 text-white dark:text-black px-4 py-2 text-[8px] font-bold uppercase tracking-widest hover:opacity-80 transition-opacity"
+            >
+              Apply
+            </button>
+          </div>
+          {couponError && <p className="text-[9px] text-red-500 mt-1 font-bold">{couponError}</p>}
         </div>
 
 

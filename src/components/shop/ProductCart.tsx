@@ -24,7 +24,7 @@ const ProductCart: React.FC = () => {
     dispatch(removeFromCart(id));
   };
 
-  const totalItems = cart.reduce((total, item) => total + item.quantity, 0);
+  const totalItems = cart.length;
   const totalPrice = cart
     .reduce((total, item) => total + item.price * item.quantity, 0)
     .toFixed(2);

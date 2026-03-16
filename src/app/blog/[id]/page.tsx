@@ -102,7 +102,7 @@ export default function BlogDetailPage() {
             </nav>
 
             {/* Header / Hero Section */}
-            <header className="container mx-auto px-4 pt-24 md:pt-32 pb-12 max-w-4xl">
+            <header className="container mx-auto px-4 py-10 max-w-4xl">
                 <motion.div
                     initial={{ opacity: 0, y: 20 }}
                     animate={{ opacity: 1, y: 0 }}

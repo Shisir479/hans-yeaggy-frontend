@@ -11,9 +11,10 @@ import {
     useGetWishlistQuery,
 } from "@/lib/redux/api/wishlistApi";
 import { addToCart } from "@/lib/redux/slices/cartSlice";
+import { useGetAllCouponsQuery } from "@/lib/redux/api/couponApi";
 import { toast } from "react-hot-toast";
 import { TbFidgetSpinner } from "react-icons/tb";
-import { Minus, Plus, Facebook, Twitter, Linkedin, Share2, Star, Heart } from "lucide-react"; // Import Icons
+import { Minus, Plus, Facebook, Twitter, Linkedin, Share2, Star, Heart, Zap, Copy, CheckCheck } from "lucide-react"; // Import Icons
 import Link from "next/link";
 import { useCartSidebar } from "@/hooks/use-cart-sidebar";
 import { Button } from "@/components/ui/button";
@@ -36,9 +37,19 @@ export default function ArtsyProductDetailPage() {
 
     const { data: productData, isLoading, isError } = useGetSingleArtsyProductQuery(id);
     const product = productData?.data;
-
     const [quantity, setQuantity] = useState(1);
     const [activeTab, setActiveTab] = useState("description");
+
+    const { data: couponsData } = useGetAllCouponsQuery();
+    const activeCoupons = couponsData?.data?.filter(c => new Date(c.expireDate) > new Date()) || [];
+
+    const [copiedCode, setCopiedCode] = useState<string | null>(null);
+
+    const handleCopy = (code: string) => {
+        navigator.clipboard.writeText(code);
+        setCopiedCode(code);
+        setTimeout(() => setCopiedCode(null), 2000);
+    };
 
     const handleIncrement = () => setQuantity((prev) => prev + 1);
     const handleDecrement = () => setQuantity((prev) => (prev > 1 ? prev - 1 : 1));
@@ -192,12 +203,49 @@ export default function ArtsyProductDetailPage() {
                             <span className="ml-2 py-0.5 px-2 bg-zinc-100 dark:bg-zinc-800 rounded text-zinc-600 dark:text-zinc-300">IN STOCK</span>
                         </div>
 
-                        <div className="flex items-center gap-4 mb-6 border-b border-zinc-100 dark:border-zinc-800 pb-6">
+                        <div className="flex items-center gap-4 mb-3 border-b border-zinc-100 dark:border-zinc-800 pb-4">
                             {hasDiscount && (
                                 <span className="text-zinc-400 dark:text-zinc-500 line-through text-2xl font-light">${originalPrice}</span>
                             )}
                             <span className={`${TEXT_GREEN} text-3xl font-bold`}>${product.sellingPrice}</span>
                         </div>
+
+                        {/* Active Coupons Display - Sleek Design */}
+                        {activeCoupons.length > 0 && (
+                            <div className="mb-8 space-y-3">
+                                {activeCoupons.map((coupon) => (
+                                    <div 
+                                        key={coupon._id} 
+                                        onClick={() => handleCopy(coupon.code)}
+                                        className="group cursor-pointer flex items-center gap-4 bg-zinc-50 dark:bg-zinc-900/50 p-3 border border-zinc-200 dark:border-zinc-800 hover:border-black dark:hover:border-white transition-all duration-300 rounded-none h-14"
+                                    >
+                                        <div className="flex-shrink-0 w-8 h-8 bg-black dark:bg-white text-white dark:text-black flex items-center justify-center rounded-none transition-transform group-hover:scale-105">
+                                            <Zap className="w-4 h-4" />
+                                        </div>
+                                        <div className="flex-1">
+                                            <p className="text-[10px] font-bold text-zinc-900 dark:text-zinc-100 italic mb-1 uppercase tracking-tight">
+                                                Get {coupon.type === 'percentage' ? `${coupon.discountAmount}%` : `$${coupon.discountAmount}`} reduction on your order
+                                            </p>
+                                            <p className="text-[9px] text-zinc-500 font-medium">
+                                                {coupon.minimumPurchaseAmount > 0 
+                                                  ? `Valid on orders over $${coupon.minimumPurchaseAmount}` 
+                                                  : "No minimum purchase required"}
+                                            </p>
+                                        </div>
+                                        <div className="flex items-center gap-2 pr-1">
+                                            <span className="font-mono text-[10px] bg-white dark:bg-zinc-800 border border-zinc-300 dark:border-zinc-700 px-2.5 py-1 rounded-none tracking-widest font-bold group-hover:bg-black group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-black transition-colors min-w-[70px] text-center">
+                                                {copiedCode === coupon.code ? "COPIED" : coupon.code}
+                                            </span>
+                                            {copiedCode === coupon.code ? (
+                                                <CheckCheck className="w-3 h-3 text-green-600" />
+                                            ) : (
+                                                <Copy className="w-3 h-3 text-zinc-400" />
+                                            )}
+                                        </div>
+                                    </div>
+                                ))}
+                            </div>
+                        )}
 
                         <div className="prose prose-sm text-zinc-600 dark:text-zinc-300 mb-8 leading-relaxed line-clamp-4">
                             <p>{product.description || "No description provided."}</p>

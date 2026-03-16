@@ -6,7 +6,7 @@ import { useCartSidebar } from '@/hooks/use-cart-sidebar';
 
 export default function CartButton() {
   const cart = useAppSelector((state) => state.cart.items);
-  const totalItems = cart.reduce((t, i) => t + i.quantity, 0);
+  const totalItems = cart.length;
   const { openSidebar } = useCartSidebar();
 
   return (

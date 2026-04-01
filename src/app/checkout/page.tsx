@@ -1,12 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
 import { User, MapPin, CreditCard, Smartphone, Loader2, Minus, Plus, Trash2 } from "lucide-react";
 import { useAppSelector, useAppDispatch } from "@/lib/redux/hooks";
 import { clearCart, removeFromCart, updateQuantity } from "@/lib/redux/slices/cartSlice";
 import { useCreateOrderMutation, useCreatePayPalOrderMutation, useCreateStripePaymentMutation, useCalculateShippingMutation } from "@/lib/redux/api/paymentApi";
+import { useGetAllCouponsQuery } from "@/lib/redux/api/couponApi";
 import { toast } from "react-hot-toast";
 import { Country, State } from "country-state-city";
 
@@ -47,6 +48,50 @@ function CheckoutContent() {
   const [createStripePayment, { isLoading: isStripeLoading }] = useCreateStripePaymentMutation();
   const [calculateShipping, { isLoading: isCalculatingShipping }] = useCalculateShippingMutation();
   const [shippingResult, setShippingResult] = useState<any>(null);
+
+  // Coupon Logic
+  const { data: couponsData } = useGetAllCouponsQuery();
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState<any>(null);
+  const [couponError, setCouponError] = useState("");
+
+  const handleApplyCoupon = () => {
+    if (!couponCode) return;
+    setCouponError("");
+
+    const coupon = couponsData?.data?.find(c => c.code.toLowerCase() === couponCode.trim().toLowerCase());
+
+    if (!coupon) {
+      setCouponError("Invalid coupon code");
+      setAppliedCoupon(null);
+      return;
+    }
+
+    const now = new Date();
+    if (new Date(coupon.expireDate) < now) {
+      setCouponError("Coupon has expired");
+      setAppliedCoupon(null);
+      return;
+    }
+
+    if (orderTotal < coupon.minimumPurchaseAmount) {
+      setCouponError(`Minimum purchase of $${coupon.minimumPurchaseAmount} required`);
+      setAppliedCoupon(null);
+      return;
+    }
+
+    setAppliedCoupon(coupon);
+    toast.success("Coupon applied!");
+  };
+
+  const discountAmount = useMemo(() => {
+    if (!appliedCoupon) return 0;
+    if (appliedCoupon.type === "fixed") return appliedCoupon.discountAmount;
+    if (appliedCoupon.type === "percentage") return (orderTotal * appliedCoupon.discountAmount) / 100;
+    return 0;
+  }, [appliedCoupon, orderTotal]);
+
+  const isFreeShipping = appliedCoupon?.type === "free-shipping";
 
   useEffect(() => {
     if (user) {
@@ -98,7 +143,8 @@ function CheckoutContent() {
   }, [formData.country, formData.state, formData.city, formData.zip, formData.address, cart, calculateShipping]);
 
   const totalShipping = shippingResult?.totalShipping || 0;
-  const finalTotal = orderTotal + totalShipping;
+  const adjustedShipping = isFreeShipping ? 0 : totalShipping;
+  const finalTotal = Math.max(0, orderTotal + adjustedShipping - discountAmount);
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     const { name, value } = e.target;
@@ -194,6 +240,7 @@ function CheckoutContent() {
           phone: formData.phone,
           email: formData.email,
         },
+        couponCode: appliedCoupon?.code,
       };
 
       const orderResponse = await createOrder(orderPayload).unwrap();
@@ -549,23 +596,49 @@ function CheckoutContent() {
                   <span className="text-zinc-500">Subtotal</span>
                   <span className="font-medium">${orderTotal.toFixed(2)}</span>
                 </div>
-                <div className="flex justify-between items-center text-sm">
+                <div className="flex justify-between items-center text-sm font-medium">
                   <span className="text-zinc-500">Shipping</span>
                   {isCalculatingShipping ? (
                     <Loader2 className="h-4 w-4 animate-spin text-zinc-400" />
                   ) : shippingResult ? (
-                    <span className={`font-medium ${totalShipping > 0 ? 'text-green-500 dark:text-green-400' : 'text-zinc-400 italic text-xs'}`}>
-                      {totalShipping > 0 ? `$${totalShipping.toFixed(2)}` : "..."}
+                    <span className={isFreeShipping ? "text-green-500 italic text-xs" : "text-zinc-900 dark:text-zinc-100"}>
+                      {isFreeShipping ? "Free" : `$${totalShipping.toFixed(2)}`}
                     </span>
                   ) : (
                     <span className="text-zinc-400 italic text-xs">Enter address to calculate</span>
                   )}
                 </div>
 
+                {appliedCoupon && (
+                  <div className="flex justify-between items-center text-sm text-green-600 font-bold">
+                    <span className="uppercase tracking-widest text-[10px]">Discount ({appliedCoupon.code})</span>
+                    <span>-${discountAmount.toFixed(2)}</span>
+                  </div>
+                )}
 
+                {/* Coupon Input Area */}
+                <div className="pt-4 pb-2 border-t border-zinc-100 dark:border-zinc-800 mt-4">
+                  <p className="text-[10px] font-bold uppercase tracking-widest text-zinc-400 mb-2">Have a coupon?</p>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      placeholder="Coupon Code"
+                      value={couponCode}
+                      onChange={(e) => setCouponCode(e.target.value)}
+                      className="flex-1 border border-zinc-300 dark:border-zinc-700 bg-transparent px-3 py-2 text-[10px] focus:outline-none !rounded-none uppercase tracking-widest"
+                    />
+                    <button
+                      onClick={handleApplyCoupon}
+                      className="bg-black dark:bg-zinc-100 text-white dark:text-black px-4 py-2 text-[8px] font-bold uppercase tracking-widest hover:opacity-80 transition-opacity"
+                    >
+                      Apply
+                    </button>
+                  </div>
+                  {couponError && <p className="text-[9px] text-red-500 mt-1 font-bold">{couponError}</p>}
+                </div>
 
                 <div className="flex justify-between items-center text-lg font-bold mt-4 pt-4 border-t border-zinc-100 dark:border-zinc-800">
-                  <span>Total</span>
+                  <span>Total Amount</span>
                   <span>${finalTotal.toFixed(2)}</span>
                 </div>
               </div>

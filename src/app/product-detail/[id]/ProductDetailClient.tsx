@@ -13,6 +13,7 @@ import { useAppSelector, useAppDispatch } from "@/lib/redux/hooks";
 import { addToCart } from "@/lib/redux/slices/cartSlice";
 import { useGetAllCouponsQuery } from "@/lib/redux/api/couponApi";
 import { useCartSidebar } from "@/hooks/use-cart-sidebar";
+import { useCheckoutSidebar } from "@/hooks/use-checkout-sidebar";
 import { toast } from "react-hot-toast";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -87,7 +88,8 @@ export default function ProductDetailClient({ initialImage }: { initialImage: Pa
     const image = initialImage;
     const id = image.guid;
     const dispatch = useAppDispatch();
-    const { openSidebar } = useCartSidebar();
+    const { openSidebar, isOpen: isCartOpen } = useCartSidebar();
+    const { isOpen: isCheckoutOpen } = useCheckoutSidebar();
 
     const { data: couponsData } = useGetAllCouponsQuery();
     const activeCoupons = couponsData?.data?.filter(c => new Date(c.expireDate) > new Date()) || [];
@@ -897,8 +899,8 @@ export default function ProductDetailClient({ initialImage }: { initialImage: Pa
 
                                 <div className=" space-y-6">
 
-                                    {/* Quantity Selector */}
-                                    <div className="flex items-center gap-4 mb-4">
+                                    {/* Quantity Selector - Hidden on Mobile, moved to sticky bar */}
+                                    <div className="hidden lg:flex items-center gap-4 mb-4">
                                         <span className="text-sm font-bold uppercase text-gray-500 dark:text-gray-400">
                                             Quantity
                                         </span>
@@ -930,7 +932,7 @@ export default function ProductDetailClient({ initialImage }: { initialImage: Pa
                                     </div>
 
                                     <button
-                                        className="w-full h-12 md:text-lg font-bold uppercase tracking-wide bg-black dark:bg-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                                        className="hidden lg:flex w-full h-12 md:text-lg font-bold uppercase tracking-wide bg-black dark:bg-white dark:text-black hover:bg-gray-800 dark:hover:bg-gray-200 text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed items-center justify-center gap-2"
                                         disabled={!finalProduct}
                                         onClick={handleAddToCart}
                                     >
@@ -967,21 +969,44 @@ export default function ProductDetailClient({ initialImage }: { initialImage: Pa
                 </div>
             </div>
 
-            {/* Sticky Bottom Bar for Mobile Only */}
-            <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-zinc-950 border-t border-gray-200 dark:border-zinc-800 p-4 z-[100] shadow-[0_-4px_15px_rgba(0,0,0,0.1)] transition-transform duration-300">
-                <div className="flex items-center justify-between gap-4">
-                    <div className="flex flex-col">
-                        <span className="text-[10px] uppercase font-bold text-gray-500 dark:text-gray-400 tracking-tighter">Selected Price</span>
-                        <span className="text-xl font-black text-gray-900 dark:text-white">
-                            {finalProduct ? `$${(finalProduct.total_price || (finalProduct as any).price || 0).toFixed(2)}` : "---"}
-                        </span>
+            {/* Sticky Bottom Bar for Mobile Only - Hides when Cart, Checkout or Instant Checkout is Open */}
+            <div className={`lg:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-zinc-950 border-t border-gray-200 dark:border-zinc-800 p-4 z-[40] shadow-[0_-4px_15px_rgba(0,0,0,0.1)] transition-all duration-300 ${(isCartOpen || isCheckoutOpen || orderForm) ? 'translate-y-full opacity-0 pointer-events-none' : 'translate-y-0 opacity-100'}`}>
+                <div className="flex flex-col gap-4">
+                    <div className="flex items-center justify-between">
+                        <div className="flex flex-col">
+                            <span className="text-[10px] uppercase font-bold text-gray-500 dark:text-gray-400 tracking-tighter">Selected Price</span>
+                            <span className="text-xl font-black text-gray-900 dark:text-white">
+                                {finalProduct ? `$${(finalProduct.total_price || (finalProduct as any).price || 0).toFixed(2)}` : "---"}
+                            </span>
+                        </div>
+
+                        {/* Mobile Quantity Selector */}
+                        <div className="flex items-center border border-gray-300 dark:border-zinc-700 h-10 w-28 bg-white dark:bg-zinc-800">
+                            <button
+                                onClick={handleDecrement}
+                                className="px-2 h-full flex items-center justify-center hover:bg-gray-100 dark:hover:bg-zinc-700 transition-colors text-gray-600 dark:text-gray-300 border-r border-gray-200 dark:border-zinc-700"
+                                disabled={quantity <= 1}
+                            >
+                                -
+                            </button>
+                            <span className="flex-1 text-center font-bold text-gray-900 dark:text-white text-sm">
+                                {quantity}
+                            </span>
+                            <button
+                                onClick={handleIncrement}
+                                className="px-2 h-full flex items-center justify-center hover:bg-gray-100 dark:hover:bg-zinc-700 transition-colors text-gray-600 dark:text-gray-300 border-l border-gray-200 dark:border-zinc-700"
+                            >
+                                +
+                            </button>
+                        </div>
                     </div>
+
                     <button
                         onClick={finalProduct ? handleAddToCart : () => {
                             const el = document.getElementById('configuration-start');
                             el?.scrollIntoView({ behavior: 'smooth' });
                         }}
-                        className={`flex-1 h-12 ${finalProduct ? 'bg-black dark:bg-white text-white dark:text-black' : 'bg-gray-200 dark:bg-zinc-800 text-gray-400'} font-bold uppercase tracking-widest text-xs transition-all active:scale-95`}
+                        className={`w-full h-12 ${finalProduct ? 'bg-black dark:bg-white text-white dark:text-black' : 'bg-gray-200 dark:bg-zinc-800 text-gray-400'} font-bold uppercase tracking-widest text-xs transition-all active:scale-95`}
                     >
                         {finalProduct ? "Add to Cart" : "Configure"}
                     </button>

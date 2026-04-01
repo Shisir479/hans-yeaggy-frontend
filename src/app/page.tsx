@@ -50,15 +50,48 @@ async function getFinerworksImages() {
   }
 }
 
+async function getDomeImages() {
+  try {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/finerworks/images/list`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        library: {
+          name: "inventory",
+          session_id: "123456789",
+          account_key: "dc9e5410-0107-441a-92eb-6a4fd1c34c79",
+          site_id: 2,
+        },
+        page_number: 1,
+        per_page: 50,
+        list_products: true
+      }),
+      next: { revalidate: 0 }
+    });
+
+    if (!res.ok) return [];
+    const data = await res.json();
+    return data?.data?.images || [];
+  } catch (error) {
+    console.error("Error fetching Dome images:", error);
+    return [];
+  }
+}
+
 export default async function HomePage() {
   const sliderImages = await getSliderImages();
-  console.log("sliderImages", sliderImages);
   const finerworksImages = await getFinerworksImages();
+  const domeImages = await getDomeImages();
 
   return (
     <div>
       <BannerSlider images={sliderImages} />
-      <DomeGallery />
+      <DomeGallery images={domeImages.map((img: any) => ({
+        src: img.public_preview_uri || img.public_thumbnail_uri || "",
+        alt: img.title || "",
+        isSkeleton: false,
+        guid: img.guid,
+      }))} />
       <FileImageFormFineWork initialImages={finerworksImages} />
       <AboutUs />
       <PricingTestimonials />

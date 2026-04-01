@@ -159,7 +159,7 @@ function computeItemBaseRotation(
 }
 
 export default function DomeGallery({
-  images = DEFAULT_IMAGES,
+  images,
   fit = 0.5,
   fitBasis = "auto",
   minRadius = 600,
@@ -341,12 +341,18 @@ export default function DomeGallery({
   const { data, isLoading, isError, error } = useListFinerworksImagesQuery({
     library,
     page,
-  });
+  }, { skip: !!images && images.length > 0 });
 
   const fwImages: any[] = data?.images ?? [];
 
   // Logic to determine final items: skeleton (loading) → FinerWorks images → fallback
   const finalImages = useMemo(() => {
+    // 1. If images are passed via props (SSR), use them
+    if (images && images.length > 0) {
+      return images;
+    }
+
+    // 2. Otherwise, if internal Redux fetch is loading
     if (isLoading) {
       // Create skeleton items to fill the dome
       return Array.from({ length: 50 }).map(() => ({
@@ -356,8 +362,8 @@ export default function DomeGallery({
       }));
     }
 
+    // 3. If internal Redux fetch has data
     if (fwImages.length > 0) {
-      // 🔥 NO FILTERING – sob response image use hocche
       return fwImages.map((img: any) => ({
         src: img.public_preview_uri || img.public_thumbnail_uri || "",
         alt: img.title || "",
@@ -368,7 +374,7 @@ export default function DomeGallery({
 
     // Fallback: local DEFAULT_IMAGES
     return DEFAULT_IMAGES;
-  }, [isLoading, fwImages]);
+  }, [images, isLoading, fwImages]);
 
   if (isError) {
     console.error("DomeGallery: FinerWorks images fetch failed", error);

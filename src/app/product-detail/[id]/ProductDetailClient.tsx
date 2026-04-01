@@ -504,7 +504,7 @@ export default function ProductDetailClient({ initialImage }: { initialImage: Pa
 
                     {/* --- LEFT COLUMN: Image & Tools (6/12 cols) --- */}
                     <div className="lg:col-span-6 flex flex-col items-center justify-start h-full">
-                        <div className="relative w-full max-w-[500px] py-5 transition-colors duration-300">
+                        <div className="relative w-full max-w-[500px] transition-colors duration-300">
                             <div className="relative w-full flex items-center justify-center aspect-square md:h-[500px]">
                                 {selectedImage ? (
                                     <GlassMagnifier
@@ -523,6 +523,25 @@ export default function ProductDetailClient({ initialImage }: { initialImage: Pa
                                         No Image Available
                                     </div>
                                 )}
+                            </div>
+                            {/* Mobile-only Price (Below Image) */}
+                            <div className="lg:hidden my-6">
+                                <div className="flex flex-col items-center justify-center text-center">
+                                    {finalProduct ? (
+                                        <div className="flex flex-col items-center">
+                                            <span className="text-4xl font-black text-gray-900 dark:text-white tracking-tighter">
+                                                ${(finalProduct.total_price || (finalProduct as any).price || 0).toFixed(2)}
+                                            </span>
+                                            <span className="text-[10px] text-green-600 dark:text-green-400 font-bold uppercase tracking-widest mt-1">
+                                                In Stock • Ready to ship
+                                            </span>
+                                        </div>
+                                    ) : (
+                                        <span className="text-xl font-bold text-gray-400 dark:text-zinc-600 italic">
+                                            Configure to see price
+                                        </span>
+                                    )}
+                                </div>
                             </div>
                         </div>
 
@@ -673,7 +692,14 @@ export default function ProductDetailClient({ initialImage }: { initialImage: Pa
                             </p>
                         </div>
 
-                        <div className="flex items-end gap-3 mb-8 border-gray-100 dark:border-zinc-800 ">
+                        {/* Mobile Description (Below image, above config) */}
+                        <div className="lg:hidden mb-8">
+                            <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed italic">
+                                {image.description}
+                            </p>
+                        </div>
+
+                        <div className="hidden lg:flex items-end gap-3 mb-8 border-gray-100 dark:border-zinc-800 ">
                             {finalProduct ? (
                                 <div className="flex flex-col">
                                     <span className="text-3xl font-bold text-gray-900 dark:text-white">
@@ -705,10 +731,10 @@ export default function ProductDetailClient({ initialImage }: { initialImage: Pa
                                         Back
                                     </Button>
                                 </div>
-                                
+
                             </div>
                         ) : (
-                            <div className="space-y-6 flex-grow">
+                            <div id="configuration-start" className="space-y-6 flex-grow">
                                 <div className="space-y-4">
 
                                     {/* Product Type & Finerworks Selections */}
@@ -716,14 +742,14 @@ export default function ProductDetailClient({ initialImage }: { initialImage: Pa
                                         {allTypes.length > 0 && (
                                             <div className="space-y-1.5">
                                                 <Label className="text-xs uppercase font-bold text-gray-500 dark:text-gray-400">
-                                                    Product Type
+                                                    Select Print W/ Without Frame
                                                 </Label>
                                                 <select
                                                     value={selections.type}
                                                     onChange={(e) => handleDropdownChange("type", e.target.value)}
                                                     className="w-full h-10 px-3 py-2 bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-white dark:text-white"
                                                 >
-                                                    <option value="" disabled>Select Type</option>
+                                                    <option value="" disabled>Select Print W/ Without Frame</option>
                                                     {allTypes.map((o) => (
                                                         <option key={o} value={o}>{o}</option>
                                                     ))}
@@ -734,14 +760,14 @@ export default function ProductDetailClient({ initialImage }: { initialImage: Pa
                                         {selections.type && allMedia.length > 0 && (
                                             <div className="space-y-1.5">
                                                 <Label className="text-xs uppercase font-bold text-gray-500 dark:text-gray-400">
-                                                    Media / Material
+                                                    Select Size
                                                 </Label>
                                                 <select
                                                     value={selections.media}
                                                     onChange={(e) => handleDropdownChange("media", e.target.value)}
                                                     className="w-full h-10 px-3 py-2 bg-gray-50 dark:bg-zinc-900 border border-gray-200 dark:border-zinc-700 text-sm focus:outline-none focus:ring-2 focus:ring-gray-900 dark:focus:ring-white dark:text-white"
                                                 >
-                                                    <option value="" disabled>Select Material</option>
+                                                    <option value="" disabled>Select Size</option>
                                                     {allMedia.map((o) => (
                                                         <option key={o} value={o}>{o}</option>
                                                     ))}
@@ -938,6 +964,27 @@ export default function ProductDetailClient({ initialImage }: { initialImage: Pa
                             </div>
                         )}
                     </div>
+                </div>
+            </div>
+
+            {/* Sticky Bottom Bar for Mobile Only */}
+            <div className="lg:hidden fixed bottom-0 left-0 right-0 bg-white dark:bg-zinc-950 border-t border-gray-200 dark:border-zinc-800 p-4 z-[100] shadow-[0_-4px_15px_rgba(0,0,0,0.1)] transition-transform duration-300">
+                <div className="flex items-center justify-between gap-4">
+                    <div className="flex flex-col">
+                        <span className="text-[10px] uppercase font-bold text-gray-500 dark:text-gray-400 tracking-tighter">Selected Price</span>
+                        <span className="text-xl font-black text-gray-900 dark:text-white">
+                            {finalProduct ? `$${(finalProduct.total_price || (finalProduct as any).price || 0).toFixed(2)}` : "---"}
+                        </span>
+                    </div>
+                    <button
+                        onClick={finalProduct ? handleAddToCart : () => {
+                            const el = document.getElementById('configuration-start');
+                            el?.scrollIntoView({ behavior: 'smooth' });
+                        }}
+                        className={`flex-1 h-12 ${finalProduct ? 'bg-black dark:bg-white text-white dark:text-black' : 'bg-gray-200 dark:bg-zinc-800 text-gray-400'} font-bold uppercase tracking-widest text-xs transition-all active:scale-95`}
+                    >
+                        {finalProduct ? "Add to Cart" : "Configure"}
+                    </button>
                 </div>
             </div>
         </div>

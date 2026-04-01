@@ -9,11 +9,11 @@ import DomeGallery from "@/components/gallery/DomeGallery";
 async function getSliderImages() {
   try {
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/settings/slider-images`, {
-      next: { revalidate: 3600 } // Cache for 1 hour
+      next: { revalidate: 0 } // Always fetch fresh data
     });
-    
+
     if (!res.ok) return [];
-    
+
     const data = await res.json();
     return data?.data?.sliderImages || [];
   } catch (error) {
@@ -38,7 +38,7 @@ async function getFinerworksImages() {
         per_page: 3,
         list_products: true
       }),
-      next: { revalidate: 3600 } // Cache for 1 hour
+      next: { revalidate: 0 } // Always fetch fresh data
     });
 
     if (!res.ok) return [];
@@ -52,13 +52,14 @@ async function getFinerworksImages() {
 
 export default async function HomePage() {
   const sliderImages = await getSliderImages();
+  console.log("sliderImages", sliderImages);
   const finerworksImages = await getFinerworksImages();
 
   return (
     <div>
       <BannerSlider images={sliderImages} />
-      <FileImageFormFineWork initialImages={finerworksImages} />
       <DomeGallery />
+      <FileImageFormFineWork initialImages={finerworksImages} />
       <AboutUs />
       <PricingTestimonials />
       <NewsSection />

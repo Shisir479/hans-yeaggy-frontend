@@ -176,16 +176,6 @@ const NewsSection = () => {
                   {/* Overlay on hover */}
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all duration-500" />
 
-                  {/* Tags badge */}
-                  <div className="absolute top-5 left-5 flex flex-wrap gap-2">
-                    {news.tags.slice(0, 2).map((tag: string, i: number) => (
-                      <span key={i} className="bg-white text-black px-3 py-1.5 text-[10px] uppercase tracking-[0.3em] font-medium">
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-
-
                   {/* Read more button */}
                   <div className="absolute bottom-5 right-5 opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-y-4 group-hover:translate-y-0">
                     <Link href={`/blog/${news.id}`}>

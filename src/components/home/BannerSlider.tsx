@@ -17,10 +17,12 @@ const ArtCarousel: React.FC<BannerSliderProps> = ({ images }) => {
     skip: !!images,
   });
   
-  const sliderImages = images || data?.data?.sliderImages || [];
-  const displayImages = sliderImages.length > 0
-    ? sliderImages.map((src, index) => ({ id: index + 1, src, alt: `Slide ${index + 1}` }))
-    : [];
+  const sliderImages = (images && images.length > 0) ? images : (data?.data?.sliderImages || []);
+  const displayImages = sliderImages.map((src, index) => ({ 
+    id: `${src}-${index}`, 
+    src, 
+    alt: `Slide ${index + 1}` 
+  }));
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);

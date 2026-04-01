@@ -27,7 +27,7 @@ async function getGalleryData(page: number) {
                 per_page: 10,
                 list_products: true,
             }),
-            next: { revalidate: 3600 } // Cache for 1 hour
+            next: { revalidate: 0 } // Always fetch fresh data
         });
 
         if (!response.ok) {

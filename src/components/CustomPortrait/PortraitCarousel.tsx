@@ -66,11 +66,11 @@ const PortraitCarousel: React.FC = () => {
           </div>
 
           {/* Main Image */}
-          <div className="relative mb-8 bg-black h-[400px] md:h-[500px] flex items-center justify-center overflow-hidden">
+          <div className="relative mb-8 h-[400px] md:h-[500px] flex items-center justify-center overflow-hidden">
             <img
               src={portraitImages[currentIndex].image}
               alt={portraitImages[currentIndex].title || "Portrait"}
-              className="h-full w-full cursor-pointer transition-opacity duration-300 hover:opacity-95"
+              className="h-full w-full object-contain cursor-pointer transition-opacity duration-300 hover:opacity-95"
               onClick={() => setIsLightboxOpen(true)}
             />
 

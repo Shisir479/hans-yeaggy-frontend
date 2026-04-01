@@ -9,7 +9,7 @@ import { clearCart, removeFromCart, updateQuantity } from "@/lib/redux/slices/ca
 import { useCreateOrderMutation, useCreatePayPalOrderMutation, useCreateStripePaymentMutation, useCalculateShippingMutation } from "@/lib/redux/api/paymentApi";
 import { useGetAllCouponsQuery } from "@/lib/redux/api/couponApi";
 import { toast } from "react-hot-toast";
-import { Country, State } from "country-state-city";
+import { State } from "country-state-city";
 
 // Stripe Imports
 import { loadStripe } from "@stripe/stripe-js";

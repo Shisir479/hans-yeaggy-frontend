@@ -21,7 +21,7 @@ async function getProductsData() {
             products.map(async (product: any) => {
                 try {
                     const detailRes = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/printful/store-products/products/${product.id}`, {
-                        next: { revalidate: 0 }
+                        next: { revalidate: 10 }
                     });
                     if (detailRes.ok) {
                         const detailData = await detailRes.json();

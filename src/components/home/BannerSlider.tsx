@@ -16,12 +16,13 @@ const ArtCarousel: React.FC<BannerSliderProps> = ({ images }) => {
   const { data, isLoading } = useGetSliderImagesQuery(undefined, {
     skip: !!images,
   });
-  
-  const sliderImages = (images && images.length > 0) ? images : (data?.data?.sliderImages || []);
-  const displayImages = sliderImages.map((src, index) => ({ 
-    id: `${src}-${index}`, 
-    src, 
-    alt: `Slide ${index + 1}` 
+
+  const sliderImages =
+    images && images.length > 0 ? images : data?.data?.sliderImages || [];
+  const displayImages = sliderImages.map((src, index) => ({
+    id: `${src}-${index}`,
+    src,
+    alt: `Slide ${index + 1}`,
   }));
 
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -30,13 +31,13 @@ const ArtCarousel: React.FC<BannerSliderProps> = ({ images }) => {
 
   const goToPrevious = useCallback(() => {
     setCurrentIndex((prevIndex) =>
-      prevIndex === 0 ? displayImages.length - 1 : prevIndex - 1
+      prevIndex === 0 ? displayImages.length - 1 : prevIndex - 1,
     );
   }, [displayImages.length]);
 
   const goToNext = useCallback(() => {
     setCurrentIndex((prevIndex) =>
-      prevIndex === displayImages.length - 1 ? 0 : prevIndex + 1
+      prevIndex === displayImages.length - 1 ? 0 : prevIndex + 1,
     );
   }, [displayImages.length]);
 
@@ -65,7 +66,7 @@ const ArtCarousel: React.FC<BannerSliderProps> = ({ images }) => {
 
   return (
     <div
-      className={`relative w-full ${height} overflow-hidden group bg-gray-900`}
+      className={`relative w-full ${height} overflow-hidden group`}
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -74,16 +75,17 @@ const ArtCarousel: React.FC<BannerSliderProps> = ({ images }) => {
         {displayImages.map((image, index) => (
           <div
             key={image.id}
-            className={`absolute inset-0 transition-all duration-700 ease-in-out ${index === currentIndex
-              ? "opacity-100 scale-100 z-10"
-              : "opacity-0 scale-105 z-0"
-              }`}
+            className={`absolute inset-0 transition-all duration-700 ease-in-out ${
+              index === currentIndex
+                ? "opacity-100 scale-100 z-10"
+                : "opacity-0 scale-100 z-0"
+            }`}
           >
             <Image
               src={image.src}
               alt={image.alt}
               fill
-              className=" object-cover"  // এটা যোগ করুন
+              className="object-contain bg-transparent"
               draggable={false}
               priority={index === 0}
             />

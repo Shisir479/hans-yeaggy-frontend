@@ -9,7 +9,7 @@ import DomeGallery from "@/components/gallery/DomeGallery";
 async function getSliderImages() {
   try {
     const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/settings/slider-images`, {
-      next: { revalidate: 0 } // Always fetch fresh data
+      next: { revalidate: 10 } // Always fetch fresh data
     });
 
     if (!res.ok) return [];
@@ -38,7 +38,7 @@ async function getFinerworksImages() {
         per_page: 3,
         list_products: true
       }),
-      next: { revalidate: 0 } // Always fetch fresh data
+      next: { revalidate: 10 } // Always fetch fresh data
     });
 
     if (!res.ok) return [];
@@ -66,7 +66,7 @@ async function getDomeImages() {
         per_page: 50,
         list_products: true
       }),
-      next: { revalidate: 0 }
+      next: { revalidate: 10 }
     });
 
     if (!res.ok) return [];

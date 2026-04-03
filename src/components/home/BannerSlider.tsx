@@ -70,21 +70,28 @@ const ArtCarousel: React.FC<BannerSliderProps> = ({ images }) => {
       onMouseLeave={() => setIsHovered(false)}
     >
       {/* Slides Container */}
-      <div className="relative w-full h-full">
+      <div className="relative w-full h-full" style={{ perspective: "1000px", WebkitPerspective: "1000px" }}>
         {displayImages.map((image, index) => (
           <div
             key={image.id}
-            className={`absolute inset-0 transition-all duration-700 ease-in-out ${
+            className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
               index === currentIndex
-                ? "opacity-100 scale-100 z-10"
-                : "opacity-0 scale-100 z-0"
+                ? "opacity-100 z-10"
+                : "opacity-0 z-0 pointer-events-none"
             }`}
+            style={{
+              visibility: index === currentIndex ? "visible" : "hidden",
+              WebkitBackfaceVisibility: "hidden",
+              backfaceVisibility: "hidden",
+              WebkitTransform: "translate3d(0, 0, 0)",
+              transform: "translate3d(0, 0, 0)",
+            }}
           >
             <Image
               src={image.src}
               alt={image.alt}
               fill
-              className=""
+              className="object-cover"
               draggable={false}
               priority={index === 0}
             />

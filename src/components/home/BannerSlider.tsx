@@ -91,7 +91,6 @@ const ArtCarousel: React.FC<BannerSliderProps> = ({ images }) => {
               src={image.src}
               alt={image.alt}
               fill
-              className="object-cover"
               draggable={false}
               priority={index === 0}
             />

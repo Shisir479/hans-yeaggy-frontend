@@ -27,7 +27,7 @@ async function getGalleryData(page: number) {
                 per_page: 10,
                 list_products: true,
             }),
-            next: { revalidate: 10 } // Always fetch fresh data
+            next: { revalidate: 5 } // Always fetch fresh data
         });
 
         if (!response.ok) {

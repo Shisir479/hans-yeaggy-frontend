@@ -4,9 +4,8 @@ import Image from "next/image";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import { useGetSliderImagesQuery } from "@/lib/redux/api/settingsApi";
 const autoPlayInterval = 5000;
-const showIndicators = true;
+
 const showControls = true;
-const height = "h-[250px] md:h-[750px]";
 
 interface BannerSliderProps {
   images?: string[];
@@ -66,7 +65,7 @@ const ArtCarousel: React.FC<BannerSliderProps> = ({ images }) => {
 
   return (
     <div
-      className={`relative w-full ${height} overflow-hidden group`}
+      className="relative w-full aspect-video max-h-[300px] sm:max-h-[400px] md:max-h-[500px] lg:max-h-[650px] xl:max-h-[750px] overflow-hidden group bg-black"
       onMouseEnter={() => setIsHovered(true)}
       onMouseLeave={() => setIsHovered(false)}
     >
@@ -85,7 +84,7 @@ const ArtCarousel: React.FC<BannerSliderProps> = ({ images }) => {
               src={image.src}
               alt={image.alt}
               fill
-              className="object-contain bg-transparent"
+              className=""
               draggable={false}
               priority={index === 0}
             />

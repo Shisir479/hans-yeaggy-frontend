@@ -45,7 +45,7 @@ export default function MobileMenu() {
     { href: "/", label: "HOME" },
     { href: "/gallery", label: "GALLERY" },
     { href: "/products", label: "PRODUCTS" },
-    { href: "/artist-products", label: "ARTIST" },
+    { href: "/artist-products", label: "OTHERS" },
     { href: "/about", label: "ABOUT" },
     { href: "/contact", label: "CONTACT" },
     { href: "/faq", label: "FAQ" },
